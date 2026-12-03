@@ -18,8 +18,8 @@ Personal academic/engineering portfolio and wiki-style website for Guilherme Lim
 ## Main Modules
 - `src/app/(root)/` — Root redirect (`/` → `/en`)
 - `src/app/[locale]/` — Public localized pages (Landing, About, Projects, Research, News, Notes, CV) + `not-found.tsx`
-- `src/app/admin/` — Protected Admin Panel (Stories 5–6)
-- `src/lib/supabase/` — Environment detection (`env.ts`), browser client (`client.ts`), stateless public client + cookie-aware SSR client (`server.ts`), and pure `snake_case` → `camelCase` row mappers (`mappers.ts`) using `@supabase/supabase-js` and `@supabase/ssr`.
+- `src/app/admin/` — Protected Admin Panel with dedicated `noindex, nofollow` root layout, `/admin/login`, `src/middleware.ts` (`/admin/:path*` SSR session refresh + redirect), `src/lib/supabase/auth.ts` (`getAdminSession()` using pure Supabase Auth), Server Actions (`src/app/admin/actions.ts`), and `src/components/admin/` (`AdminLoginForm`, `AdminShell`).
+- `src/lib/supabase/` — Environment detection (`env.ts`), browser client (`client.ts`), stateless public client + cookie-aware SSR client (`server.ts`), auth session helper (`auth.ts`), and pure `snake_case` → `camelCase` row mappers (`mappers.ts`) using `@supabase/supabase-js` and `@supabase/ssr`.
 - `src/lib/content/` — Typed content layer (`types.ts`, `seed.ts`, `repository.ts`) using `LocalizedString` (`Partial<Record<Locale, string>> & { en: string }`). Queries live Supabase PostgreSQL when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are configured, falling back gracefully to local seed data if unconfigured or on runtime query error.
 - `src/lib/i18n/` — Locale routing config, UI dictionaries, and EN-fallback helpers
 - `src/components/layout/` — `SiteShell`, `SiteHeader`, `LanguageSwitcher`, `SiteFooter`, `PlaceholderSection`

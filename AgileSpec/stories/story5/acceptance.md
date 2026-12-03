@@ -9,8 +9,8 @@
    - Renders a clean, sharp editorial login form (Email + Password + Submit button).
    - Submitting valid credentials for an authorized admin email signs in via Supabase Auth and redirects to `/admin`.
    - Already-authenticated admin users visiting `/admin/login` are redirected directly to `/admin`.
-3. **Authorized Admin Check:**
-   - Even if a Supabase Auth user exists, access to `/admin` requires the signed-in user's email to be authorized in `public.admin_users` (verified server-side via `is_admin()` / `admin_users` query).
+3. **Supabase Auth Only (No Extra Users Table):**
+   - Access to `/admin` and admin RLS writes rely purely on Supabase Authentication (`auth.uid() IS NOT NULL`) with public sign-ups disabled in Supabase, without maintaining a separate `public.admin_users` table.
 4. **Admin Dashboard Shell (`/admin`):**
    - Displays a clean admin navigation bar/sidebar with links to: `Overview`, `Profile`, `Honors`, `News`, `Research`, `Projects`, `Experience`, `Notes`, and `View Site` (`/en`), plus a **Sign Out** button and the signed-in admin's email.
    - Displays live summary counts from Supabase for each content collection (`Honors`, `News`, `Publications`, `Projects`, `Experiences`, `Notes`) plus quick links to manage each section (full CRUD editors implemented in Story 6).

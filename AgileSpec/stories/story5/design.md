@@ -6,8 +6,10 @@
   - Refreshes the Supabase SSR auth session cookies via `@supabase/ssr` `createServerClient` when Supabase is configured.
   - Redirects unauthenticated requests to `/admin/*` (except `/admin/login`) to `/admin/login`.
 - `src/lib/supabase/auth.ts`:
-  - `getAdminSession()`: Server-side helper using `createSupabaseServerClient()` to fetch `supabase.auth.getUser()` and verify the user exists in `public.admin_users` (protected by `is_admin()` RLS, so non-admins receive no row).
-  - Returns `{ status: "unconfigured" | "unauthenticated" | "unauthorized" | "authorized", email?: string }`.
+  - `getAdminSession()`: Server-side helper using `createSupabaseServerClient()` to fetch `supabase.auth.getUser()` directly (no separate `admin_users` table).
+  - Returns `{ status: "unconfigured" | "unauthenticated" | "authorized", email?: string }`.
+- `supabase/migrations/20261202000003_auth_only_admin.sql`:
+  - Updates `public.is_admin()` to `select auth.uid() is not null;` and drops `public.admin_users`.
 - Server Actions (`src/app/admin/actions.ts`):
   - `signInAdmin(prevState, formData)` — validates email/password, calls `supabase.auth.signInWithPassword()`, verifies admin allowlist, and redirects to `/admin` (or returns error state).
   - `signOutAdmin()` — calls `supabase.auth.signOut()` and redirects to `/admin/login`.

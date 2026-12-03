@@ -10,7 +10,7 @@ Stories are listed in priority order.
 
 4. [x] As the site owner, I want all website content stored in Supabase PostgreSQL (with multilingual EN/PT/ES support) and seeded from my organized content inventory.
 
-5. [ ] As the site owner, I want a protected `/admin` panel with Supabase Auth login so only I can manage site content.
+5. [x] As the site owner, I want a protected `/admin` panel with Supabase Auth login so only I can manage site content.
 
 6. [ ] As the site owner, I want to create, edit, reorder, publish/unpublish, and delete profile info, news, honors, projects, publications, and notes (plus upload images and CV PDF) from the admin panel.
 

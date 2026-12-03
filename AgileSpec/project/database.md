@@ -3,8 +3,8 @@
 ## Persistence Strategy
 - **Engine:** Supabase PostgreSQL, connected to this repository via **Supabase GitHub Integration**.
 - **Migration Convention:** All schema, RLS, index, and storage policies must be authored as ordered SQL migrations under `supabase/migrations/<timestamp>_<name>.sql`, with initial seed data in `supabase/seed.sql`, so Supabase automatically applies changes when pushed to GitHub.
-- **Access Control:** Row-Level Security (RLS) enabled on every content table and `public.admin_users`.
-  - Admin authorization is centralized in `public.admin_users(email)` + `public.is_admin()` (`SECURITY DEFINER`), avoiding hardcoded emails across policies.
+- **Access Control:** Row-Level Security (RLS) enabled on every content table, paired with explicit table-level `GRANT`s (`SELECT` to `anon`; `SELECT, INSERT, UPDATE, DELETE` to `authenticated`, plus `ALTER DEFAULT PRIVILEGES`).
+  - Admin authorization relies purely on Supabase Authentication (`public.is_admin()` returns `auth.uid() is not null`, with public sign-ups disabled in Supabase — no separate `admin_users` table).
   - Public (`anon`) role: `SELECT` only on rows where `published = true` (plus singleton `site_profile`, `languages`, and `skill_groups`).
   - Authenticated admin user (`public.is_admin()`): full `SELECT`, `INSERT`, `UPDATE`, `DELETE` across all tables and `site-assets` Storage objects.
 - **Seed Idempotency:** Seed migrations use deterministic UUIDs with `ON CONFLICT DO NOTHING` so re-runs are always safe.
