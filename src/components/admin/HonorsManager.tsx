@@ -1,14 +1,17 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowDown, ArrowUp, GripVertical } from "lucide-react";
 import type { HonorItem } from "@/lib/content/types";
 import {
   deleteHonorAction,
+  reorderItemsAction,
   saveHonorAction,
   togglePublishedAction,
   type CrudActionResult,
 } from "@/app/admin/(protected)/crud-actions";
+import { reorderList } from "@/lib/admin/form-helpers";
 import { LocalizedField } from "./LocalizedField";
 import { ThumbnailField } from "./ThumbnailField";
 
@@ -18,9 +21,34 @@ interface HonorsManagerProps {
 
 export function HonorsManager({ items }: HonorsManagerProps) {
   const router = useRouter();
+  const [orderedItems, setOrderedItems] = useState<HonorItem[]>(items);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
   const [editing, setEditing] = useState<HonorItem | "new" | null>(null);
   const [feedback, setFeedback] = useState<CrudActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    setOrderedItems(items);
+  }, [items]);
+
+  const commitReorder = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) return;
+    const next = reorderList(orderedItems, fromIndex, toIndex).map(
+      (item, idx) => ({ ...item, displayOrder: idx + 1 })
+    );
+    setOrderedItems(next);
+
+    startTransition(async () => {
+      const res = await reorderItemsAction(
+        "honors",
+        next.map((item) => item.id)
+      );
+      setFeedback(res);
+      if (res.ok) router.refresh();
+      else setOrderedItems(items);
+    });
+  };
 
   const handleSubmit = (formData: FormData) => {
     startTransition(async () => {
@@ -53,9 +81,14 @@ export function HonorsManager({ items }: HonorsManagerProps) {
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between border-b-2 border-[var(--color-border)] pb-4">
-        <h1 className="text-2xl font-extrabold text-[var(--color-heading)]">
-          Honors ({items.length})
-        </h1>
+        <div>
+          <h1 className="text-2xl font-extrabold text-[var(--color-heading)]">
+            Honors ({orderedItems.length})
+          </h1>
+          <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+            Drag rows (or use ↑ / ↓) to change display order.
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => {
@@ -140,7 +173,9 @@ export function HonorsManager({ items }: HonorsManagerProps) {
               <input
                 name="display_order"
                 type="number"
-                defaultValue={editing === "new" ? items.length + 1 : editing.displayOrder}
+                defaultValue={
+                  editing === "new" ? orderedItems.length + 1 : editing.displayOrder
+                }
                 className="mt-1.5 block w-full border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
@@ -174,64 +209,134 @@ export function HonorsManager({ items }: HonorsManagerProps) {
         </form>
       )}
 
-      {items.length === 0 ? (
+      {orderedItems.length === 0 ? (
         <p className="border border-[var(--color-border)] bg-white p-6 text-sm text-[var(--color-muted)]">
           No honors yet. Click &quot;+ Add New&quot; to create one.
         </p>
       ) : (
         <div className="divide-y divide-[var(--color-border)] border border-[var(--color-border)] bg-white">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-xs text-[var(--color-muted)]">
-                    #{item.displayOrder} · {item.year}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 text-[11px] font-semibold uppercase ${
-                      item.published
-                        ? "bg-[var(--color-primary-tint)] text-[var(--color-primary)]"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {item.published ? "Published" : "Draft"}
-                  </span>
-                </div>
-                <p className="mt-1 font-semibold text-[var(--color-heading)]">
-                  {item.title.en}
-                </p>
-              </div>
+          {orderedItems.map((item, index) => {
+            const isDraggingRow = dragIndex === index;
+            const isDropTarget =
+              overIndex === index && dragIndex !== null && dragIndex !== index;
 
-              <div className="flex shrink-0 items-center gap-2 text-xs">
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={() => handleToggle(item)}
-                  className="border border-slate-300 px-2.5 py-1 font-medium text-[var(--color-text)] hover:bg-[var(--color-surface)]"
-                >
-                  {item.published ? "Unpublish" : "Publish"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditing(item)}
-                  className="border border-slate-300 px-2.5 py-1 font-medium text-[var(--color-heading)] hover:bg-[var(--color-surface)]"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={() => handleDelete(item.id)}
-                  className="border border-red-200 px-2.5 py-1 font-medium text-red-700 hover:bg-red-50"
-                >
-                  Delete
-                </button>
+            return (
+              <div
+                key={item.id}
+                draggable
+                onDragStart={(e) => {
+                  setDragIndex(index);
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData("text/plain", String(index));
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  if (overIndex !== index) setOverIndex(index);
+                }}
+                onDragLeave={() => {
+                  if (overIndex === index) setOverIndex(null);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const from =
+                    dragIndex ?? Number(e.dataTransfer.getData("text/plain"));
+                  setDragIndex(null);
+                  setOverIndex(null);
+                  if (!Number.isNaN(from)) {
+                    commitReorder(from, index);
+                  }
+                }}
+                onDragEnd={() => {
+                  setDragIndex(null);
+                  setOverIndex(null);
+                }}
+                className={`flex flex-col justify-between gap-3 p-4 transition-colors sm:flex-row sm:items-center ${
+                  isDraggingRow ? "opacity-50 bg-[var(--color-surface)]" : ""
+                } ${
+                  isDropTarget
+                    ? "border-t-2 border-t-[var(--color-primary)] bg-[var(--color-primary-tint)]/40"
+                    : ""
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    title="Drag to reorder"
+                    className="cursor-grab text-slate-400 hover:text-[var(--color-primary)] active:cursor-grabbing"
+                    aria-hidden="true"
+                  >
+                    <GripVertical className="h-4 w-4" />
+                  </span>
+
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-xs text-[var(--color-muted)]">
+                        #{index + 1} · {item.year}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 text-[11px] font-semibold uppercase ${
+                          item.published
+                            ? "bg-[var(--color-primary-tint)] text-[var(--color-primary)]"
+                            : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {item.published ? "Published" : "Draft"}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-semibold text-[var(--color-heading)]">
+                      {item.title.en}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5 text-xs">
+                  <button
+                    type="button"
+                    disabled={isPending || index === 0}
+                    onClick={() => commitReorder(index, index - 1)}
+                    aria-label={`Move ${item.title.en} up`}
+                    title="Move up"
+                    className="inline-flex h-7 w-7 items-center justify-center border border-slate-300 text-[var(--color-text)] hover:bg-[var(--color-surface)] disabled:opacity-40"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending || index === orderedItems.length - 1}
+                    onClick={() => commitReorder(index, index + 1)}
+                    aria-label={`Move ${item.title.en} down`}
+                    title="Move down"
+                    className="inline-flex h-7 w-7 items-center justify-center border border-slate-300 text-[var(--color-text)] hover:bg-[var(--color-surface)] disabled:opacity-40"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => handleToggle(item)}
+                    className="border border-slate-300 px-2.5 py-1 font-medium text-[var(--color-text)] hover:bg-[var(--color-surface)]"
+                  >
+                    {item.published ? "Unpublish" : "Publish"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditing(item)}
+                    className="border border-slate-300 px-2.5 py-1 font-medium text-[var(--color-heading)] hover:bg-[var(--color-surface)]"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => handleDelete(item.id)}
+                    className="border border-red-200 px-2.5 py-1 font-medium text-red-700 hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

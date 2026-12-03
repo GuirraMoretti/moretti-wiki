@@ -5,6 +5,7 @@ import {
   parseLocalizedField,
   parseOptionalLocalizedField,
   parseTechStack,
+  reorderList,
   slugify,
   validateUploadFile,
 } from "./form-helpers";
@@ -37,6 +38,13 @@ describe("admin form helpers", () => {
     expect(slugify("Estruturação de Product Ops & IA!")).toBe(
       "estruturacao-de-product-ops-ia"
     );
+  });
+
+  it("reorders list items cleanly and ignores out-of-bounds indices", () => {
+    expect(reorderList(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"]);
+    expect(reorderList(["a", "b", "c"], 2, 0)).toEqual(["c", "a", "b"]);
+    expect(reorderList(["a", "b", "c"], 1, 1)).toEqual(["a", "b", "c"]);
+    expect(reorderList(["a", "b", "c"], -1, 2)).toEqual(["a", "b", "c"]);
   });
 
   it("validates headshot image and CV PDF uploads against type and size limits", () => {

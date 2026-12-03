@@ -186,6 +186,38 @@ export async function saveProfileAction(
   return { ok: true, message: "Profile saved and published." };
 }
 
+const REORDERABLE_TABLES = ["honors", "publications", "projects"] as const;
+type ReorderableTable = (typeof REORDERABLE_TABLES)[number];
+
+export async function reorderItemsAction(
+  table: ReorderableTable,
+  orderedIds: string[]
+): Promise<CrudActionResult> {
+  if (!REORDERABLE_TABLES.includes(table)) {
+    return { ok: false, error: "Invalid collection." };
+  }
+
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const results = await Promise.all(
+    orderedIds.map((id, index) =>
+      supabase
+        .from(table)
+        .update({ display_order: index + 1 })
+        .eq("id", id)
+    )
+  );
+
+  const failed = results.find((r) => r.error);
+  if (failed?.error) {
+    return { ok: false, error: failed.error.message };
+  }
+
+  revalidateAll();
+  return { ok: true, message: "Order updated." };
+}
+
 export async function togglePublishedAction(
   table: PublishableTable,
   id: string,
