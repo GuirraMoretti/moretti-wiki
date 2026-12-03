@@ -1,0 +1,18 @@
+# Database Guidelines
+
+## Persistence Strategy
+- **Engine:** Supabase PostgreSQL, connected to this repository via **Supabase GitHub Integration**.
+- **Migration Convention:** All schema, RLS, index, and storage policies must be authored as ordered SQL migrations under `supabase/migrations/<timestamp>_<name>.sql`, with initial seed data in `supabase/seed.sql`, so Supabase automatically applies changes when pushed to GitHub.
+- **Access Control:** Row-Level Security (RLS) enabled on every table.
+  - Public (`anon`) role: `SELECT` only on rows where `published = true` (and singleton `site_profile`).
+  - Authenticated admin user: full `SELECT`, `INSERT`, `UPDATE`, `DELETE` (restricted to the configured owner email/UID).
+
+## Multilingual Content Convention (`en`, `pt`, `es`)
+- Translatable text fields use structured JSONB maps (`{"en": "...", "pt": "...", "es": "..."}`) so a single row represents one logical item across all three languages without duplicating structural metadata (dates, links, images, order, published flag).
+- Fallback rule: if a requested locale (`pt` or `es`) is empty for a field, gracefully fall back to `en`.
+
+## Data Integrity & Lifecycle Conventions
+- Every content table uses `uuid` primary keys (`gen_random_uuid()`), `created_at`, and `updated_at` timestamps.
+- Ordering uses an explicit integer `display_order` or chronological `date` field depending on the entity.
+- Media assets (headshot, card thumbnails, CV PDF) are stored in a public-read, admin-write Supabase Storage bucket (`site-assets`), with only their storage paths/URLs referenced in PostgreSQL.
+- Detailed table schemas and SQL migrations will be specified in story-level `tables.md` files (starting in Story 4) and consolidated here as global conventions evolve.

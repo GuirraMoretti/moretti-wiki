@@ -1,0 +1,169 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { SiteShell } from "./SiteShell";
+
+let mockPathname = "/en/projects";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => mockPathname,
+}));
+
+describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
+  beforeEach(() => {
+    mockPathname = "/en/projects";
+  });
+
+  it("renders site name, headline, 7 nav items, and active route highlight in EN", () => {
+    render(
+      <SiteShell locale="en">
+        <div>Test Page</div>
+      </SiteShell>
+    );
+
+    expect(screen.getAllByText("Guilherme Moretti").length).toBeGreaterThan(0);
+    expect(
+      screen.getByText("Product Ops / AI Builder + Research")
+    ).toBeInTheDocument();
+
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((l) => l.textContent)).toEqual([
+      "Home",
+      "About",
+      "Projects",
+      "Research",
+      "News",
+      "Notes",
+      "CV",
+    ]);
+
+    const activeLink = within(nav).getByRole("link", { name: "Projects" });
+    expect(activeLink).toHaveAttribute("aria-current", "page");
+    expect(
+      within(nav).getByRole("link", { name: "Home" })
+    ).not.toHaveAttribute("aria-current");
+  });
+
+  it("localizes navigation labels for PT and ES", () => {
+    mockPathname = "/pt/research";
+    const { rerender } = render(
+      <SiteShell locale="pt">
+        <div>PT Page</div>
+      </SiteShell>
+    );
+
+    const ptNav = screen.getByRole("navigation", {
+      name: "Navegação principal",
+    });
+    expect(
+      within(ptNav).getByRole("link", { name: "Pesquisa" })
+    ).toHaveAttribute("aria-current", "page");
+
+    mockPathname = "/es/news";
+    rerender(
+      <SiteShell locale="es">
+        <div>ES Page</div>
+      </SiteShell>
+    );
+
+    const esNav = screen.getByRole("navigation", {
+      name: "Navegación principal",
+    });
+    expect(
+      within(esNav).getByRole("link", { name: "Noticias" })
+    ).toHaveAttribute("aria-current", "page");
+  });
+
+  it("preserves current path in language switcher and marks active locale", () => {
+    mockPathname = "/en/projects";
+    render(
+      <SiteShell locale="en">
+        <div>Projects</div>
+      </SiteShell>
+    );
+
+    const switchers = screen.getAllByRole("group", {
+      name: "Language switcher",
+    });
+    const switcher = switchers[0];
+
+    const enLink = within(switcher).getByRole("link", { name: "English" });
+    const ptLink = within(switcher).getByRole("link", { name: "Português" });
+    const esLink = within(switcher).getByRole("link", { name: "Español" });
+
+    expect(enLink).toHaveAttribute("aria-current", "true");
+    expect(enLink).toHaveAttribute("href", "/en/projects");
+    expect(ptLink).toHaveAttribute("href", "/pt/projects");
+    expect(esLink).toHaveAttribute("href", "/es/projects");
+  });
+
+  it("toggles mobile menu open and closed and closes on link click", async () => {
+    const user = userEvent.setup();
+    render(
+      <SiteShell locale="en">
+        <div>Content</div>
+      </SiteShell>
+    );
+
+    const toggleButton = screen.getByRole("button", {
+      name: "Open navigation menu",
+    });
+    expect(toggleButton).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(toggleButton);
+    expect(toggleButton).toHaveAttribute("aria-expanded", "true");
+
+    const mobileNav = document.getElementById("mobile-nav-menu");
+    expect(mobileNav).not.toBeNull();
+    expect(within(mobileNav!).getAllByRole("listitem")).toHaveLength(7);
+
+    await user.click(within(mobileNav!).getByRole("link", { name: "About" }));
+    expect(toggleButton).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("renders header minimalist social icon links", () => {
+    render(
+      <SiteShell locale="en">
+        <div>Main content</div>
+      </SiteShell>
+    );
+
+    const header = screen.getByRole("banner");
+    expect(within(header).getByRole("link", { name: "GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/GuirraMoretti"
+    );
+    expect(
+      within(header).getByRole("link", { name: "LinkedIn" })
+    ).toHaveAttribute("href", "https://www.linkedin.com/in/guimoretti");
+    expect(within(header).getByRole("link", { name: "Email" })).toHaveAttribute(
+      "href",
+      "mailto:guilherme.morettti@gmail.com"
+    );
+  });
+
+  it("renders footer social links and skip-to-content accessibility link", () => {
+    render(
+      <SiteShell locale="en">
+        <div>Main content</div>
+      </SiteShell>
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Skip to content" })
+    ).toHaveAttribute("href", "#main-content");
+
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByRole("link", { name: "Email" })).toHaveAttribute(
+      "href",
+      "mailto:guilherme.morettti@gmail.com"
+    );
+    expect(
+      within(footer).getByRole("link", { name: "LinkedIn" })
+    ).toHaveAttribute("href", "https://www.linkedin.com/in/guimoretti");
+    expect(
+      within(footer).getByRole("link", { name: "GitHub" })
+    ).toHaveAttribute("href", "https://github.com/GuirraMoretti");
+  });
+});

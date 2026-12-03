@@ -1,0 +1,34 @@
+# Architecture
+
+## Overview
+Personal academic/engineering portfolio and wiki-style website for Guilherme Lima Moretti, inspired by `matheus.wiki`, paired with a protected Admin Panel for managing multilingual content.
+
+## Tech Stack
+- **Framework:** Next.js 15 (App Router) with React 19 and TypeScript (strict mode)
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`) with semantic CSS variables in `src/app/globals.css`; base element styles must live inside `@layer base` so Tailwind utility classes are never overridden.
+- **Icons:** `lucide-react`
+- **Database & Auth & Storage:** Supabase (PostgreSQL with Row-Level Security, Supabase Auth, Supabase Storage for headshots, thumbnails, and CV PDF)
+- **Internationalization (i18n):** URL locale prefix `/[locale]/...` (`en` default, `pt`, `es`).
+  - `src/app/(root)/` handles `/` → `/en` redirect with its own root layout; `src/app/[locale]/layout.tsx` validates `locale` via `isValidLocale()`, calls `notFound()` on unsupported locales, generates static params for all 3 locales, and sets `<html lang={locale}>`.
+  - `src/lib/i18n/config.ts` owns `LOCALES`, `NAV_ITEMS`, `isValidLocale()`, `buildLocalizedHref()`, and `localizePath()`.
+  - `src/lib/i18n/dictionaries.ts` owns typed UI chrome dictionaries (`getDictionary()`) and multilingual content fallback (`resolveLocalizedText()`), always falling back to `en` when `pt` or `es` is missing/blank.
+- **Testing:** Vitest + React Testing Library (`jsdom`, `@testing-library/jest-dom`, `@testing-library/user-event`); verification gate is `npm test && npm run typecheck && npm run lint && npm run build`.
+- **Deployment:** Vercel
+
+## Main Modules
+- `src/app/(root)/` — Root redirect (`/` → `/en`)
+- `src/app/[locale]/` — Public localized pages (Landing, About, Projects, Research, News, Notes, CV) + `not-found.tsx`
+- `src/app/admin/` — Protected Admin Panel (Stories 5–6)
+- `src/lib/supabase/` — Browser and server Supabase clients and auth helpers (Story 4+)
+- `src/lib/content/` — Typed, Supabase-ready content layer (`types.ts`, `seed.ts`, `repository.ts`) using `LocalizedString` (`Partial<Record<Locale, string>> & { en: string }`) and async read helpers filtering `published === true` and sorting by `displayOrder` / reverse `date` (swapped to Supabase queries in Story 4).
+- `src/lib/i18n/` — Locale routing config, UI dictionaries, and EN-fallback helpers
+- `src/components/layout/` — `SiteShell`, `SiteHeader`, `LanguageSwitcher`, `SiteFooter`, `PlaceholderSection`
+- `src/components/shared/` — `CardLink` (unified external `target="_blank" rel="noopener noreferrer"` and localized internal `<Link>` wrapper)
+- `src/components/landing/` — `SectionHeader` and summary landing sections (`LandingIntro`, `HonorsList`, `NewsList`, `ResearchList`, `ProjectsList`)
+- `src/components/pages/` — Subpage primitives (`PageTitle`, `ProjectsFilterGrid`, `CvPrintButton`) powering `/about`, `/projects`, `/research`, `/news`, `/notes`, `/notes/[slug]`, and `/cv`
+
+## Architectural Constraints
+- Public pages must work cleanly with Server Components and fast static/ISR or cached reads.
+- All admin mutations must require an authenticated Supabase session and enforce RLS policies in PostgreSQL.
+- Private repository data (e.g., personal finances, job-search internals) must never be committed or exposed.
+- Keep `AgileSpec/` living documents synchronized through the Specification Alignment Loop after each story.

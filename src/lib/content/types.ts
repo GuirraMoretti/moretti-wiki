@@ -1,0 +1,118 @@
+import type { Locale } from "@/lib/i18n/config";
+
+export type LocalizedString = Partial<Record<Locale, string>> & {
+  en: string;
+};
+
+export interface SiteProfile {
+  fullName: string;
+  headline: LocalizedString;
+  bio: LocalizedString;
+  extendedBio: LocalizedString;
+  callout: LocalizedString;
+  email: string;
+  headshotUrl: string | null;
+  cvPdfUrl: string | null;
+  linkedinUrl: string;
+  githubUrl: string;
+}
+
+export interface HonorItem {
+  id: string;
+  title: LocalizedString;
+  note: LocalizedString;
+  year: string;
+  url?: string;
+  displayOrder: number;
+  published: boolean;
+}
+
+export interface NewsItem {
+  id: string;
+  date: string;
+  title: LocalizedString;
+  summary: LocalizedString;
+  url?: string;
+  published: boolean;
+}
+
+export interface PublicationItem {
+  id: string;
+  venue: string;
+  year: string;
+  title: LocalizedString;
+  summary: LocalizedString;
+  doiOrUrl?: string;
+  linkLabel?: LocalizedString;
+  badge?: LocalizedString;
+  displayOrder: number;
+  published: boolean;
+}
+
+export interface ProjectItem {
+  id: string;
+  category: LocalizedString;
+  title: LocalizedString;
+  summary: LocalizedString;
+  techStack: string[];
+  url?: string;
+  featured: boolean;
+  displayOrder: number;
+  published: boolean;
+}
+
+export interface ExperienceItem {
+  id: string;
+  role: LocalizedString;
+  organization: string;
+  location: LocalizedString;
+  period: LocalizedString;
+  summary: LocalizedString;
+  highlights: LocalizedString[];
+  displayOrder: number;
+  published: boolean;
+}
+
+export interface EducationItem {
+  id: string;
+  degree: LocalizedString;
+  institution: string;
+  period: string;
+  details: LocalizedString;
+  displayOrder: number;
+  published: boolean;
+}
+
+export interface CertificationItem {
+  id: string;
+  name: LocalizedString;
+  issuer: string;
+  year: string;
+  displayOrder: number;
+  published: boolean;
+}
+
+export interface LanguageItem {
+  id: string;
+  name: LocalizedString;
+  level: LocalizedString;
+  displayOrder: number;
+}
+
+export interface SkillGroup {
+  id: string;
+  category: LocalizedString;
+  items: string[];
+  displayOrder: number;
+}
+
+export interface NoteItem {
+  id: string;
+  slug: string;
+  date: string;
+  topic: LocalizedString;
+  title: LocalizedString;
+  excerpt: LocalizedString;
+  body: LocalizedString;
+  published: boolean;
+}
