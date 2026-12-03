@@ -10,6 +10,7 @@ import {
   type CrudActionResult,
 } from "@/app/admin/(protected)/crud-actions";
 import { LocalizedField } from "./LocalizedField";
+import { ThumbnailField } from "./ThumbnailField";
 
 interface ProjectsManagerProps {
   items: ProjectItem[];
@@ -149,6 +150,10 @@ export function ProjectsManager({ items }: ProjectsManagerProps) {
               className="mt-1.5 block w-full border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
+
+          <ThumbnailField
+            currentImageUrl={editing === "new" ? null : editing.imageUrl}
+          />
 
           <div className="flex flex-wrap items-center gap-6">
             <label className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-heading)]">

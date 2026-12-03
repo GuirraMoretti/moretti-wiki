@@ -68,6 +68,7 @@ export function mapHonorRow(row: Record<string, unknown>): HonorItem {
     note: toLocalizedString(row.note),
     year: String(row.year ?? ""),
     url: toOptionalString(row.url),
+    imageUrl: toOptionalString(row.image_url) ?? null,
     displayOrder: Number(row.display_order ?? 0),
     published: Boolean(row.published),
   };
@@ -80,6 +81,7 @@ export function mapNewsRow(row: Record<string, unknown>): NewsItem {
     title: toLocalizedString(row.title),
     summary: toLocalizedString(row.summary),
     url: toOptionalString(row.url),
+    imageUrl: toOptionalString(row.image_url) ?? null,
     published: Boolean(row.published),
   };
 }
@@ -96,6 +98,7 @@ export function mapPublicationRow(
     doiOrUrl: toOptionalString(row.doi_or_url),
     linkLabel: toOptionalLocalizedString(row.link_label),
     badge: toOptionalLocalizedString(row.badge),
+    imageUrl: toOptionalString(row.image_url) ?? null,
     displayOrder: Number(row.display_order ?? 0),
     published: Boolean(row.published),
   };
@@ -109,6 +112,7 @@ export function mapProjectRow(row: Record<string, unknown>): ProjectItem {
     summary: toLocalizedString(row.summary),
     techStack: toStringArray(row.tech_stack),
     url: toOptionalString(row.url),
+    imageUrl: toOptionalString(row.image_url) ?? null,
     featured: Boolean(row.featured),
     displayOrder: Number(row.display_order ?? 0),
     published: Boolean(row.published),

@@ -5,6 +5,7 @@ import {
   type Dictionary,
 } from "@/lib/i18n/dictionaries";
 import type { ProjectItem } from "@/lib/content/types";
+import { toPublicAssetUrl } from "@/lib/supabase/assets";
 import { CardLink } from "@/components/shared/CardLink";
 import { SectionHeader } from "./SectionHeader";
 
@@ -36,43 +37,58 @@ export function ProjectsList({
       )}
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        {projects.map((project) => (
-          <CardLink
-            key={project.id}
-            href={project.url}
-            locale={locale}
-            className="group flex flex-col justify-between border border-[var(--color-border)] bg-white p-6 transition-all hover:border-slate-300 hover:shadow-[var(--shadow-card-hover)]"
-          >
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
-                {resolveLocalizedText(project.category, locale)}
-              </p>
-              <h3 className="mt-2 inline-flex items-center gap-1.5 text-lg font-bold leading-snug text-[var(--color-heading)] transition-colors group-hover:text-[var(--color-primary)]">
-                <span>{resolveLocalizedText(project.title, locale)}</span>
-                {project.url && (
-                  <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-primary)]"
-                    aria-hidden="true"
+        {projects.map((project) => {
+          const thumb = toPublicAssetUrl(project.imageUrl);
+          const title = resolveLocalizedText(project.title, locale);
+
+          return (
+            <CardLink
+              key={project.id}
+              href={project.url}
+              locale={locale}
+              className="group flex flex-col justify-between border border-[var(--color-border)] bg-white transition-all hover:border-slate-300 hover:shadow-[var(--shadow-card-hover)]"
+            >
+              <div>
+                {thumb && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={thumb}
+                    alt={title}
+                    className="h-44 w-full border-b border-[var(--color-border)] object-cover"
                   />
                 )}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--color-text)]">
-                {resolveLocalizedText(project.summary, locale)}
-              </p>
-            </div>
+                <div className="p-6 pb-0">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
+                    {resolveLocalizedText(project.category, locale)}
+                  </p>
+                  <h3 className="mt-2 inline-flex items-center gap-1.5 text-lg font-bold leading-snug text-[var(--color-heading)] transition-colors group-hover:text-[var(--color-primary)]">
+                    <span>{title}</span>
+                    {project.url && (
+                      <ArrowUpRight
+                        className="h-4 w-4 shrink-0 text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-primary)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--color-text)]">
+                    {resolveLocalizedText(project.summary, locale)}
+                  </p>
+                </div>
+              </div>
 
-            <div className="mt-5 flex flex-wrap gap-1.5">
-              {project.techStack.map((tech) => (
-                <span
-                  key={tech}
-                  className="border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 text-xs font-medium text-[var(--color-text)]"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </CardLink>
-        ))}
+              <div className="flex flex-wrap gap-1.5 p-6 pt-5">
+                {project.techStack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 text-xs font-medium text-[var(--color-text)]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </CardLink>
+          );
+        })}
       </div>
     </section>
   );

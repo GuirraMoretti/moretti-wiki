@@ -10,6 +10,7 @@ import {
   type CrudActionResult,
 } from "@/app/admin/(protected)/crud-actions";
 import { LocalizedField } from "./LocalizedField";
+import { ThumbnailField } from "./ThumbnailField";
 
 interface ResearchManagerProps {
   items: PublicationItem[];
@@ -169,6 +170,10 @@ export function ResearchManager({ items }: ResearchManagerProps) {
             label="Award / Distinction Badge (Optional)"
             defaultValue={editing === "new" ? null : editing.badge ?? null}
             required={false}
+          />
+
+          <ThumbnailField
+            currentImageUrl={editing === "new" ? null : editing.imageUrl}
           />
 
           <label className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-heading)]">

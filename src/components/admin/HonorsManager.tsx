@@ -10,6 +10,7 @@ import {
   type CrudActionResult,
 } from "@/app/admin/(protected)/crud-actions";
 import { LocalizedField } from "./LocalizedField";
+import { ThumbnailField } from "./ThumbnailField";
 
 interface HonorsManagerProps {
   items: HonorItem[];
@@ -101,6 +102,10 @@ export function HonorsManager({ items }: HonorsManagerProps) {
             multiline
             rows={2}
             required={false}
+          />
+
+          <ThumbnailField
+            currentImageUrl={editing === "new" ? null : editing.imageUrl}
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

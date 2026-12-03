@@ -5,6 +5,7 @@ import {
   type Dictionary,
 } from "@/lib/i18n/dictionaries";
 import type { PublicationItem } from "@/lib/content/types";
+import { toPublicAssetUrl } from "@/lib/supabase/assets";
 import { CardLink } from "@/components/shared/CardLink";
 import { SectionHeader } from "./SectionHeader";
 
@@ -36,50 +37,66 @@ export function ResearchList({
       )}
 
       <div className="space-y-4">
-        {publications.map((pub) => (
-          <CardLink
-            key={pub.id}
-            href={pub.doiOrUrl}
-            locale={locale}
-            className="group block border border-[var(--color-border)] bg-white p-6 transition-all hover:border-slate-300 hover:shadow-[var(--shadow-card-hover)]"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
-                {pub.venue}
-              </span>
-              <div className="flex items-center gap-3">
-                {pub.badge && (
-                  <span className="bg-[var(--color-primary-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-primary)]">
-                    {resolveLocalizedText(pub.badge, locale)}
-                  </span>
-                )}
-                <span className="font-mono text-xs text-[var(--color-muted)]">
-                  {pub.year}
-                </span>
-              </div>
-            </div>
+        {publications.map((pub) => {
+          const thumb = toPublicAssetUrl(pub.imageUrl);
+          const title = resolveLocalizedText(pub.title, locale);
 
-            <h3 className="mt-2 inline-flex items-center gap-1.5 text-lg font-bold leading-snug text-[var(--color-heading)] transition-colors group-hover:text-[var(--color-primary)]">
-              <span>{resolveLocalizedText(pub.title, locale)}</span>
-              {pub.doiOrUrl && (
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-primary)]"
-                  aria-hidden="true"
+          return (
+            <CardLink
+              key={pub.id}
+              href={pub.doiOrUrl}
+              locale={locale}
+              className="group flex flex-col gap-4 border border-[var(--color-border)] bg-white p-5 transition-all hover:border-slate-300 hover:shadow-[var(--shadow-card-hover)] sm:flex-row sm:items-center sm:gap-6"
+            >
+              {thumb && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={thumb}
+                  alt={title}
+                  className="h-40 w-full shrink-0 border border-[var(--color-border)] object-cover sm:h-[96px] sm:w-[136px]"
                 />
               )}
-            </h3>
 
-            <p className="mt-2 text-sm leading-relaxed text-[var(--color-text)]">
-              {resolveLocalizedText(pub.summary, locale)}
-            </p>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
+                    {pub.venue}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    {pub.badge && (
+                      <span className="bg-[var(--color-primary-tint)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-primary)]">
+                        {resolveLocalizedText(pub.badge, locale)}
+                      </span>
+                    )}
+                    <span className="font-mono text-xs text-[var(--color-muted)]">
+                      {pub.year}
+                    </span>
+                  </div>
+                </div>
 
-            {pub.linkLabel && (
-              <p className="mt-3 text-sm font-medium text-[var(--color-primary)] group-hover:underline">
-                {resolveLocalizedText(pub.linkLabel, locale)}
-              </p>
-            )}
-          </CardLink>
-        ))}
+                <h3 className="mt-2 inline-flex items-center gap-1.5 text-lg font-bold leading-snug text-[var(--color-heading)] transition-colors group-hover:text-[var(--color-primary)]">
+                  <span>{title}</span>
+                  {pub.doiOrUrl && (
+                    <ArrowUpRight
+                      className="h-4 w-4 shrink-0 text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-primary)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </h3>
+
+                <p className="mt-2 text-sm leading-relaxed text-[var(--color-text)]">
+                  {resolveLocalizedText(pub.summary, locale)}
+                </p>
+
+                {pub.linkLabel && (
+                  <p className="mt-3 text-sm font-medium text-[var(--color-primary)] group-hover:underline">
+                    {resolveLocalizedText(pub.linkLabel, locale)}
+                  </p>
+                )}
+              </div>
+            </CardLink>
+          );
+        })}
       </div>
     </section>
   );

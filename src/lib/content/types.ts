@@ -23,6 +23,7 @@ export interface HonorItem {
   note: LocalizedString;
   year: string;
   url?: string;
+  imageUrl?: string | null;
   displayOrder: number;
   published: boolean;
 }
@@ -33,6 +34,7 @@ export interface NewsItem {
   title: LocalizedString;
   summary: LocalizedString;
   url?: string;
+  imageUrl?: string | null;
   published: boolean;
 }
 
@@ -45,6 +47,7 @@ export interface PublicationItem {
   doiOrUrl?: string;
   linkLabel?: LocalizedString;
   badge?: LocalizedString;
+  imageUrl?: string | null;
   displayOrder: number;
   published: boolean;
 }
@@ -56,6 +59,7 @@ export interface ProjectItem {
   summary: LocalizedString;
   techStack: string[];
   url?: string;
+  imageUrl?: string | null;
   featured: boolean;
   displayOrder: number;
   published: boolean;

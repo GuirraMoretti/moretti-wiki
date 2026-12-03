@@ -5,6 +5,7 @@ import {
   type Dictionary,
 } from "@/lib/i18n/dictionaries";
 import type { HonorItem } from "@/lib/content/types";
+import { toPublicAssetUrl } from "@/lib/supabase/assets";
 import { CardLink, isExternalHref } from "@/components/shared/CardLink";
 import { SectionHeader } from "./SectionHeader";
 
@@ -36,28 +37,39 @@ export function HonorsList({
       <ul className="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
         {honors.map((honor) => {
           const external = honor.url ? isExternalHref(honor.url) : false;
+          const thumb = toPublicAssetUrl(honor.imageUrl);
+          const title = resolveLocalizedText(honor.title, locale);
 
           return (
             <li key={honor.id}>
               <CardLink
                 href={honor.url}
                 locale={locale}
-                className={`group flex flex-col gap-1 px-2 transition-colors hover:bg-[var(--color-surface)] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 ${
+                className={`group flex flex-col gap-1 px-2 transition-colors hover:bg-[var(--color-surface)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
                   compact ? "py-2.5" : "py-4"
                 }`}
               >
-                <div className="flex min-w-0 items-start gap-3">
-                  <Award
-                    className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]"
-                    aria-hidden="true"
-                  />
+                <div className="flex min-w-0 items-center gap-3">
+                  {thumb ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={thumb}
+                      alt={title}
+                      className="h-10 w-10 shrink-0 border border-[var(--color-border)] object-cover"
+                    />
+                  ) : (
+                    <Award
+                      className="h-4 w-4 shrink-0 text-[var(--color-primary)]"
+                      aria-hidden="true"
+                    />
+                  )}
                   <div className="min-w-0">
                     <p
                       className={`inline-flex items-center gap-1.5 font-semibold text-[var(--color-heading)] transition-colors group-hover:text-[var(--color-primary)] ${
                         compact ? "text-sm leading-snug" : ""
                       }`}
                     >
-                      <span>{resolveLocalizedText(honor.title, locale)}</span>
+                      <span>{title}</span>
                       {honor.url && (
                         <ArrowUpRight
                           className={`h-3.5 w-3.5 shrink-0 text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-primary)] ${
@@ -77,7 +89,7 @@ export function HonorsList({
                   </div>
                 </div>
                 <span
-                  className={`shrink-0 pl-7 font-mono text-[var(--color-muted)] sm:pl-0 ${
+                  className={`shrink-0 font-mono text-[var(--color-muted)] ${
                     compact ? "text-xs" : "text-sm"
                   }`}
                 >

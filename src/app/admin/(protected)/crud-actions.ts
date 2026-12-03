@@ -49,6 +49,42 @@ function getOptionalUrl(formData: FormData, key: string): string | null {
   return val || null;
 }
 
+async function resolveItemImageUpload(
+  supabase: NonNullable<Awaited<ReturnType<typeof requireAdminSupabase>>>,
+  formData: FormData,
+  folder: "honors" | "news" | "publications" | "projects"
+): Promise<{ ok: true; imageUrl: string | null } | { ok: false; error: string }> {
+  if (formData.get("remove_image") === "on") {
+    return { ok: true, imageUrl: null };
+  }
+
+  let imageUrl = getOptionalUrl(formData, "current_image_url");
+  const file = formData.get("image_file");
+
+  if (file instanceof File && file.size > 0) {
+    const check = validateUploadFile(file, "image");
+    if (!check.ok) return { ok: false, error: check.error };
+
+    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const { error: uploadErr } = await supabase.storage
+      .from("site-assets")
+      .upload(path, bytes, {
+        contentType: file.type,
+        upsert: true,
+      });
+
+    if (uploadErr) {
+      return { ok: false, error: `Image upload failed: ${uploadErr.message}` };
+    }
+
+    imageUrl = path;
+  }
+
+  return { ok: true, imageUrl };
+}
+
 export async function saveProfileAction(
   _prev: CrudActionResult,
   formData: FormData
@@ -185,11 +221,15 @@ export async function saveHonorAction(
     return { ok: false, error: "EN Title and Year are required." };
   }
 
+  const imageRes = await resolveItemImageUpload(supabase, formData, "honors");
+  if (!imageRes.ok) return { ok: false, error: imageRes.error };
+
   const payload = {
     title,
     note,
     year,
     url,
+    image_url: imageRes.imageUrl,
     display_order: displayOrder,
     published,
   };
@@ -232,7 +272,17 @@ export async function saveNewsAction(
     return { ok: false, error: "Date, EN Title, and EN Summary are required." };
   }
 
-  const payload = { date, title, summary, url, published };
+  const imageRes = await resolveItemImageUpload(supabase, formData, "news");
+  if (!imageRes.ok) return { ok: false, error: imageRes.error };
+
+  const payload = {
+    date,
+    title,
+    summary,
+    url,
+    image_url: imageRes.imageUrl,
+    published,
+  };
   const { error } = id
     ? await supabase.from("news").update(payload).eq("id", id)
     : await supabase.from("news").insert(payload);
@@ -278,6 +328,13 @@ export async function savePublicationAction(
     };
   }
 
+  const imageRes = await resolveItemImageUpload(
+    supabase,
+    formData,
+    "publications"
+  );
+  if (!imageRes.ok) return { ok: false, error: imageRes.error };
+
   const payload = {
     venue,
     year,
@@ -286,6 +343,7 @@ export async function savePublicationAction(
     doi_or_url: doiOrUrl,
     link_label: linkLabel,
     badge,
+    image_url: imageRes.imageUrl,
     display_order: displayOrder,
     published,
   };
@@ -339,12 +397,16 @@ export async function saveProjectAction(
     };
   }
 
+  const imageRes = await resolveItemImageUpload(supabase, formData, "projects");
+  if (!imageRes.ok) return { ok: false, error: imageRes.error };
+
   const payload = {
     category,
     title,
     summary,
     tech_stack: techStack,
     url,
+    image_url: imageRes.imageUrl,
     featured,
     display_order: displayOrder,
     published,
