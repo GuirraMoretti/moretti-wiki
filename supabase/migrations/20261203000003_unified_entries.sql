@@ -34,7 +34,17 @@ create index if not exists entries_slug_idx
   on public.entries (slug)
   where slug is not null;
 
--- 3. Updated-at trigger
+-- 3. Updated-at trigger (self-contained)
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
 drop trigger if exists trg_entries_updated_at on public.entries;
 create trigger trg_entries_updated_at
   before update on public.entries
