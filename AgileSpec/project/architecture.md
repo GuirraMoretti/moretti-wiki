@@ -19,8 +19,8 @@ Personal academic/engineering portfolio and wiki-style website for Guilherme Lim
 - `src/app/(root)/` — Root redirect (`/` → `/en`)
 - `src/app/[locale]/` — Public localized pages (Landing, About, Projects, Research, News, Notes, CV) + `not-found.tsx`
 - `src/app/admin/` — Protected Admin Panel (Stories 5–6)
-- `src/lib/supabase/` — Browser and server Supabase clients and auth helpers (Story 4+)
-- `src/lib/content/` — Typed, Supabase-ready content layer (`types.ts`, `seed.ts`, `repository.ts`) using `LocalizedString` (`Partial<Record<Locale, string>> & { en: string }`) and async read helpers filtering `published === true` and sorting by `displayOrder` / reverse `date` (swapped to Supabase queries in Story 4).
+- `src/lib/supabase/` — Environment detection (`env.ts`), browser client (`client.ts`), stateless public client + cookie-aware SSR client (`server.ts`), and pure `snake_case` → `camelCase` row mappers (`mappers.ts`) using `@supabase/supabase-js` and `@supabase/ssr`.
+- `src/lib/content/` — Typed content layer (`types.ts`, `seed.ts`, `repository.ts`) using `LocalizedString` (`Partial<Record<Locale, string>> & { en: string }`). Queries live Supabase PostgreSQL when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are configured, falling back gracefully to local seed data if unconfigured or on runtime query error.
 - `src/lib/i18n/` — Locale routing config, UI dictionaries, and EN-fallback helpers
 - `src/components/layout/` — `SiteShell`, `SiteHeader`, `LanguageSwitcher`, `SiteFooter`, `PlaceholderSection`
 - `src/components/shared/` — `CardLink` (unified external `target="_blank" rel="noopener noreferrer"` and localized internal `<Link>` wrapper)

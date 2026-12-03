@@ -3,9 +3,11 @@
 ## Persistence Strategy
 - **Engine:** Supabase PostgreSQL, connected to this repository via **Supabase GitHub Integration**.
 - **Migration Convention:** All schema, RLS, index, and storage policies must be authored as ordered SQL migrations under `supabase/migrations/<timestamp>_<name>.sql`, with initial seed data in `supabase/seed.sql`, so Supabase automatically applies changes when pushed to GitHub.
-- **Access Control:** Row-Level Security (RLS) enabled on every table.
-  - Public (`anon`) role: `SELECT` only on rows where `published = true` (and singleton `site_profile`).
-  - Authenticated admin user: full `SELECT`, `INSERT`, `UPDATE`, `DELETE` (restricted to the configured owner email/UID).
+- **Access Control:** Row-Level Security (RLS) enabled on every content table and `public.admin_users`.
+  - Admin authorization is centralized in `public.admin_users(email)` + `public.is_admin()` (`SECURITY DEFINER`), avoiding hardcoded emails across policies.
+  - Public (`anon`) role: `SELECT` only on rows where `published = true` (plus singleton `site_profile`, `languages`, and `skill_groups`).
+  - Authenticated admin user (`public.is_admin()`): full `SELECT`, `INSERT`, `UPDATE`, `DELETE` across all tables and `site-assets` Storage objects.
+- **Seed Idempotency:** Seed migrations use deterministic UUIDs with `ON CONFLICT DO NOTHING` so re-runs are always safe.
 
 ## Multilingual Content Convention (`en`, `pt`, `es`)
 - Translatable text fields use structured JSONB maps (`{"en": "...", "pt": "...", "es": "..."}`) so a single row represents one logical item across all three languages without duplicating structural metadata (dates, links, images, order, published flag).

@@ -8,7 +8,7 @@ Stories are listed in priority order.
 
 3. [x] As a visitor, I want dedicated pages for About, Projects, Research, News, Notes, and CV so I can explore Guilherme's work in depth.
 
-4. [ ] As the site owner, I want all website content stored in Supabase PostgreSQL (with multilingual EN/PT/ES support) and seeded from my organized content inventory.
+4. [x] As the site owner, I want all website content stored in Supabase PostgreSQL (with multilingual EN/PT/ES support) and seeded from my organized content inventory.
 
 5. [ ] As the site owner, I want a protected `/admin` panel with Supabase Auth login so only I can manage site content.
 

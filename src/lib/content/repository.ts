@@ -24,102 +24,443 @@ import type {
   SiteProfile,
   SkillGroup,
 } from "./types";
+import { createSupabasePublicClient } from "@/lib/supabase/server";
+import {
+  mapCertificationRow,
+  mapEducationRow,
+  mapExperienceRow,
+  mapHonorRow,
+  mapLanguageRow,
+  mapNewsRow,
+  mapNoteRow,
+  mapProfileRow,
+  mapProjectRow,
+  mapPublicationRow,
+  mapSkillGroupRow,
+} from "@/lib/supabase/mappers";
 
 export async function getSiteProfile(): Promise<SiteProfile> {
-  return SEED_PROFILE;
+  const supabase = createSupabasePublicClient();
+  if (!supabase) return SEED_PROFILE;
+
+  const { data, error } = await supabase
+    .from("site_profile")
+    .select("*")
+    .eq("id", "main")
+    .maybeSingle();
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed site_profile:", error.message);
+    }
+    return SEED_PROFILE;
+  }
+
+  return mapProfileRow(data);
 }
 
-export async function getHonors(
-  items: HonorItem[] = SEED_HONORS
-): Promise<HonorItem[]> {
-  return items
-    .filter((item) => item.published)
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+export async function getHonors(items?: HonorItem[]): Promise<HonorItem[]> {
+  if (items) {
+    return items
+      .filter((item) => item.published)
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return SEED_HONORS.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("honors")
+    .select("*")
+    .eq("published", true)
+    .order("display_order", { ascending: true });
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed honors:", error.message);
+    }
+    return SEED_HONORS.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  return data.map(mapHonorRow);
 }
 
 export async function getRecentNews(
   limit?: number,
-  items: NewsItem[] = SEED_NEWS
+  items?: NewsItem[]
 ): Promise<NewsItem[]> {
-  const sorted = items
-    .filter((item) => item.published)
-    .sort((a, b) => b.date.localeCompare(a.date));
+  if (items) {
+    const sorted = items
+      .filter((item) => item.published)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    return typeof limit === "number" ? sorted.slice(0, limit) : sorted;
+  }
 
-  return typeof limit === "number" ? sorted.slice(0, limit) : sorted;
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    const sorted = SEED_NEWS.filter((item) => item.published).sort((a, b) =>
+      b.date.localeCompare(a.date)
+    );
+    return typeof limit === "number" ? sorted.slice(0, limit) : sorted;
+  }
+
+  let query = supabase
+    .from("news")
+    .select("*")
+    .eq("published", true)
+    .order("date", { ascending: false });
+
+  if (typeof limit === "number") {
+    query = query.limit(limit);
+  }
+
+  const { data, error } = await query;
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed news:", error.message);
+    }
+    const sorted = SEED_NEWS.filter((item) => item.published).sort((a, b) =>
+      b.date.localeCompare(a.date)
+    );
+    return typeof limit === "number" ? sorted.slice(0, limit) : sorted;
+  }
+
+  return data.map(mapNewsRow);
 }
 
 export async function getPublications(
-  items: PublicationItem[] = SEED_PUBLICATIONS
+  items?: PublicationItem[]
 ): Promise<PublicationItem[]> {
-  return items
-    .filter((item) => item.published)
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+  if (items) {
+    return items
+      .filter((item) => item.published)
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return SEED_PUBLICATIONS.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("publications")
+    .select("*")
+    .eq("published", true)
+    .order("display_order", { ascending: true });
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed publications:", error.message);
+    }
+    return SEED_PUBLICATIONS.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  return data.map(mapPublicationRow);
 }
 
 export async function getFeaturedProjects(
-  items: ProjectItem[] = SEED_PROJECTS
+  items?: ProjectItem[]
 ): Promise<ProjectItem[]> {
-  return items
-    .filter((item) => item.published && item.featured)
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+  if (items) {
+    return items
+      .filter((item) => item.published && item.featured)
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return SEED_PROJECTS.filter((item) => item.published && item.featured).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("published", true)
+    .eq("featured", true)
+    .order("display_order", { ascending: true });
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed projects:", error.message);
+    }
+    return SEED_PROJECTS.filter((item) => item.published && item.featured).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  return data.map(mapProjectRow);
 }
 
 export async function getAllProjects(
-  items: ProjectItem[] = SEED_PROJECTS
+  items?: ProjectItem[]
 ): Promise<ProjectItem[]> {
-  return items
-    .filter((item) => item.published)
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+  if (items) {
+    return items
+      .filter((item) => item.published)
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return SEED_PROJECTS.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("projects")
+    .select("*")
+    .eq("published", true)
+    .order("display_order", { ascending: true });
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed projects:", error.message);
+    }
+    return SEED_PROJECTS.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  return data.map(mapProjectRow);
 }
 
 export async function getExperiences(
-  items: ExperienceItem[] = SEED_EXPERIENCES
+  items?: ExperienceItem[]
 ): Promise<ExperienceItem[]> {
-  return items
-    .filter((item) => item.published)
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+  if (items) {
+    return items
+      .filter((item) => item.published)
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return SEED_EXPERIENCES.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("experiences")
+    .select("*")
+    .eq("published", true)
+    .order("display_order", { ascending: true });
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed experiences:", error.message);
+    }
+    return SEED_EXPERIENCES.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  return data.map(mapExperienceRow);
 }
 
 export async function getEducation(
-  items: EducationItem[] = SEED_EDUCATION
+  items?: EducationItem[]
 ): Promise<EducationItem[]> {
-  return items
-    .filter((item) => item.published)
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+  if (items) {
+    return items
+      .filter((item) => item.published)
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return SEED_EDUCATION.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("education")
+    .select("*")
+    .eq("published", true)
+    .order("display_order", { ascending: true });
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed education:", error.message);
+    }
+    return SEED_EDUCATION.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  return data.map(mapEducationRow);
 }
 
 export async function getCertifications(
-  items: CertificationItem[] = SEED_CERTIFICATIONS
+  items?: CertificationItem[]
 ): Promise<CertificationItem[]> {
-  return items
-    .filter((item) => item.published)
-    .sort((a, b) => a.displayOrder - b.displayOrder);
+  if (items) {
+    return items
+      .filter((item) => item.published)
+      .sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return SEED_CERTIFICATIONS.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("certifications")
+    .select("*")
+    .eq("published", true)
+    .order("display_order", { ascending: true });
+
+  if (error || !data) {
+    if (error) {
+      console.warn(
+        "[content] Falling back to seed certifications:",
+        error.message
+      );
+    }
+    return SEED_CERTIFICATIONS.filter((item) => item.published).sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  return data.map(mapCertificationRow);
 }
 
 export async function getLanguages(
-  items: LanguageItem[] = SEED_LANGUAGES
+  items?: LanguageItem[]
 ): Promise<LanguageItem[]> {
-  return [...items].sort((a, b) => a.displayOrder - b.displayOrder);
+  if (items) {
+    return [...items].sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return [...SEED_LANGUAGES].sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  const { data, error } = await supabase
+    .from("languages")
+    .select("*")
+    .order("display_order", { ascending: true });
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed languages:", error.message);
+    }
+    return [...SEED_LANGUAGES].sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  return data.map(mapLanguageRow);
 }
 
 export async function getSkillGroups(
-  items: SkillGroup[] = SEED_SKILL_GROUPS
+  items?: SkillGroup[]
 ): Promise<SkillGroup[]> {
-  return [...items].sort((a, b) => a.displayOrder - b.displayOrder);
+  if (items) {
+    return [...items].sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return [...SEED_SKILL_GROUPS].sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("skill_groups")
+    .select("*")
+    .order("display_order", { ascending: true });
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed skill_groups:", error.message);
+    }
+    return [...SEED_SKILL_GROUPS].sort(
+      (a, b) => a.displayOrder - b.displayOrder
+    );
+  }
+
+  return data.map(mapSkillGroupRow);
 }
 
-export async function getNotes(
-  items: NoteItem[] = SEED_NOTES
-): Promise<NoteItem[]> {
-  return items
-    .filter((item) => item.published)
-    .sort((a, b) => b.date.localeCompare(a.date));
+export async function getNotes(items?: NoteItem[]): Promise<NoteItem[]> {
+  if (items) {
+    return items
+      .filter((item) => item.published)
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return SEED_NOTES.filter((item) => item.published).sort((a, b) =>
+      b.date.localeCompare(a.date)
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("notes")
+    .select("*")
+    .eq("published", true)
+    .order("date", { ascending: false });
+
+  if (error || !data) {
+    if (error) {
+      console.warn("[content] Falling back to seed notes:", error.message);
+    }
+    return SEED_NOTES.filter((item) => item.published).sort((a, b) =>
+      b.date.localeCompare(a.date)
+    );
+  }
+
+  return data.map(mapNoteRow);
 }
 
 export async function getNoteBySlug(
   slug: string,
-  items: NoteItem[] = SEED_NOTES
+  items?: NoteItem[]
 ): Promise<NoteItem | null> {
-  const found = items.find((item) => item.published && item.slug === slug);
-  return found ?? null;
+  if (items) {
+    return items.find((item) => item.published && item.slug === slug) ?? null;
+  }
+
+  const supabase = createSupabasePublicClient();
+  if (!supabase) {
+    return (
+      SEED_NOTES.find((item) => item.published && item.slug === slug) ?? null
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("notes")
+    .select("*")
+    .eq("slug", slug)
+    .eq("published", true)
+    .maybeSingle();
+
+  if (error) {
+    console.warn("[content] Falling back to seed note by slug:", error.message);
+    return (
+      SEED_NOTES.find((item) => item.published && item.slug === slug) ?? null
+    );
+  }
+
+  return data ? mapNoteRow(data) : null;
 }

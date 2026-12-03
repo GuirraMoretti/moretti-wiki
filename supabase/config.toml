@@ -1,0 +1,17 @@
+# Supabase Configuration for Local CLI & GitHub Integration
+project_id = "moretti-wiki"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[storage]
+enabled = true
+file_size_limit = "20MiB"
