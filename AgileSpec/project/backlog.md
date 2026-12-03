@@ -19,3 +19,5 @@ Stories are listed in priority order.
 8. [x] As the site owner, I want `Source Sans 3` typography, own-domain `/resume.pdf` and `/api/assets/*` proxies, visual card thumbnails, a `matheus.wiki`-style News board with modal, drag-and-drop uploads with live preview, and drag-and-drop Honors reordering.
 
 9. [x] As the site owner, I want the landing page headshot to have rounded corners and an interactive photo cropper (pan + zoom) in `/admin` so I can frame my photo before uploading.
+
+10. [ ] As the site owner, I want Recent News positioned prominently next to the Hero on the landing page, and an optional "Also post to Recent News" toggle when creating Research, Projects, Notes, or Honors in `/admin` so updates flow automatically without double entry.

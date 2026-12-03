@@ -173,6 +173,13 @@ export function ProjectsManager({ items }: ProjectsManagerProps) {
               />
               <span>Published</span>
             </label>
+
+            {editing === "new" && (
+              <label className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-primary)]">
+                <input type="checkbox" name="also_post_news" />
+                <span>Also post to Recent News</span>
+              </label>
+            )}
           </div>
 
           <div className="flex items-center gap-3 pt-2">

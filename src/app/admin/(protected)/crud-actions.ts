@@ -9,6 +9,7 @@ import {
   slugify,
   validateUploadFile,
 } from "@/lib/admin/form-helpers";
+import { buildCrossPostNewsPayload } from "@/lib/admin/news-crosspost";
 
 export interface CrudActionResult {
   ok: boolean;
@@ -278,8 +279,29 @@ export async function saveHonorAction(
 
   if (error) return { ok: false, error: error.message };
 
+  let crossPosted = false;
+  if (!id && formData.get("also_post_news") === "on") {
+    const newsPayload = buildCrossPostNewsPayload({
+      kind: "honor",
+      title,
+      summary: note,
+      url,
+      imageUrl: imageRes.imageUrl,
+      published,
+    });
+    const { error: newsErr } = await supabase.from("news").insert(newsPayload);
+    if (!newsErr) crossPosted = true;
+  }
+
   revalidateAll();
-  return { ok: true, message: id ? "Honor updated." : "Honor created." };
+  return {
+    ok: true,
+    message: id
+      ? "Honor updated."
+      : crossPosted
+        ? "Honor created and posted to Recent News."
+        : "Honor created.",
+  };
 }
 
 export async function deleteHonorAction(id: string): Promise<CrudActionResult> {
@@ -396,10 +418,28 @@ export async function savePublicationAction(
 
   if (error) return { ok: false, error: error.message };
 
+  let crossPosted = false;
+  if (!id && formData.get("also_post_news") === "on") {
+    const newsPayload = buildCrossPostNewsPayload({
+      kind: "publication",
+      title,
+      summary,
+      url: doiOrUrl,
+      imageUrl: imageRes.imageUrl,
+      published,
+    });
+    const { error: newsErr } = await supabase.from("news").insert(newsPayload);
+    if (!newsErr) crossPosted = true;
+  }
+
   revalidateAll();
   return {
     ok: true,
-    message: id ? "Publication updated." : "Publication created.",
+    message: id
+      ? "Publication updated."
+      : crossPosted
+        ? "Publication created and posted to Recent News."
+        : "Publication created.",
   };
 }
 
@@ -460,8 +500,29 @@ export async function saveProjectAction(
 
   if (error) return { ok: false, error: error.message };
 
+  let crossPosted = false;
+  if (!id && formData.get("also_post_news") === "on") {
+    const newsPayload = buildCrossPostNewsPayload({
+      kind: "project",
+      title,
+      summary,
+      url,
+      imageUrl: imageRes.imageUrl,
+      published,
+    });
+    const { error: newsErr } = await supabase.from("news").insert(newsPayload);
+    if (!newsErr) crossPosted = true;
+  }
+
   revalidateAll();
-  return { ok: true, message: id ? "Project updated." : "Project created." };
+  return {
+    ok: true,
+    message: id
+      ? "Project updated."
+      : crossPosted
+        ? "Project created and posted to Recent News."
+        : "Project created.",
+  };
 }
 
 export async function deleteProjectAction(
@@ -515,8 +576,29 @@ export async function saveNoteAction(
     return { ok: false, error: error.message };
   }
 
+  let crossPosted = false;
+  if (!id && formData.get("also_post_news") === "on") {
+    const newsPayload = buildCrossPostNewsPayload({
+      kind: "note",
+      title,
+      summary: excerpt,
+      slug,
+      date,
+      published,
+    });
+    const { error: newsErr } = await supabase.from("news").insert(newsPayload);
+    if (!newsErr) crossPosted = true;
+  }
+
   revalidateAll();
-  return { ok: true, message: id ? "Note updated." : "Note created." };
+  return {
+    ok: true,
+    message: id
+      ? "Note updated."
+      : crossPosted
+        ? "Note created and posted to Recent News."
+        : "Note created.",
+  };
 }
 
 export async function deleteNoteAction(id: string): Promise<CrudActionResult> {

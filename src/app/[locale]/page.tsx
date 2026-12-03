@@ -37,7 +37,7 @@ export default async function HomePage({
   const jsonLd = buildProfileJsonLd(profile, locale, getSiteUrl());
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
@@ -50,37 +50,25 @@ export default async function HomePage({
         dictionary={dictionary}
       />
 
-      {/* 2. Selected Work (top 4 professional systems in a 2x2 grid) */}
+      {/* 2. Recent News (tight right below Hero — unified stream for all updates) */}
+      <NewsList locale={locale} news={news} dictionary={dictionary} />
+
+      {/* 3. Selected Work (top 4 professional systems in a 2x2 grid) */}
       <ProjectsList
         locale={locale}
         projects={selectedWork}
         dictionary={dictionary}
       />
 
-      {/* 3. Research & Publications */}
+      {/* 4. Research & Publications */}
       <ResearchList
         locale={locale}
         publications={publications}
         dictionary={dictionary}
       />
 
-      {/* 4. Select Honors & Recent News (tighter side-by-side at the bottom) */}
-      {(honors.length > 0 || news.length > 0) && (
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-          <HonorsList
-            locale={locale}
-            honors={honors}
-            dictionary={dictionary}
-            compact
-          />
-          <NewsList
-            locale={locale}
-            news={news}
-            dictionary={dictionary}
-            compact
-          />
-        </div>
-      )}
+      {/* 5. Select Honors */}
+      <HonorsList locale={locale} honors={honors} dictionary={dictionary} />
     </div>
   );
 }

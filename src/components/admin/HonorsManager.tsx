@@ -181,14 +181,23 @@ export function HonorsManager({ items }: HonorsManagerProps) {
             </div>
           </div>
 
-          <label className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-heading)]">
-            <input
-              type="checkbox"
-              name="published"
-              defaultChecked={editing === "new" ? true : editing.published}
-            />
-            <span>Published</span>
-          </label>
+          <div className="flex flex-wrap items-center gap-6">
+            <label className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-heading)]">
+              <input
+                type="checkbox"
+                name="published"
+                defaultChecked={editing === "new" ? true : editing.published}
+              />
+              <span>Published</span>
+            </label>
+
+            {editing === "new" && (
+              <label className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-primary)]">
+                <input type="checkbox" name="also_post_news" />
+                <span>Also post to Recent News</span>
+              </label>
+            )}
+          </div>
 
           <div className="flex items-center gap-3 pt-2">
             <button
