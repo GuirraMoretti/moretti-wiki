@@ -78,6 +78,8 @@ export function mapNewsRow(row: Record<string, unknown>): NewsItem {
   return {
     id: String(row.id),
     date: String(row.date ?? ""),
+    category: toOptionalString(row.category) ?? "Update",
+    featured: Boolean(row.featured),
     title: toLocalizedString(row.title),
     summary: toLocalizedString(row.summary),
     url: toOptionalString(row.url),

@@ -31,6 +31,8 @@ export interface HonorItem {
 export interface NewsItem {
   id: string;
   date: string;
+  category?: string;
+  featured?: boolean;
   title: LocalizedString;
   summary: LocalizedString;
   url?: string;

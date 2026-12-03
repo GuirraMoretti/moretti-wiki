@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { SEED_HONORS, SEED_PROJECTS } from "@/lib/content/seed";
+import { SEED_HONORS, SEED_NEWS, SEED_PROJECTS } from "@/lib/content/seed";
 import { ProjectsFilterGrid } from "./ProjectsFilterGrid";
 import { CvPrintButton } from "./CvPrintButton";
+import { NewsBoard } from "./NewsBoard";
 import { HonorsList } from "@/components/landing/HonorsList";
 
 describe("Story 3 subpage components & clickable card model", () => {
@@ -95,5 +96,28 @@ describe("Story 3 subpage components & clickable card model", () => {
       (l) => l.getAttribute("href") === "/pt/research"
     );
     expect(internalLink).toBeDefined();
+  });
+
+  it("filters news stories by category and opens/closes the story detail modal", async () => {
+    const user = userEvent.setup();
+    const dict = getDictionary("en");
+    const newsWithCategories = [
+      { ...SEED_NEWS[0], category: "Conference", featured: true },
+      { ...SEED_NEWS[1], category: "Publication", featured: false },
+    ];
+
+    render(
+      <NewsBoard locale="en" items={newsWithCategories} dictionary={dict} />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Publication" }));
+    const pubCard = screen.getByRole("button", {
+      name: /Peer-reviewed Multi-Agent RAG/i,
+    });
+    await user.click(pubCard);
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Close modal" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

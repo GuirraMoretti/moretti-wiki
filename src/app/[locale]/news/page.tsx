@@ -3,7 +3,7 @@ import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getRecentNews } from "@/lib/content/repository";
 import { PageTitle } from "@/components/pages/PageTitle";
-import { NewsList } from "@/components/landing/NewsList";
+import { NewsBoard } from "@/components/pages/NewsBoard";
 
 export default async function NewsPage({
   params,
@@ -22,18 +22,7 @@ export default async function NewsPage({
         title={dictionary.nav.news}
         subtitle={dictionary.pages.newsSubtitle}
       />
-      {news.length === 0 ? (
-        <p className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-sm text-[var(--color-muted)]">
-          {dictionary.pages.emptyState}
-        </p>
-      ) : (
-        <NewsList
-          locale={locale}
-          news={news}
-          dictionary={dictionary}
-          showHeader={false}
-        />
-      )}
+      <NewsBoard locale={locale} items={news} dictionary={dictionary} />
     </div>
   );
 }

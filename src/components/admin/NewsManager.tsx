@@ -90,7 +90,7 @@ export function NewsManager({ items }: NewsManagerProps) {
           </h2>
           {editing !== "new" && <input type="hidden" name="id" value={editing.id} />}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]">
                 Date (YYYY-MM) *
@@ -106,12 +106,35 @@ export function NewsManager({ items }: NewsManagerProps) {
             </div>
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]">
+                Category
+              </label>
+              <input
+                name="category"
+                type="text"
+                list="news-category-suggestions"
+                placeholder="LinkedIn, Press, Conference..."
+                defaultValue={
+                  editing === "new" ? "LinkedIn" : (editing.category ?? "Update")
+                }
+                className="mt-1.5 block w-full border border-slate-300 px-3 py-2 text-sm"
+              />
+              <datalist id="news-category-suggestions">
+                <option value="LinkedIn" />
+                <option value="Press" />
+                <option value="Conference" />
+                <option value="Publication" />
+                <option value="Award" />
+                <option value="Milestone" />
+              </datalist>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]">
                 Link URL
               </label>
               <input
                 name="url"
                 type="text"
-                placeholder="https://... or /research"
+                placeholder="https://..."
                 defaultValue={editing === "new" ? "" : editing.url ?? ""}
                 className="mt-1.5 block w-full border border-slate-300 px-3 py-2 text-sm"
               />
@@ -135,14 +158,25 @@ export function NewsManager({ items }: NewsManagerProps) {
             currentImageUrl={editing === "new" ? null : editing.imageUrl}
           />
 
-          <label className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-heading)]">
-            <input
-              type="checkbox"
-              name="published"
-              defaultChecked={editing === "new" ? true : editing.published}
-            />
-            <span>Published</span>
-          </label>
+          <div className="flex flex-wrap items-center gap-6">
+            <label className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-heading)]">
+              <input
+                type="checkbox"
+                name="featured"
+                defaultChecked={editing === "new" ? false : Boolean(editing.featured)}
+              />
+              <span>Featured at top of News page</span>
+            </label>
+
+            <label className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-heading)]">
+              <input
+                type="checkbox"
+                name="published"
+                defaultChecked={editing === "new" ? true : editing.published}
+              />
+              <span>Published</span>
+            </label>
+          </div>
 
           <div className="flex items-center gap-3 pt-2">
             <button

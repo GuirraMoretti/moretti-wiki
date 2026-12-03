@@ -269,6 +269,8 @@ export async function saveNewsAction(
 
   const id = String(formData.get("id") ?? "").trim();
   const date = String(formData.get("date") ?? "").trim();
+  const category = String(formData.get("category") ?? "Update").trim() || "Update";
+  const featured = formData.get("featured") === "on";
   const title = parseLocalizedField(formData, "title");
   const summary = parseLocalizedField(formData, "summary");
   const url = getOptionalUrl(formData, "url");
@@ -283,6 +285,8 @@ export async function saveNewsAction(
 
   const payload = {
     date,
+    category,
+    featured,
     title,
     summary,
     url,
