@@ -1,38 +1,44 @@
 # moretti-wiki
 
-Personal website, research & projects hub, and multilingual admin CMS for **Guilherme Lima Moretti** (*Product Ops / AI Builder + Research*), inspired by [matheus.wiki](https://matheus.wiki/) and built using the [AgileSpec](https://github.com/mtov/AgileSpec) spec-driven agile workflow.
+Source code for the personal website and knowledge hub of **Guilherme Lima Moretti** — **Product Ops / AI Builder + Research**.
 
-## Stack
-- **Framework:** Next.js 15 (App Router) + React 19 + TypeScript
-- **Styling:** Tailwind CSS v4 (light-only, sharp minimalist editorial design)
-- **Internationalization:** English (`en`), Portuguese (`pt`), and Spanish (`es`) with automatic EN fallback
-- **Backend & Storage:** Supabase (PostgreSQL + RLS + Supabase Auth + `site-assets` Storage)
-- **Testing:** Vitest + React Testing Library
-- **Hosting:** Vercel
+This repository powers my live personal homepage, where my industry work (Technical Product Operations, Product Analytics, and AI workflow engineering) and applied research (Product Ops maturity, HCI, and Multi-Agent RAG) live side by side.
 
-## AgileSpec Workflow
-Project-level and story-level specifications live alongside the code in [`AgileSpec/`](./AgileSpec/):
-- `AgileSpec/project/` — Living project specs (`backlog.md`, `definition-of-done.md`, `architecture.md`, `ui.md`, `database.md`)
-- `AgileSpec/stories/storyN/` — Per-story `acceptance.md`, `design.md`, `view.md`, and `tables.md`
+---
 
-## Local Development
-1. Copy `.env.example` to `.env.local` and fill in your Supabase keys.
-2. Apply SQL migrations in `supabase/migrations/` in order.
-3. Run:
-```bash
-npm install
-npm run dev
-```
+## Inspirations & Methodology
 
-## Deploying to Vercel
-1. Import `GuirraMoretti/moretti-wiki` in Vercel.
-2. Add Environment Variables:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `NEXT_PUBLIC_SITE_URL` (your production URL, e.g., `https://moretti-wiki.vercel.app`)
-3. Deploy — Vercel automatically builds and serves public ISR pages, `/sitemap.xml`, `/robots.txt`, and the protected `/admin` panel.
+- **Design & Structure — [matheus.wiki](https://matheus.wiki/):** Inspired by Matheus Kunzler Maldaner's clean, readable editorial homepage, minimalist header & social bar, visual card rhythm, dedicated News board, and clean `/resume.pdf` presentation — adapted into a sharp, light-only teal palette (`Source Sans 3`).
+- **Workflow — [AgileSpec](https://github.com/mtov/AgileSpec):** Built from scratch to test **AgileSpec**, an agile spec-driven workflow for AI-assisted software delivery. Every feature was planned, specified, implemented, reviewed, and consolidated through the Specification Alignment Loop in [`AgileSpec/`](./AgileSpec/):
+  - [`AgileSpec/project/`](./AgileSpec/project/) — Living project specs (`backlog.md`, `architecture.md`, `ui.md`, `database.md`, `definition-of-done.md`)
+  - [`AgileSpec/stories/`](./AgileSpec/stories/) — Per-story acceptance criteria, design decisions, views, and schema specs
 
-## Verification
-```bash
-npm test && npm run typecheck && npm run lint && npm run build
-```
+---
+
+## How I Built & Use It
+
+1. **Content First:** Before writing application code, I extracted and organized my public career, research, and project history from my personal knowledge base and career repositories.
+2. **Trilingual by Design (`EN / PT / ES`):** Every page and content item supports English, Portuguese, and Spanish with automatic fallback to English when a translation is left blank.
+3. **Personal Admin CMS (`/admin`):** Rather than editing code or JSON files for every update, I manage the site through a private, Supabase Auth-protected admin panel featuring:
+   - A 3-tab (`EN / PT / ES`) multilingual editor for Profile, Honors, News, Research, Projects, and Notes
+   - Drag-and-drop photo & CV PDF uploads with an interactive pan/zoom cropper
+   - Drag-and-drop reordering for Honors
+   - One-click **"Also post to Recent News"** cross-posting when publishing a new paper, project, note, or award
+4. **Own-Domain Assets & SEO:** Uploaded headshots, thumbnails, and my CV are stored in Supabase Storage and streamed through my own domain (`/resume.pdf`, `/api/headshot`, `/api/assets/*`), paired with dynamic `sitemap.xml`, `robots.txt`, Open Graph tags, and Schema.org `ProfilePage` JSON-LD.
+
+---
+
+## Tools & Stack
+
+- **Frontend & Routing:** Next.js (App Router), TypeScript, Tailwind CSS
+- **Backend, Auth & Storage:** Supabase (PostgreSQL with Row-Level Security, Supabase Auth, Supabase Storage)
+- **Testing:** Vitest & React Testing Library
+- **Hosting & Delivery:** Vercel
+
+---
+
+## Connect
+
+- **LinkedIn:** [linkedin.com/in/guimoretti](https://www.linkedin.com/in/guimoretti)
+- **GitHub:** [github.com/GuirraMoretti](https://github.com/GuirraMoretti)
+- **Email:** guilherme.morettti@gmail.com
