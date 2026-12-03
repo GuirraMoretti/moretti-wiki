@@ -1,0 +1,58 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { LocalizedField } from "./LocalizedField";
+import { ProfileEditorForm } from "./ProfileEditorForm";
+import { SEED_PROFILE } from "@/lib/content/seed";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+
+describe("Story 6 Admin CRUD components", () => {
+  it("switches EN | PT | ES tabs while preserving typed values across tabs", async () => {
+    const user = userEvent.setup();
+    render(
+      <LocalizedField
+        name="title"
+        label="Title"
+        defaultValue={{ en: "Initial EN", pt: "Inicial PT" }}
+      />
+    );
+
+    const enInput = screen.getByLabelText("Title (EN)");
+    expect(enInput).toHaveValue("Initial EN");
+
+    await user.click(screen.getByRole("tab", { name: "PT" }));
+    const ptInput = screen.getByLabelText("Title (PT)");
+    expect(ptInput).toHaveValue("Inicial PT");
+
+    await user.click(screen.getByRole("tab", { name: "ES" }));
+    const esInput = screen.getByLabelText("Title (ES)");
+    await user.type(esInput, "Título ES");
+    expect(esInput).toHaveValue("Título ES");
+
+    // Switching back to EN preserves both EN and ES inputs in the DOM for FormData
+    await user.click(screen.getByRole("tab", { name: "EN" }));
+    expect(screen.getByLabelText("Title (EN)")).toHaveValue("Initial EN");
+    expect(screen.getByLabelText("Title (ES)")).toHaveValue("Título ES");
+  });
+
+  it("renders ProfileEditorForm with media upload fields and identity inputs", () => {
+    render(
+      <ProfileEditorForm
+        profile={SEED_PROFILE}
+        action={async () => ({ ok: true, message: "Saved" })}
+      />
+    );
+
+    expect(screen.getByLabelText("Upload headshot photo")).toBeInTheDocument();
+    expect(screen.getByLabelText("Upload CV PDF")).toBeInTheDocument();
+    expect(screen.getByLabelText("Full Name *")).toHaveValue(
+      "Guilherme Lima Moretti"
+    );
+    expect(
+      screen.getByRole("button", { name: "Save Profile" })
+    ).toBeInTheDocument();
+  });
+});

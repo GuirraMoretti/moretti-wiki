@@ -25,4 +25,6 @@ Inspired by `matheus.wiki`: **light-only**, clean, minimalist, **sharp / non-rou
 - **Tailwind v4 rule:** All base HTML element rules in `src/app/globals.css` must be wrapped in `@layer base` so utility color classes on links/buttons are never overridden.
 
 ## Admin Panel UI
-- Shares the same clean aesthetic and typography tokens as the public site, with a simple left sidebar (or top bar) for switching between sections (`Profile`, `News`, `Honors`, `Projects`, `Research`, `Notes`, `Media / CV`) and clear save/publish feedback states.
+- Shares the same light-only, sharp (`0px` radius), `#0f766e` aesthetic and typography tokens as the public site, with a 2-column layout (`w-52` left sidebar + workspace).
+- Translatable fields use the 3-tab `EN | PT | ES` `LocalizedField` control (all 3 inputs remain mounted so switching tabs never loses edits; `PT`/`ES` optional with `EN` fallback).
+- Every CRUD view uses a consistent top bar (`+ Add New`), inline status/error banners, and hairline-divided lists with `Publish/Unpublish`, `Edit`, and `Delete` actions.

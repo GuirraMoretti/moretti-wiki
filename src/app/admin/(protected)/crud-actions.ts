@@ -1,0 +1,427 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  parseLocalizedField,
+  parseOptionalLocalizedField,
+  parseTechStack,
+  slugify,
+  validateUploadFile,
+} from "@/lib/admin/form-helpers";
+
+export interface CrudActionResult {
+  ok: boolean;
+  error?: string;
+  message?: string;
+}
+
+const PUBLISHABLE_TABLES = [
+  "honors",
+  "news",
+  "publications",
+  "projects",
+  "notes",
+] as const;
+
+type PublishableTable = (typeof PUBLISHABLE_TABLES)[number];
+
+async function requireAdminSupabase() {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return null;
+  }
+
+  return supabase;
+}
+
+function revalidateAll() {
+  revalidatePath("/", "layout");
+  revalidatePath("/admin", "layout");
+}
+
+function getOptionalUrl(formData: FormData, key: string): string | null {
+  const val = String(formData.get(key) ?? "").trim();
+  return val || null;
+}
+
+export async function saveProfileAction(
+  _prev: CrudActionResult,
+  formData: FormData
+): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized. Please sign in." };
+
+  const fullName = String(formData.get("full_name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
+  const linkedinUrl = String(formData.get("linkedin_url") ?? "").trim();
+  const githubUrl = String(formData.get("github_url") ?? "").trim();
+  const headline = parseLocalizedField(formData, "headline");
+  const bio = parseLocalizedField(formData, "bio");
+  const extendedBio = parseLocalizedField(formData, "extended_bio");
+  const callout = parseLocalizedField(formData, "callout");
+
+  if (!fullName || !email || !headline.en || !bio.en) {
+    return {
+      ok: false,
+      error: "Full Name, Email, EN Headline, and EN Bio are required.",
+    };
+  }
+
+  let headshotUrl = getOptionalUrl(formData, "current_headshot_url");
+  let cvPdfUrl = getOptionalUrl(formData, "current_cv_pdf_url");
+
+  const headshotFile = formData.get("headshot_file");
+  if (headshotFile instanceof File && headshotFile.size > 0) {
+    const check = validateUploadFile(headshotFile, "image");
+    if (!check.ok) return { ok: false, error: check.error };
+
+    const ext = headshotFile.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = `profile/headshot-${Date.now()}.${ext}`;
+    const bytes = new Uint8Array(await headshotFile.arrayBuffer());
+    const { error: uploadErr } = await supabase.storage
+      .from("site-assets")
+      .upload(path, bytes, {
+        contentType: headshotFile.type,
+        upsert: true,
+      });
+
+    if (uploadErr) {
+      return { ok: false, error: `Headshot upload failed: ${uploadErr.message}` };
+    }
+
+    const { data: publicUrl } = supabase.storage
+      .from("site-assets")
+      .getPublicUrl(path);
+    headshotUrl = publicUrl.publicUrl;
+  }
+
+  const cvFile = formData.get("cv_pdf_file");
+  if (cvFile instanceof File && cvFile.size > 0) {
+    const check = validateUploadFile(cvFile, "pdf");
+    if (!check.ok) return { ok: false, error: check.error };
+
+    const path = `profile/cv-${Date.now()}.pdf`;
+    const bytes = new Uint8Array(await cvFile.arrayBuffer());
+    const { error: uploadErr } = await supabase.storage
+      .from("site-assets")
+      .upload(path, bytes, {
+        contentType: "application/pdf",
+        upsert: true,
+      });
+
+    if (uploadErr) {
+      return { ok: false, error: `CV upload failed: ${uploadErr.message}` };
+    }
+
+    const { data: publicUrl } = supabase.storage
+      .from("site-assets")
+      .getPublicUrl(path);
+    cvPdfUrl = publicUrl.publicUrl;
+  }
+
+  const { error } = await supabase.from("site_profile").upsert({
+    id: "main",
+    full_name: fullName,
+    email,
+    linkedin_url: linkedinUrl,
+    github_url: githubUrl,
+    headline,
+    bio,
+    extended_bio: extendedBio,
+    callout,
+    headshot_url: headshotUrl,
+    cv_pdf_url: cvPdfUrl,
+  });
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return { ok: true, message: "Profile saved and published." };
+}
+
+export async function togglePublishedAction(
+  table: PublishableTable,
+  id: string,
+  nextPublished: boolean
+): Promise<CrudActionResult> {
+  if (!PUBLISHABLE_TABLES.includes(table)) {
+    return { ok: false, error: "Invalid collection." };
+  }
+
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const { error } = await supabase
+    .from(table)
+    .update({ published: nextPublished })
+    .eq("id", id);
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return { ok: true };
+}
+
+export async function saveHonorAction(
+  formData: FormData
+): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const id = String(formData.get("id") ?? "").trim();
+  const title = parseLocalizedField(formData, "title");
+  const note = parseLocalizedField(formData, "note");
+  const year = String(formData.get("year") ?? "").trim();
+  const url = getOptionalUrl(formData, "url");
+  const displayOrder = Number(formData.get("display_order") ?? 0) || 0;
+  const published = formData.get("published") === "on";
+
+  if (!title.en || !year) {
+    return { ok: false, error: "EN Title and Year are required." };
+  }
+
+  const payload = {
+    title,
+    note,
+    year,
+    url,
+    display_order: displayOrder,
+    published,
+  };
+
+  const { error } = id
+    ? await supabase.from("honors").update(payload).eq("id", id)
+    : await supabase.from("honors").insert(payload);
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return { ok: true, message: id ? "Honor updated." : "Honor created." };
+}
+
+export async function deleteHonorAction(id: string): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const { error } = await supabase.from("honors").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return { ok: true, message: "Honor deleted." };
+}
+
+export async function saveNewsAction(
+  formData: FormData
+): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const id = String(formData.get("id") ?? "").trim();
+  const date = String(formData.get("date") ?? "").trim();
+  const title = parseLocalizedField(formData, "title");
+  const summary = parseLocalizedField(formData, "summary");
+  const url = getOptionalUrl(formData, "url");
+  const published = formData.get("published") === "on";
+
+  if (!date || !title.en || !summary.en) {
+    return { ok: false, error: "Date, EN Title, and EN Summary are required." };
+  }
+
+  const payload = { date, title, summary, url, published };
+  const { error } = id
+    ? await supabase.from("news").update(payload).eq("id", id)
+    : await supabase.from("news").insert(payload);
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return { ok: true, message: id ? "News updated." : "News created." };
+}
+
+export async function deleteNewsAction(id: string): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const { error } = await supabase.from("news").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return { ok: true, message: "News deleted." };
+}
+
+export async function savePublicationAction(
+  formData: FormData
+): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const id = String(formData.get("id") ?? "").trim();
+  const venue = String(formData.get("venue") ?? "").trim();
+  const year = String(formData.get("year") ?? "").trim();
+  const title = parseLocalizedField(formData, "title");
+  const summary = parseLocalizedField(formData, "summary");
+  const doiOrUrl = getOptionalUrl(formData, "doi_or_url");
+  const linkLabel = parseOptionalLocalizedField(formData, "link_label");
+  const badge = parseOptionalLocalizedField(formData, "badge");
+  const displayOrder = Number(formData.get("display_order") ?? 0) || 0;
+  const published = formData.get("published") === "on";
+
+  if (!venue || !year || !title.en || !summary.en) {
+    return {
+      ok: false,
+      error: "Venue, Year, EN Title, and EN Summary are required.",
+    };
+  }
+
+  const payload = {
+    venue,
+    year,
+    title,
+    summary,
+    doi_or_url: doiOrUrl,
+    link_label: linkLabel,
+    badge,
+    display_order: displayOrder,
+    published,
+  };
+
+  const { error } = id
+    ? await supabase.from("publications").update(payload).eq("id", id)
+    : await supabase.from("publications").insert(payload);
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return {
+    ok: true,
+    message: id ? "Publication updated." : "Publication created.",
+  };
+}
+
+export async function deletePublicationAction(
+  id: string
+): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const { error } = await supabase.from("publications").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return { ok: true, message: "Publication deleted." };
+}
+
+export async function saveProjectAction(
+  formData: FormData
+): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const id = String(formData.get("id") ?? "").trim();
+  const category = parseLocalizedField(formData, "category");
+  const title = parseLocalizedField(formData, "title");
+  const summary = parseLocalizedField(formData, "summary");
+  const techStack = parseTechStack(String(formData.get("tech_stack") ?? ""));
+  const url = getOptionalUrl(formData, "url");
+  const featured = formData.get("featured") === "on";
+  const displayOrder = Number(formData.get("display_order") ?? 0) || 0;
+  const published = formData.get("published") === "on";
+
+  if (!category.en || !title.en || !summary.en) {
+    return {
+      ok: false,
+      error: "EN Category, EN Title, and EN Summary are required.",
+    };
+  }
+
+  const payload = {
+    category,
+    title,
+    summary,
+    tech_stack: techStack,
+    url,
+    featured,
+    display_order: displayOrder,
+    published,
+  };
+
+  const { error } = id
+    ? await supabase.from("projects").update(payload).eq("id", id)
+    : await supabase.from("projects").insert(payload);
+
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return { ok: true, message: id ? "Project updated." : "Project created." };
+}
+
+export async function deleteProjectAction(
+  id: string
+): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const { error } = await supabase.from("projects").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return { ok: true, message: "Project deleted." };
+}
+
+export async function saveNoteAction(
+  formData: FormData
+): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const id = String(formData.get("id") ?? "").trim();
+  const title = parseLocalizedField(formData, "title");
+  const rawSlug = String(formData.get("slug") ?? "").trim();
+  const slug = slugify(rawSlug || title.en);
+  const date = String(formData.get("date") ?? "").trim();
+  const topic = parseLocalizedField(formData, "topic");
+  const excerpt = parseLocalizedField(formData, "excerpt");
+  const body = parseLocalizedField(formData, "body");
+  const published = formData.get("published") === "on";
+
+  if (!slug || !date || !title.en || !body.en) {
+    return {
+      ok: false,
+      error: "Slug, Date, EN Title, and EN Body are required.",
+    };
+  }
+
+  const payload = { slug, date, topic, title, excerpt, body, published };
+  const { error } = id
+    ? await supabase.from("notes").update(payload).eq("id", id)
+    : await supabase.from("notes").insert(payload);
+
+  if (error) {
+    if (error.code === "23505") {
+      return {
+        ok: false,
+        error: `A note with slug "${slug}" already exists. Please choose another slug.`,
+      };
+    }
+    return { ok: false, error: error.message };
+  }
+
+  revalidateAll();
+  return { ok: true, message: id ? "Note updated." : "Note created." };
+}
+
+export async function deleteNoteAction(id: string): Promise<CrudActionResult> {
+  const supabase = await requireAdminSupabase();
+  if (!supabase) return { ok: false, error: "Unauthorized." };
+
+  const { error } = await supabase.from("notes").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidateAll();
+  return { ok: true, message: "Note deleted." };
+}

@@ -8,6 +8,7 @@ import {
   getRecentNews,
   getSiteProfile,
 } from "@/lib/content/repository";
+import { buildProfileJsonLd, getSiteUrl, serializeJsonLd } from "@/lib/seo";
 import { LandingIntro } from "@/components/landing/LandingIntro";
 import { HonorsList } from "@/components/landing/HonorsList";
 import { NewsList } from "@/components/landing/NewsList";
@@ -31,8 +32,14 @@ export default async function HomePage({
     getFeaturedProjects(),
   ]);
 
+  const jsonLd = buildProfileJsonLd(profile, locale, getSiteUrl());
+
   return (
     <div className="space-y-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <LandingIntro
         locale={locale}
         profile={profile}

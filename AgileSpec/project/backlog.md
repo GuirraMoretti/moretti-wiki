@@ -12,6 +12,6 @@ Stories are listed in priority order.
 
 5. [x] As the site owner, I want a protected `/admin` panel with Supabase Auth login so only I can manage site content.
 
-6. [ ] As the site owner, I want to create, edit, reorder, publish/unpublish, and delete profile info, news, honors, projects, publications, and notes (plus upload images and CV PDF) from the admin panel.
+6. [x] As the site owner, I want to create, edit, reorder, publish/unpublish, and delete profile info, news, honors, projects, publications, and notes (plus upload images and CV PDF) from the admin panel.
 
-7. [ ] As a visitor and search engine, I want fast page loads, proper Open Graph / JSON-LD ProfilePage metadata, sitemap, and Vercel-ready deployment configuration.
+7. [x] As a visitor and search engine, I want fast page loads, proper Open Graph / JSON-LD ProfilePage metadata, sitemap, and Vercel-ready deployment configuration.
