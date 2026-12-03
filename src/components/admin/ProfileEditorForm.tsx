@@ -49,6 +49,9 @@ export function ProfileEditorForm({ profile, action }: ProfileEditorFormProps) {
           label="Upload headshot photo"
           accept="image/*"
           kind="image"
+          cropAspect={{ width: 220, height: 250 }}
+          autoOpenCrop={true}
+          roundedPreview={true}
         />
 
         <ThumbnailField

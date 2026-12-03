@@ -16,5 +16,6 @@
 ## Data Integrity & Lifecycle Conventions
 - Every content table uses `uuid` primary keys (`gen_random_uuid()`), `created_at`, and `updated_at` timestamps.
 - Ordering uses an explicit integer `display_order` or chronological `date` field depending on the entity.
-- Media assets (headshot, card thumbnails, CV PDF) are stored in a public-read, admin-write Supabase Storage bucket (`site-assets`), with only their storage paths/URLs referenced in PostgreSQL.
+- Media assets (headshot, card thumbnails, CV PDF) are stored in a public-read, admin-write Supabase Storage bucket (`site-assets`), with only their storage paths/URLs referenced in PostgreSQL and served publicly via `/resume.pdf`, `/api/headshot`, and `/api/assets/[...path]`.
+- Optional `image_url` columns exist on `honors`, `news`, `publications`, and `projects`, and `news` includes `category` + `featured` columns (migrations `20261203000001` and `20261203000002`).
 - Detailed table schemas and SQL migrations will be specified in story-level `tables.md` files (starting in Story 4) and consolidated here as global conventions evolve.

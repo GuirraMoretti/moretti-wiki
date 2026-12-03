@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { Upload, X } from "lucide-react";
+import { Crop, Upload, X } from "lucide-react";
 import { toPublicAssetUrl } from "@/lib/supabase/assets";
 import { validateUploadFile } from "@/lib/admin/form-helpers";
+import { ImageCropModal } from "./ImageCropModal";
 
 interface ThumbnailFieldProps {
   currentImageUrl?: string | null;
@@ -13,6 +14,9 @@ interface ThumbnailFieldProps {
   label?: string;
   accept?: string;
   kind?: "image" | "pdf";
+  cropAspect?: { width: number; height: number };
+  autoOpenCrop?: boolean;
+  roundedPreview?: boolean;
 }
 
 function formatFileSize(bytes: number): string {
@@ -29,11 +33,15 @@ export function ThumbnailField({
   label = "Thumbnail Photo (Optional, max 5 MB)",
   accept = "image/*",
   kind = "image",
+  cropAspect = { width: 4, height: 3 },
+  autoOpenCrop = false,
+  roundedPreview = false,
 }: ThumbnailFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
+  const [cropOpen, setCropOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [removeCurrent, setRemoveCurrent] = useState(false);
 
@@ -50,7 +58,20 @@ export function ThumbnailField({
     };
   }, [objectUrl]);
 
-  const applyFile = (file: File | null) => {
+  const syncFileInput = (file: File | null) => {
+    if (!inputRef.current) return;
+    if (!file) {
+      inputRef.current.value = "";
+      return;
+    }
+    if (typeof DataTransfer !== "undefined") {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      inputRef.current.files = dt.files;
+    }
+  };
+
+  const applyFile = (file: File | null, shouldAutoCrop = autoOpenCrop) => {
     setError(null);
     if (objectUrl) {
       URL.revokeObjectURL(objectUrl);
@@ -59,7 +80,8 @@ export function ThumbnailField({
 
     if (!file) {
       setSelectedFile(null);
-      if (inputRef.current) inputRef.current.value = "";
+      setCropOpen(false);
+      syncFileInput(null);
       return;
     }
 
@@ -67,7 +89,7 @@ export function ThumbnailField({
     if (!check.ok) {
       setError(check.error);
       setSelectedFile(null);
-      if (inputRef.current) inputRef.current.value = "";
+      syncFileInput(null);
       return;
     }
 
@@ -75,6 +97,9 @@ export function ThumbnailField({
     setSelectedFile(file);
     if (kind === "image" && typeof URL.createObjectURL === "function") {
       setObjectUrl(URL.createObjectURL(file));
+      if (shouldAutoCrop) {
+        setCropOpen(true);
+      }
     }
   };
 
@@ -85,14 +110,14 @@ export function ThumbnailField({
     const file = event.dataTransfer.files?.[0] ?? null;
     if (!file) return;
 
-    // Sync dropped file into the native file input so FormData submits it
-    if (inputRef.current && typeof DataTransfer !== "undefined") {
-      const dt = new DataTransfer();
-      dt.items.add(file);
-      inputRef.current.files = dt.files;
-    }
-
+    syncFileInput(file);
     applyFile(file);
+  };
+
+  const handleCropApply = (croppedFile: File) => {
+    setCropOpen(false);
+    syncFileInput(croppedFile);
+    applyFile(croppedFile, false);
   };
 
   const activePreviewUrl = removeCurrent ? null : (objectUrl ?? existingPreview);
@@ -108,20 +133,33 @@ export function ThumbnailField({
         <input type="hidden" name={removeInputName} value="on" />
       )}
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]">
           {label}
         </span>
-        {selectedFile && (
-          <button
-            type="button"
-            onClick={() => applyFile(null)}
-            className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:underline"
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Clear selection</span>
-          </button>
-        )}
+
+        <div className="flex items-center gap-3">
+          {kind === "image" && selectedFile && objectUrl && (
+            <button
+              type="button"
+              onClick={() => setCropOpen(true)}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-primary)] hover:underline"
+            >
+              <Crop className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Crop photo</span>
+            </button>
+          )}
+          {selectedFile && (
+            <button
+              type="button"
+              onClick={() => applyFile(null)}
+              className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:underline"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Clear selection</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Drag & Drop Zone */}
@@ -165,7 +203,9 @@ export function ThumbnailField({
           <img
             src={activePreviewUrl}
             alt="Image preview"
-            className="h-24 w-32 shrink-0 border border-[var(--color-border)] object-cover"
+            className={`h-24 w-28 shrink-0 border border-[var(--color-border)] object-cover ${
+              roundedPreview ? "rounded-xl" : ""
+            }`}
           />
         ) : (
           <div className="flex h-14 w-14 shrink-0 items-center justify-center border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-primary)]">
@@ -226,6 +266,18 @@ export function ThumbnailField({
           />
           <span>Remove current {kind === "pdf" ? "PDF" : "photo"}</span>
         </label>
+      )}
+
+      {cropOpen && objectUrl && selectedFile && (
+        <ImageCropModal
+          imageSrc={objectUrl}
+          fileName={selectedFile.name}
+          aspectWidth={cropAspect.width}
+          aspectHeight={cropAspect.height}
+          roundedPreview={roundedPreview}
+          onCancel={() => setCropOpen(false)}
+          onApply={handleCropApply}
+        />
       )}
     </div>
   );

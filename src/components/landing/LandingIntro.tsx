@@ -57,13 +57,13 @@ export function LandingIntro({
             alt={profile.fullName}
             width={220}
             height={250}
-            className="block h-[210px] w-[185px] border border-[var(--color-border)] object-cover object-top shadow-[var(--shadow-card)] md:h-[250px] md:w-[220px]"
+            className="block h-[210px] w-[185px] rounded-xl border border-[var(--color-border)] object-cover object-top shadow-[var(--shadow-card)] md:h-[250px] md:w-[220px]"
           />
         ) : (
           <div
             role="img"
             aria-label={`${profile.fullName} — ${dictionary.landing.photoPlaceholder}`}
-            className="flex h-[210px] w-[185px] flex-col items-center justify-center border border-dashed border-slate-300 bg-[var(--color-surface)] text-center md:h-[250px] md:w-[220px]"
+            className="flex h-[210px] w-[185px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-[var(--color-surface)] text-center md:h-[250px] md:w-[220px]"
           >
             <span className="text-3xl font-bold tracking-tight text-slate-400">
               GM
