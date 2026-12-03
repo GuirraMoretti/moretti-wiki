@@ -91,7 +91,7 @@ describe("Landing page components", () => {
     expect(screen.getByText("Reconhecimentos")).toBeInTheDocument();
     expect(screen.getByText("Novidades Recentes")).toBeInTheDocument();
     expect(screen.getByText("Pesquisa e Publicações")).toBeInTheDocument();
-    expect(screen.getByText("Projetos em Destaque")).toBeInTheDocument();
+    expect(screen.getByText("Trabalhos Selecionados")).toBeInTheDocument();
     expect(screen.getByText("EN Fallback Title")).toBeInTheDocument();
   });
 

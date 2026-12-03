@@ -12,9 +12,15 @@ interface HonorsListProps {
   locale: Locale;
   honors: HonorItem[];
   dictionary: Dictionary;
+  compact?: boolean;
 }
 
-export function HonorsList({ locale, honors, dictionary }: HonorsListProps) {
+export function HonorsList({
+  locale,
+  honors,
+  dictionary,
+  compact = false,
+}: HonorsListProps) {
   if (honors.length === 0) return null;
 
   return (
@@ -36,15 +42,21 @@ export function HonorsList({ locale, honors, dictionary }: HonorsListProps) {
               <CardLink
                 href={honor.url}
                 locale={locale}
-                className="group flex flex-col gap-1 px-2 py-4 transition-colors hover:bg-[var(--color-surface)] sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                className={`group flex flex-col gap-1 px-2 transition-colors hover:bg-[var(--color-surface)] sm:flex-row sm:items-baseline sm:justify-between sm:gap-4 ${
+                  compact ? "py-2.5" : "py-4"
+                }`}
               >
-                <div className="flex min-w-0 items-start gap-3.5">
+                <div className="flex min-w-0 items-start gap-3">
                   <Award
                     className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary)]"
                     aria-hidden="true"
                   />
                   <div className="min-w-0">
-                    <p className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-heading)] group-hover:text-[var(--color-primary)] transition-colors">
+                    <p
+                      className={`inline-flex items-center gap-1.5 font-semibold text-[var(--color-heading)] transition-colors group-hover:text-[var(--color-primary)] ${
+                        compact ? "text-sm leading-snug" : ""
+                      }`}
+                    >
                       <span>{resolveLocalizedText(honor.title, locale)}</span>
                       {honor.url && (
                         <ArrowUpRight
@@ -55,12 +67,20 @@ export function HonorsList({ locale, honors, dictionary }: HonorsListProps) {
                         />
                       )}
                     </p>
-                    <p className="mt-0.5 text-sm text-[var(--color-muted)]">
+                    <p
+                      className={`mt-0.5 text-[var(--color-muted)] ${
+                        compact ? "text-xs leading-relaxed" : "text-sm"
+                      }`}
+                    >
                       {resolveLocalizedText(honor.note, locale)}
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 pl-7 font-mono text-sm text-[var(--color-muted)] sm:pl-0">
+                <span
+                  className={`shrink-0 pl-7 font-mono text-[var(--color-muted)] sm:pl-0 ${
+                    compact ? "text-xs" : "text-sm"
+                  }`}
+                >
                   {honor.year}
                 </span>
               </CardLink>
