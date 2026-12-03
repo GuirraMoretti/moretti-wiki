@@ -23,9 +23,20 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 interface SiteHeaderProps {
   locale: Locale;
   dictionary: Dictionary;
+  headline: string;
+  email: string;
+  linkedinUrl: string;
+  githubUrl: string;
 }
 
-export function SiteHeader({ locale, dictionary }: SiteHeaderProps) {
+export function SiteHeader({
+  locale,
+  dictionary,
+  headline,
+  email,
+  linkedinUrl,
+  githubUrl,
+}: SiteHeaderProps) {
   const pathname = usePathname() || `/${locale}`;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -40,13 +51,13 @@ export function SiteHeader({ locale, dictionary }: SiteHeaderProps) {
   const headerSocials = [
     {
       label: dictionary.footer.github,
-      href: "https://github.com/GuirraMoretti",
+      href: githubUrl,
       Icon: Github,
       external: true,
     },
     {
       label: dictionary.footer.linkedin,
-      href: "https://www.linkedin.com/in/guimoretti",
+      href: linkedinUrl,
       Icon: Linkedin,
       external: true,
     },
@@ -64,11 +75,41 @@ export function SiteHeader({ locale, dictionary }: SiteHeaderProps) {
     },
     {
       label: dictionary.footer.email,
-      href: "mailto:guilherme.morettti@gmail.com",
+      href: `mailto:${email}`,
       Icon: Mail,
       external: false,
     },
   ];
+
+  const renderSocialIcons = (className: string) => (
+    <div className={className}>
+      {headerSocials.map(({ label, href, Icon, external }) =>
+        external ? (
+          <a
+            key={label}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={label}
+            title={label}
+            className="text-slate-600 transition-colors hover:text-[var(--color-primary)]"
+          >
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </a>
+        ) : (
+          <Link
+            key={label}
+            href={href}
+            aria-label={label}
+            title={label}
+            className="text-slate-600 transition-colors hover:text-[var(--color-primary)]"
+          >
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </Link>
+        )
+      )}
+    </div>
+  );
 
   return (
     <header className="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
@@ -85,12 +126,12 @@ export function SiteHeader({ locale, dictionary }: SiteHeaderProps) {
 
             <Link
               href={buildLocalizedHref(locale, "")}
-              className="text-4xl font-extrabold tracking-[-0.035em] text-[var(--color-heading)] hover:text-[var(--color-primary)] transition-colors"
+              className="text-4xl font-black tracking-[-0.035em] text-[var(--color-heading)] hover:text-[var(--color-primary)] transition-colors"
             >
               {dictionary.site.name}
             </Link>
             <p className="mt-2.5 text-base text-[var(--color-muted)]">
-              {dictionary.site.headline}
+              {headline}
             </p>
           </div>
 
@@ -119,70 +160,54 @@ export function SiteHeader({ locale, dictionary }: SiteHeaderProps) {
             })}
           </nav>
 
-          {/* Minimalist Social Icons Row (matching matheus.wiki) */}
-          <div className="mt-7 flex items-center justify-center gap-8">
-            {headerSocials.map(({ label, href, Icon, external }) =>
-              external ? (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  title={label}
-                  className="text-slate-600 transition-colors hover:text-[var(--color-primary)]"
-                >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </a>
-              ) : (
-                <Link
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  title={label}
-                  className="text-slate-600 transition-colors hover:text-[var(--color-primary)]"
-                >
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </Link>
-              )
-            )}
-          </div>
+          {renderSocialIcons("mt-7 flex items-center justify-center gap-8")}
         </div>
 
-        {/* Mobile Header */}
-        <div className="flex items-center justify-between py-4 md:hidden">
-          <Link
-            href={buildLocalizedHref(locale, "")}
-            className="text-lg font-bold tracking-tight text-[var(--color-heading)]"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            {dictionary.site.name}
-          </Link>
+        {/* Mobile Header: always shows name, headline, switcher, menu toggle, AND social icons row */}
+        <div className="py-5 md:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <Link
+                href={buildLocalizedHref(locale, "")}
+                className="block text-xl font-black tracking-tight text-[var(--color-heading)]"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {dictionary.site.name}
+              </Link>
+              <p className="truncate text-xs text-[var(--color-muted)]">
+                {headline}
+              </p>
+            </div>
 
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher
-              locale={locale}
-              ariaLabel={dictionary.a11y.languageSwitcher}
-            />
-            <button
-              type="button"
-              aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-nav-menu"
-              aria-label={
-                mobileMenuOpen
-                  ? dictionary.a11y.closeMenu
-                  : dictionary.a11y.openMenu
-              }
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="inline-flex h-10 w-10 items-center justify-center border border-[var(--color-border)] text-[var(--color-heading)] hover:bg-[var(--color-surface)]"
-            >
-              {mobileMenuOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              )}
-            </button>
+            <div className="flex shrink-0 items-center gap-3">
+              <LanguageSwitcher
+                locale={locale}
+                ariaLabel={dictionary.a11y.languageSwitcher}
+              />
+              <button
+                type="button"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-nav-menu"
+                aria-label={
+                  mobileMenuOpen
+                    ? dictionary.a11y.closeMenu
+                    : dictionary.a11y.openMenu
+                }
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                className="inline-flex h-10 w-10 items-center justify-center border border-[var(--color-border)] text-[var(--color-heading)] hover:bg-[var(--color-surface)]"
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
+
+          {renderSocialIcons(
+            "mt-4 flex items-center justify-center gap-7 border-t border-[var(--color-border)] pt-3.5"
+          )}
         </div>
 
         {mobileMenuOpen && (
@@ -214,35 +239,6 @@ export function SiteHeader({ locale, dictionary }: SiteHeaderProps) {
                 );
               })}
             </ul>
-
-            <div className="mt-3 flex items-center gap-5 border-t border-[var(--color-border)] px-3 pt-3">
-              {headerSocials.map(({ label, href, Icon, external }) =>
-                external ? (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    title={label}
-                    className="text-slate-600 transition-colors hover:text-[var(--color-primary)]"
-                  >
-                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                  </a>
-                ) : (
-                  <Link
-                    key={label}
-                    href={href}
-                    aria-label={label}
-                    title={label}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-slate-600 transition-colors hover:text-[var(--color-primary)]"
-                  >
-                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                  </Link>
-                )
-              )}
-            </div>
           </nav>
         )}
       </div>

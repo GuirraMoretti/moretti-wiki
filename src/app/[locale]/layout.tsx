@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter } from "next/font/google";
+import { Source_Sans_3 } from "next/font/google";
 import { notFound } from "next/navigation";
 import { LOCALES, isValidLocale, type Locale } from "@/lib/i18n/config";
 import {
@@ -14,9 +14,10 @@ import "../globals.css";
 
 export const revalidate = 60;
 
-const inter = Inter({
+const sourceSans = Source_Sans_3({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["300", "400", "600", "700", "900"],
+  variable: "--font-source-sans",
   display: "swap",
 });
 
@@ -50,6 +51,10 @@ export async function generateMetadata({
   const bio = resolveLocalizedText(profile.bio, locale);
   const title = `${dictionary.site.name} — ${headline}`;
 
+  const publicHeadshot = profile.headshotUrl
+    ? `${siteUrl}/api/headshot`
+    : undefined;
+
   return {
     metadataBase: new URL(siteUrl),
     title: {
@@ -65,13 +70,13 @@ export async function generateMetadata({
       title,
       description: bio,
       locale: OG_LOCALE_MAP[locale],
-      ...(profile.headshotUrl ? { images: [{ url: profile.headshotUrl }] } : {}),
+      ...(publicHeadshot ? { images: [{ url: publicHeadshot }] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: bio,
-      ...(profile.headshotUrl ? { images: [profile.headshotUrl] } : {}),
+      ...(publicHeadshot ? { images: [publicHeadshot] } : {}),
     },
   };
 }
@@ -89,10 +94,14 @@ export default async function LocaleLayout({
     notFound();
   }
 
+  const profile = await getSiteProfile();
+
   return (
-    <html lang={locale} className={inter.variable}>
+    <html lang={locale} className={sourceSans.variable}>
       <body>
-        <SiteShell locale={locale}>{children}</SiteShell>
+        <SiteShell locale={locale} profile={profile}>
+          {children}
+        </SiteShell>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { SEED_PROFILE } from "@/lib/content/seed";
 import { SiteShell } from "./SiteShell";
 
 let mockPathname = "/en/projects";
@@ -23,8 +24,8 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
 
     expect(screen.getAllByText("Guilherme Moretti").length).toBeGreaterThan(0);
     expect(
-      screen.getByText("Product Ops / AI Builder + Research")
-    ).toBeInTheDocument();
+      screen.getAllByText("Product Ops / AI Builder + Research").length
+    ).toBeGreaterThan(0);
 
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
     const links = within(nav).getAllByRole("link");
@@ -122,25 +123,33 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
     expect(toggleButton).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("renders header minimalist social icon links", () => {
+  it("renders live edited profile headline and social links on desktop and mobile", () => {
     render(
-      <SiteShell locale="en">
+      <SiteShell
+        locale="en"
+        profile={{
+          ...SEED_PROFILE,
+          headline: { en: "Custom Admin Headline" },
+        }}
+      >
         <div>Main content</div>
       </SiteShell>
     );
 
     const header = screen.getByRole("banner");
-    expect(within(header).getByRole("link", { name: "GitHub" })).toHaveAttribute(
-      "href",
-      "https://github.com/GuirraMoretti"
-    );
     expect(
-      within(header).getByRole("link", { name: "LinkedIn" })
-    ).toHaveAttribute("href", "https://www.linkedin.com/in/guimoretti");
-    expect(within(header).getByRole("link", { name: "Email" })).toHaveAttribute(
-      "href",
-      "mailto:guilherme.morettti@gmail.com"
-    );
+      within(header).getAllByText("Custom Admin Headline").length
+    ).toBeGreaterThanOrEqual(2);
+    // Both desktop and mobile social rows are rendered visibly outside the mobile dropdown
+    expect(
+      within(header).getAllByRole("link", { name: "GitHub" }).length
+    ).toBeGreaterThanOrEqual(2);
+    expect(
+      within(header).getAllByRole("link", { name: "LinkedIn" }).length
+    ).toBeGreaterThanOrEqual(2);
+    expect(
+      within(header).getAllByRole("link", { name: "Email" }).length
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it("renders footer social links and skip-to-content accessibility link", () => {

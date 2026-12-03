@@ -1,16 +1,17 @@
 import type { ReactNode } from "react";
-import { Inter } from "next/font/google";
+import { Source_Sans_3 } from "next/font/google";
 import "../globals.css";
 
-const inter = Inter({
+const sourceSans = Source_Sans_3({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["300", "400", "600", "700", "900"],
+  variable: "--font-source-sans",
   display: "swap",
 });
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={sourceSans.variable}>
       <body>{children}</body>
     </html>
   );

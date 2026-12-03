@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter } from "next/font/google";
+import { Source_Sans_3 } from "next/font/google";
 import "../globals.css";
 
-const inter = Inter({
+const sourceSans = Source_Sans_3({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["300", "400", "600", "700", "900"],
+  variable: "--font-source-sans",
   display: "swap",
 });
 
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function AdminRootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={sourceSans.variable}>
       <body className="bg-[var(--color-surface)] text-[var(--color-text)]">
         {children}
       </body>

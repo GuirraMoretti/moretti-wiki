@@ -21,7 +21,7 @@ Inspired by `matheus.wiki`: **light-only**, clean, minimalist, **sharp / non-rou
 - **Primary Text / Headings:** `#252122` (`--color-heading`), `#334155` (`--color-text`)
 - **Muted Text:** `#64748b` (`--color-muted`)
 - **Primary Accent:** `#0f766e` (`--color-primary`, hover `#0d5f59`) with soft tint `#e6f4f1` (`--color-primary-tint`) for callouts and highlights.
-- **Typography:** `Inter` (`next/font/google`), `line-height: 1.65`, crisp weight contrast for headings.
+- **Typography:** `Source Sans 3` (`Source Sans Pro` family via `next/font/google`), `line-height: 1.65–1.7`, crisp weight contrast (`font-black` site title, `font-bold` headings).
 - **Tailwind v4 rule:** All base HTML element rules in `src/app/globals.css` must be wrapped in `@layer base` so utility color classes on links/buttons are never overridden.
 
 ## Admin Panel UI

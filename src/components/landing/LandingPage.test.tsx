@@ -32,6 +32,23 @@ describe("Landing page components", () => {
     ).toHaveAttribute("href", "mailto:guilherme.morettti@gmail.com");
   });
 
+  it("renders inline **bold** segments safely as <strong> in LandingIntro", () => {
+    const dict = getDictionary("en");
+    render(
+      <LandingIntro
+        locale="en"
+        profile={{
+          ...SEED_PROFILE,
+          bio: { en: "Research at **UFC** and **LIA**." },
+        }}
+        dictionary={dict}
+      />
+    );
+
+    const ufc = screen.getByText("UFC");
+    expect(ufc.tagName).toBe("STRONG");
+  });
+
   it("renders headshot image when headshotUrl is provided", () => {
     const dict = getDictionary("en");
     render(

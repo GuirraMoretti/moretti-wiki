@@ -3,31 +3,39 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 interface SiteFooterProps {
   dictionary: Dictionary;
+  email: string;
+  linkedinUrl: string;
+  githubUrl: string;
 }
 
-const SOCIAL_LINKS = [
-  {
-    key: "email" as const,
-    href: "mailto:guilherme.morettti@gmail.com",
-    Icon: Mail,
-    external: false,
-  },
-  {
-    key: "linkedin" as const,
-    href: "https://www.linkedin.com/in/guimoretti",
-    Icon: Linkedin,
-    external: true,
-  },
-  {
-    key: "github" as const,
-    href: "https://github.com/GuirraMoretti",
-    Icon: Github,
-    external: true,
-  },
-];
-
-export function SiteFooter({ dictionary }: SiteFooterProps) {
+export function SiteFooter({
+  dictionary,
+  email,
+  linkedinUrl,
+  githubUrl,
+}: SiteFooterProps) {
   const currentYear = new Date().getFullYear();
+
+  const socialLinks = [
+    {
+      key: "email" as const,
+      href: `mailto:${email}`,
+      Icon: Mail,
+      external: false,
+    },
+    {
+      key: "linkedin" as const,
+      href: linkedinUrl,
+      Icon: Linkedin,
+      external: true,
+    },
+    {
+      key: "github" as const,
+      href: githubUrl,
+      Icon: Github,
+      external: true,
+    },
+  ];
 
   return (
     <footer className="mt-auto border-t border-[var(--color-border)] bg-[var(--color-bg)]">
@@ -37,7 +45,7 @@ export function SiteFooter({ dictionary }: SiteFooterProps) {
         </p>
 
         <div className="flex items-center gap-4">
-          {SOCIAL_LINKS.map(({ key, href, Icon, external }) => (
+          {socialLinks.map(({ key, href, Icon, external }) => (
             <a
               key={key}
               href={href}

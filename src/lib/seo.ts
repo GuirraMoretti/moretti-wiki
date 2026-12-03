@@ -71,7 +71,7 @@ export function buildProfileJsonLd(
       description: resolveLocalizedText(profile.bio, locale),
       url: `${siteUrl}/${locale}`,
       email: `mailto:${profile.email}`,
-      ...(profile.headshotUrl ? { image: profile.headshotUrl } : {}),
+      ...(profile.headshotUrl ? { image: `${siteUrl}/api/headshot` } : {}),
       sameAs,
       alumniOf: [
         {

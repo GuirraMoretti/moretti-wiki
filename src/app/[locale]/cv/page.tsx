@@ -57,7 +57,7 @@ export default async function CvPage({
         </div>
 
         <CvPrintButton
-          cvPdfUrl={profile.cvPdfUrl}
+          cvPdfUrl={profile.cvPdfUrl ? "/resume.pdf" : null}
           downloadLabel={dictionary.pages.downloadPdf}
           printLabel={dictionary.pages.printCv}
         />
