@@ -18,4 +18,4 @@ Stories are listed in priority order.
 
 8. [x] As the site owner, I want `Source Sans 3` typography, own-domain `/resume.pdf` and `/api/assets/*` proxies, visual card thumbnails, a `matheus.wiki`-style News board with modal, drag-and-drop uploads with live preview, and drag-and-drop Honors reordering.
 
-9. [ ] As the site owner, I want the landing page headshot to have rounded corners and an interactive photo cropper (pan + zoom) in `/admin` so I can frame my photo before uploading.
+9. [x] As the site owner, I want the landing page headshot to have rounded corners and an interactive photo cropper (pan + zoom) in `/admin` so I can frame my photo before uploading.
