@@ -4,7 +4,7 @@ import { AdminLoginForm } from "./AdminLoginForm";
 import { AdminShell } from "./AdminShell";
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/admin/projects",
+  usePathname: () => "/admin/feed",
 }));
 
 describe("AdminLoginForm & AdminShell", () => {
@@ -51,7 +51,7 @@ describe("AdminLoginForm & AdminShell", () => {
 
     expect(screen.getByText("guilherme.morettti@gmail.com")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Projects" })
+      screen.getByRole("link", { name: "Feed" })
     ).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "View Site" })).toHaveAttribute(
       "href",

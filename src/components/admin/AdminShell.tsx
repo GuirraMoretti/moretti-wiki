@@ -8,11 +8,7 @@ import { ArrowUpRight, LogOut } from "lucide-react";
 const ADMIN_NAV_ITEMS = [
   { label: "Overview", href: "/admin" },
   { label: "Profile", href: "/admin/profile" },
-  { label: "Honors", href: "/admin/honors" },
-  { label: "News", href: "/admin/news" },
-  { label: "Research", href: "/admin/research" },
-  { label: "Projects", href: "/admin/projects" },
-  { label: "Notes", href: "/admin/notes" },
+  { label: "Feed", href: "/admin/feed" },
 ] as const;
 
 interface AdminShellProps {

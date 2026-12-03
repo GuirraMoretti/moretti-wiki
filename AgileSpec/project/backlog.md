@@ -20,4 +20,6 @@ Stories are listed in priority order.
 
 9. [x] As the site owner, I want the landing page headshot to have rounded corners and an interactive photo cropper (pan + zoom) in `/admin` so I can frame my photo before uploading.
 
-10. [ ] As the site owner, I want Recent News positioned prominently next to the Hero on the landing page, and an optional "Also post to Recent News" toggle when creating Research, Projects, Notes, or Honors in `/admin` so updates flow automatically without double entry.
+10. [x] As the site owner, I want Recent News positioned prominently next to the Hero on the landing page, and an optional "Also post to Recent News" toggle when creating Research, Projects, Notes, or Honors in `/admin` so updates flow automatically without double entry.
+
+11. [ ] As the site owner, I want a unified `entries` content model and single `/admin/feed` composer (where Milestones, Posts, Research, Projects, Notes, Honors, and Certifications share one source of truth with a `Show in Recent News` toggle), and I want the `/cv` page to be PDF-only.

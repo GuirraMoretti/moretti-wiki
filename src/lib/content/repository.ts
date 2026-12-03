@@ -26,8 +26,15 @@ import type {
 } from "./types";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
 import {
+  entryToCertification,
+  entryToHonor,
+  entryToNewsItem,
+  entryToNote,
+  entryToProject,
+  entryToPublication,
   mapCertificationRow,
   mapEducationRow,
+  mapEntryRow,
   mapExperienceRow,
   mapHonorRow,
   mapLanguageRow,
@@ -88,29 +95,48 @@ export async function getHonors(items?: HonorItem[]): Promise<HonorItem[]> {
       .sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return SEED_HONORS.filter((item) => item.published).sort(
-      (a, b) => a.displayOrder - b.displayOrder
-    );
-  }
+  return withFallback(
+    "honors",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) {
+        return SEED_HONORS.filter((item) => item.published).sort(
+          (a, b) => a.displayOrder - b.displayOrder
+        );
+      }
 
-  const { data, error } = await supabase
-    .from("honors")
-    .select("*")
-    .eq("published", true)
-    .order("display_order", { ascending: true });
+      const { data: entryData, error: entryError } = await supabase
+        .from("entries")
+        .select("*")
+        .eq("published", true)
+        .eq("type", "honor")
+        .order("display_order", { ascending: true })
+        .order("date", { ascending: false });
 
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed honors:", error.message);
-    }
-    return SEED_HONORS.filter((item) => item.published).sort(
-      (a, b) => a.displayOrder - b.displayOrder
-    );
-  }
+      if (!entryError && entryData) {
+        return entryData.map((row) => entryToHonor(mapEntryRow(row)));
+      }
 
-  return data.map(mapHonorRow);
+      // Pre-migration fallback to legacy honors table
+      const { data, error } = await supabase
+        .from("honors")
+        .select("*")
+        .eq("published", true)
+        .order("display_order", { ascending: true });
+
+      if (error || !data) {
+        return SEED_HONORS.filter((item) => item.published).sort(
+          (a, b) => a.displayOrder - b.displayOrder
+        );
+      }
+
+      return data.map(mapHonorRow);
+    },
+    () =>
+      SEED_HONORS.filter((item) => item.published).sort(
+        (a, b) => a.displayOrder - b.displayOrder
+      )
+  );
 }
 
 export async function getRecentNews(
@@ -124,37 +150,53 @@ export async function getRecentNews(
     return typeof limit === "number" ? sorted.slice(0, limit) : sorted;
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
+  const seedFallback = () => {
     const sorted = SEED_NEWS.filter((item) => item.published).sort((a, b) =>
       b.date.localeCompare(a.date)
     );
     return typeof limit === "number" ? sorted.slice(0, limit) : sorted;
-  }
+  };
 
-  let query = supabase
-    .from("news")
-    .select("*")
-    .eq("published", true)
-    .order("date", { ascending: false });
+  return withFallback(
+    "news",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (typeof limit === "number") {
-    query = query.limit(limit);
-  }
+      let entryQuery = supabase
+        .from("entries")
+        .select("*")
+        .eq("published", true)
+        .eq("show_in_news", true)
+        .order("date", { ascending: false })
+        .order("display_order", { ascending: true });
 
-  const { data, error } = await query;
+      if (typeof limit === "number") {
+        entryQuery = entryQuery.limit(limit);
+      }
 
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed news:", error.message);
-    }
-    const sorted = SEED_NEWS.filter((item) => item.published).sort((a, b) =>
-      b.date.localeCompare(a.date)
-    );
-    return typeof limit === "number" ? sorted.slice(0, limit) : sorted;
-  }
+      const { data: entryData, error: entryError } = await entryQuery;
+      if (!entryError && entryData) {
+        return entryData.map((row) => entryToNewsItem(mapEntryRow(row)));
+      }
 
-  return data.map(mapNewsRow);
+      // Pre-migration fallback to legacy news table
+      let legacyQuery = supabase
+        .from("news")
+        .select("*")
+        .eq("published", true)
+        .order("date", { ascending: false });
+
+      if (typeof limit === "number") {
+        legacyQuery = legacyQuery.limit(limit);
+      }
+
+      const { data, error } = await legacyQuery;
+      if (error || !data) return seedFallback();
+      return data.map(mapNewsRow);
+    },
+    seedFallback
+  );
 }
 
 export async function getPublications(
@@ -166,29 +208,40 @@ export async function getPublications(
       .sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return SEED_PUBLICATIONS.filter((item) => item.published).sort(
+  const seedFallback = () =>
+    SEED_PUBLICATIONS.filter((item) => item.published).sort(
       (a, b) => a.displayOrder - b.displayOrder
     );
-  }
 
-  const { data, error } = await supabase
-    .from("publications")
-    .select("*")
-    .eq("published", true)
-    .order("display_order", { ascending: true });
+  return withFallback(
+    "publications",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed publications:", error.message);
-    }
-    return SEED_PUBLICATIONS.filter((item) => item.published).sort(
-      (a, b) => a.displayOrder - b.displayOrder
-    );
-  }
+      const { data: entryData, error: entryError } = await supabase
+        .from("entries")
+        .select("*")
+        .eq("published", true)
+        .eq("type", "research")
+        .order("display_order", { ascending: true })
+        .order("date", { ascending: false });
 
-  return data.map(mapPublicationRow);
+      if (!entryError && entryData) {
+        return entryData.map((row) => entryToPublication(mapEntryRow(row)));
+      }
+
+      const { data, error } = await supabase
+        .from("publications")
+        .select("*")
+        .eq("published", true)
+        .order("display_order", { ascending: true });
+
+      if (error || !data) return seedFallback();
+      return data.map(mapPublicationRow);
+    },
+    seedFallback
+  );
 }
 
 export async function getFeaturedProjects(
@@ -200,30 +253,42 @@ export async function getFeaturedProjects(
       .sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return SEED_PROJECTS.filter((item) => item.published && item.featured).sort(
+  const seedFallback = () =>
+    SEED_PROJECTS.filter((item) => item.published && item.featured).sort(
       (a, b) => a.displayOrder - b.displayOrder
     );
-  }
 
-  const { data, error } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("published", true)
-    .eq("featured", true)
-    .order("display_order", { ascending: true });
+  return withFallback(
+    "featured_projects",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed projects:", error.message);
-    }
-    return SEED_PROJECTS.filter((item) => item.published && item.featured).sort(
-      (a, b) => a.displayOrder - b.displayOrder
-    );
-  }
+      const { data: entryData, error: entryError } = await supabase
+        .from("entries")
+        .select("*")
+        .eq("published", true)
+        .eq("type", "project")
+        .eq("featured", true)
+        .order("display_order", { ascending: true })
+        .order("date", { ascending: false });
 
-  return data.map(mapProjectRow);
+      if (!entryError && entryData) {
+        return entryData.map((row) => entryToProject(mapEntryRow(row)));
+      }
+
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .eq("published", true)
+        .eq("featured", true)
+        .order("display_order", { ascending: true });
+
+      if (error || !data) return seedFallback();
+      return data.map(mapProjectRow);
+    },
+    seedFallback
+  );
 }
 
 export async function getAllProjects(
@@ -235,29 +300,40 @@ export async function getAllProjects(
       .sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return SEED_PROJECTS.filter((item) => item.published).sort(
+  const seedFallback = () =>
+    SEED_PROJECTS.filter((item) => item.published).sort(
       (a, b) => a.displayOrder - b.displayOrder
     );
-  }
 
-  const { data, error } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("published", true)
-    .order("display_order", { ascending: true });
+  return withFallback(
+    "projects",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed projects:", error.message);
-    }
-    return SEED_PROJECTS.filter((item) => item.published).sort(
-      (a, b) => a.displayOrder - b.displayOrder
-    );
-  }
+      const { data: entryData, error: entryError } = await supabase
+        .from("entries")
+        .select("*")
+        .eq("published", true)
+        .eq("type", "project")
+        .order("display_order", { ascending: true })
+        .order("date", { ascending: false });
 
-  return data.map(mapProjectRow);
+      if (!entryError && entryData) {
+        return entryData.map((row) => entryToProject(mapEntryRow(row)));
+      }
+
+      const { data, error } = await supabase
+        .from("projects")
+        .select("*")
+        .eq("published", true)
+        .order("display_order", { ascending: true });
+
+      if (error || !data) return seedFallback();
+      return data.map(mapProjectRow);
+    },
+    seedFallback
+  );
 }
 
 export async function getExperiences(
@@ -269,29 +345,28 @@ export async function getExperiences(
       .sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return SEED_EXPERIENCES.filter((item) => item.published).sort(
+  const seedFallback = () =>
+    SEED_EXPERIENCES.filter((item) => item.published).sort(
       (a, b) => a.displayOrder - b.displayOrder
     );
-  }
 
-  const { data, error } = await supabase
-    .from("experiences")
-    .select("*")
-    .eq("published", true)
-    .order("display_order", { ascending: true });
+  return withFallback(
+    "experiences",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed experiences:", error.message);
-    }
-    return SEED_EXPERIENCES.filter((item) => item.published).sort(
-      (a, b) => a.displayOrder - b.displayOrder
-    );
-  }
+      const { data, error } = await supabase
+        .from("experiences")
+        .select("*")
+        .eq("published", true)
+        .order("display_order", { ascending: true });
 
-  return data.map(mapExperienceRow);
+      if (error || !data) return seedFallback();
+      return data.map(mapExperienceRow);
+    },
+    seedFallback
+  );
 }
 
 export async function getEducation(
@@ -303,29 +378,28 @@ export async function getEducation(
       .sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return SEED_EDUCATION.filter((item) => item.published).sort(
+  const seedFallback = () =>
+    SEED_EDUCATION.filter((item) => item.published).sort(
       (a, b) => a.displayOrder - b.displayOrder
     );
-  }
 
-  const { data, error } = await supabase
-    .from("education")
-    .select("*")
-    .eq("published", true)
-    .order("display_order", { ascending: true });
+  return withFallback(
+    "education",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed education:", error.message);
-    }
-    return SEED_EDUCATION.filter((item) => item.published).sort(
-      (a, b) => a.displayOrder - b.displayOrder
-    );
-  }
+      const { data, error } = await supabase
+        .from("education")
+        .select("*")
+        .eq("published", true)
+        .order("display_order", { ascending: true });
 
-  return data.map(mapEducationRow);
+      if (error || !data) return seedFallback();
+      return data.map(mapEducationRow);
+    },
+    seedFallback
+  );
 }
 
 export async function getCertifications(
@@ -337,32 +411,40 @@ export async function getCertifications(
       .sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return SEED_CERTIFICATIONS.filter((item) => item.published).sort(
+  const seedFallback = () =>
+    SEED_CERTIFICATIONS.filter((item) => item.published).sort(
       (a, b) => a.displayOrder - b.displayOrder
     );
-  }
 
-  const { data, error } = await supabase
-    .from("certifications")
-    .select("*")
-    .eq("published", true)
-    .order("display_order", { ascending: true });
+  return withFallback(
+    "certifications",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (error || !data) {
-    if (error) {
-      console.warn(
-        "[content] Falling back to seed certifications:",
-        error.message
-      );
-    }
-    return SEED_CERTIFICATIONS.filter((item) => item.published).sort(
-      (a, b) => a.displayOrder - b.displayOrder
-    );
-  }
+      const { data: entryData, error: entryError } = await supabase
+        .from("entries")
+        .select("*")
+        .eq("published", true)
+        .eq("type", "certification")
+        .order("display_order", { ascending: true })
+        .order("date", { ascending: false });
 
-  return data.map(mapCertificationRow);
+      if (!entryError && entryData) {
+        return entryData.map((row) => entryToCertification(mapEntryRow(row)));
+      }
+
+      const { data, error } = await supabase
+        .from("certifications")
+        .select("*")
+        .eq("published", true)
+        .order("display_order", { ascending: true });
+
+      if (error || !data) return seedFallback();
+      return data.map(mapCertificationRow);
+    },
+    seedFallback
+  );
 }
 
 export async function getLanguages(
@@ -372,24 +454,25 @@ export async function getLanguages(
     return [...items].sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return [...SEED_LANGUAGES].sort((a, b) => a.displayOrder - b.displayOrder);
-  }
+  const seedFallback = () =>
+    [...SEED_LANGUAGES].sort((a, b) => a.displayOrder - b.displayOrder);
 
-  const { data, error } = await supabase
-    .from("languages")
-    .select("*")
-    .order("display_order", { ascending: true });
+  return withFallback(
+    "languages",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed languages:", error.message);
-    }
-    return [...SEED_LANGUAGES].sort((a, b) => a.displayOrder - b.displayOrder);
-  }
+      const { data, error } = await supabase
+        .from("languages")
+        .select("*")
+        .order("display_order", { ascending: true });
 
-  return data.map(mapLanguageRow);
+      if (error || !data) return seedFallback();
+      return data.map(mapLanguageRow);
+    },
+    seedFallback
+  );
 }
 
 export async function getSkillGroups(
@@ -399,28 +482,25 @@ export async function getSkillGroups(
     return [...items].sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return [...SEED_SKILL_GROUPS].sort(
-      (a, b) => a.displayOrder - b.displayOrder
-    );
-  }
+  const seedFallback = () =>
+    [...SEED_SKILL_GROUPS].sort((a, b) => a.displayOrder - b.displayOrder);
 
-  const { data, error } = await supabase
-    .from("skill_groups")
-    .select("*")
-    .order("display_order", { ascending: true });
+  return withFallback(
+    "skill_groups",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed skill_groups:", error.message);
-    }
-    return [...SEED_SKILL_GROUPS].sort(
-      (a, b) => a.displayOrder - b.displayOrder
-    );
-  }
+      const { data, error } = await supabase
+        .from("skill_groups")
+        .select("*")
+        .order("display_order", { ascending: true });
 
-  return data.map(mapSkillGroupRow);
+      if (error || !data) return seedFallback();
+      return data.map(mapSkillGroupRow);
+    },
+    seedFallback
+  );
 }
 
 export async function getNotes(items?: NoteItem[]): Promise<NoteItem[]> {
@@ -430,29 +510,39 @@ export async function getNotes(items?: NoteItem[]): Promise<NoteItem[]> {
       .sort((a, b) => b.date.localeCompare(a.date));
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return SEED_NOTES.filter((item) => item.published).sort((a, b) =>
+  const seedFallback = () =>
+    SEED_NOTES.filter((item) => item.published).sort((a, b) =>
       b.date.localeCompare(a.date)
     );
-  }
 
-  const { data, error } = await supabase
-    .from("notes")
-    .select("*")
-    .eq("published", true)
-    .order("date", { ascending: false });
+  return withFallback(
+    "notes",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed notes:", error.message);
-    }
-    return SEED_NOTES.filter((item) => item.published).sort((a, b) =>
-      b.date.localeCompare(a.date)
-    );
-  }
+      const { data: entryData, error: entryError } = await supabase
+        .from("entries")
+        .select("*")
+        .eq("published", true)
+        .eq("type", "note")
+        .order("date", { ascending: false });
 
-  return data.map(mapNoteRow);
+      if (!entryError && entryData) {
+        return entryData.map((row) => entryToNote(mapEntryRow(row)));
+      }
+
+      const { data, error } = await supabase
+        .from("notes")
+        .select("*")
+        .eq("published", true)
+        .order("date", { ascending: false });
+
+      if (error || !data) return seedFallback();
+      return data.map(mapNoteRow);
+    },
+    seedFallback
+  );
 }
 
 export async function getNoteBySlug(
@@ -463,26 +553,37 @@ export async function getNoteBySlug(
     return items.find((item) => item.published && item.slug === slug) ?? null;
   }
 
-  const supabase = createSupabasePublicClient();
-  if (!supabase) {
-    return (
-      SEED_NOTES.find((item) => item.published && item.slug === slug) ?? null
-    );
-  }
+  const seedFallback = () =>
+    SEED_NOTES.find((item) => item.published && item.slug === slug) ?? null;
 
-  const { data, error } = await supabase
-    .from("notes")
-    .select("*")
-    .eq("slug", slug)
-    .eq("published", true)
-    .maybeSingle();
+  return withFallback(
+    "note_by_slug",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return seedFallback();
 
-  if (error) {
-    console.warn("[content] Falling back to seed note by slug:", error.message);
-    return (
-      SEED_NOTES.find((item) => item.published && item.slug === slug) ?? null
-    );
-  }
+      const { data: entryData, error: entryError } = await supabase
+        .from("entries")
+        .select("*")
+        .eq("type", "note")
+        .eq("slug", slug)
+        .eq("published", true)
+        .maybeSingle();
 
-  return data ? mapNoteRow(data) : null;
+      if (!entryError) {
+        return entryData ? entryToNote(mapEntryRow(entryData)) : null;
+      }
+
+      const { data, error } = await supabase
+        .from("notes")
+        .select("*")
+        .eq("slug", slug)
+        .eq("published", true)
+        .maybeSingle();
+
+      if (error) return seedFallback();
+      return data ? mapNoteRow(data) : null;
+    },
+    seedFallback
+  );
 }

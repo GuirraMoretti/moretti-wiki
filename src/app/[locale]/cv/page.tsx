@@ -1,21 +1,8 @@
 import { notFound } from "next/navigation";
+import { ArrowUpRight, FileText } from "lucide-react";
 import { isValidLocale } from "@/lib/i18n/config";
-import {
-  getDictionary,
-  resolveLocalizedText,
-} from "@/lib/i18n/dictionaries";
-import {
-  getCertifications,
-  getEducation,
-  getExperiences,
-  getHonors,
-  getLanguages,
-  getSiteProfile,
-  getSkillGroups,
-} from "@/lib/content/repository";
-import { SectionHeader } from "@/components/landing/SectionHeader";
-import { CvPrintButton } from "@/components/pages/CvPrintButton";
-import { CardLink } from "@/components/shared/CardLink";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { getSiteProfile } from "@/lib/content/repository";
 
 export default async function CvPage({
   params,
@@ -26,26 +13,11 @@ export default async function CvPage({
   if (!isValidLocale(locale)) notFound();
 
   const dictionary = getDictionary(locale);
-  const [
-    profile,
-    experiences,
-    education,
-    honors,
-    certifications,
-    languages,
-    skillGroups,
-  ] = await Promise.all([
-    getSiteProfile(),
-    getExperiences(),
-    getEducation(),
-    getHonors(),
-    getCertifications(),
-    getLanguages(),
-    getSkillGroups(),
-  ]);
+  const profile = await getSiteProfile();
+  const hasPdf = Boolean(profile.cvPdfUrl);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <header className="flex flex-col justify-between gap-4 border-b-2 border-[var(--color-border)] pb-5 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[var(--color-heading)]">
@@ -56,164 +28,33 @@ export default async function CvPage({
           </p>
         </div>
 
-        <CvPrintButton
-          cvPdfUrl={profile.cvPdfUrl ? "/resume.pdf" : null}
-          downloadLabel={dictionary.pages.downloadPdf}
-          printLabel={dictionary.pages.printCv}
-        />
+        {hasPdf && (
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1.5 bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            <span>{dictionary.pages.downloadPdf}</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        )}
       </header>
 
-      <section>
-        <SectionHeader title={dictionary.pages.experience} />
-        <div className="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
-          {experiences.map((exp) => (
-            <article
-              key={exp.id}
-              className="flex flex-col gap-2 py-5 md:flex-row md:gap-10"
-            >
-              <div className="w-44 shrink-0">
-                <p className="font-mono text-sm text-[var(--color-muted)]">
-                  {resolveLocalizedText(exp.period, locale)}
-                </p>
-                <p className="text-xs text-[var(--color-muted)]">
-                  {resolveLocalizedText(exp.location, locale)}
-                </p>
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="text-base font-bold text-[var(--color-heading)]">
-                  {resolveLocalizedText(exp.role, locale)}{" "}
-                  <span className="font-medium text-[var(--color-primary)]">
-                    · {exp.organization}
-                  </span>
-                </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-[var(--color-text)]">
-                  {exp.highlights.map((h, i) => (
-                    <li key={i}>{resolveLocalizedText(h, locale)}</li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          ))}
+      {hasPdf ? (
+        <div className="border border-[var(--color-border)] bg-[var(--color-surface)]">
+          <iframe
+            src="/resume.pdf"
+            title={dictionary.nav.cv}
+            className="h-[82vh] min-h-[720px] w-full"
+          />
         </div>
-      </section>
-
-      <section>
-        <SectionHeader title={dictionary.pages.education} />
-        <div className="space-y-4">
-          {education.map((edu) => (
-            <div
-              key={edu.id}
-              className="flex flex-col gap-2 border border-[var(--color-border)] p-5 md:flex-row md:gap-10"
-            >
-              <div className="w-44 shrink-0 font-mono text-sm text-[var(--color-muted)]">
-                {edu.period}
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-bold text-[var(--color-heading)]">
-                  {resolveLocalizedText(edu.degree, locale)}
-                </h3>
-                <p className="text-sm font-medium text-[var(--color-primary)]">
-                  {edu.institution}
-                </p>
-                <p className="mt-1.5 text-sm text-[var(--color-text)]">
-                  {resolveLocalizedText(edu.details, locale)}
-                </p>
-              </div>
-            </div>
-          ))}
+      ) : (
+        <div className="border border-[var(--color-border)] bg-[var(--color-surface)] p-10 text-center text-sm text-[var(--color-muted)]">
+          {dictionary.pages.emptyState}
         </div>
-      </section>
-
-      <section>
-        <SectionHeader title={dictionary.pages.honors} />
-        <ul className="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
-          {honors.map((honor) => (
-            <li key={honor.id}>
-              <CardLink
-                href={honor.url}
-                locale={locale}
-                className="group flex flex-col justify-between gap-1 px-2 py-3.5 transition-colors hover:bg-[var(--color-surface)] sm:flex-row sm:items-baseline sm:gap-6"
-              >
-                <div className="min-w-0">
-                  <p className="font-semibold text-[var(--color-heading)] group-hover:text-[var(--color-primary)]">
-                    {resolveLocalizedText(honor.title, locale)}
-                  </p>
-                  <p className="text-sm text-[var(--color-muted)]">
-                    {resolveLocalizedText(honor.note, locale)}
-                  </p>
-                </div>
-                <span className="shrink-0 font-mono text-sm text-[var(--color-muted)]">
-                  {honor.year}
-                </span>
-              </CardLink>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
-        <section>
-          <SectionHeader title={dictionary.pages.certifications} />
-          <ul className="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
-            {certifications.map((cert) => (
-              <li
-                key={cert.id}
-                className="flex items-baseline justify-between gap-4 py-3 text-sm"
-              >
-                <div>
-                  <p className="font-medium text-[var(--color-heading)]">
-                    {resolveLocalizedText(cert.name, locale)}
-                  </p>
-                  <p className="text-xs text-[var(--color-muted)]">
-                    {cert.issuer}
-                  </p>
-                </div>
-                <span className="shrink-0 font-mono text-xs text-[var(--color-muted)]">
-                  {cert.year}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <SectionHeader title={dictionary.pages.languages} />
-          <ul className="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
-            {languages.map((lang) => (
-              <li
-                key={lang.id}
-                className="flex items-baseline justify-between gap-4 py-3 text-sm"
-              >
-                <span className="font-semibold text-[var(--color-heading)]">
-                  {resolveLocalizedText(lang.name, locale)}
-                </span>
-                <span className="text-[var(--color-muted)]">
-                  {resolveLocalizedText(lang.level, locale)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-
-      <section>
-        <SectionHeader title={dictionary.pages.skills} />
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {skillGroups.map((group) => (
-            <div
-              key={group.id}
-              className="border border-[var(--color-border)] p-5"
-            >
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-                {resolveLocalizedText(group.category, locale)}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--color-text)]">
-                {group.items.join(" · ")}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
+      )}
     </div>
   );
 }

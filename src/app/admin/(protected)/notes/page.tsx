@@ -1,16 +1,5 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { mapNoteRow } from "@/lib/supabase/mappers";
-import { NotesManager } from "@/components/admin/NotesManager";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminNotesPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
-    .from("notes")
-    .select("*")
-    .order("date", { ascending: false });
-
-  const items = (data ?? []).map(mapNoteRow);
-  return <NotesManager items={items} />;
+export default function LegacyAdminNotesRedirect() {
+  redirect("/admin/feed?type=note");
 }

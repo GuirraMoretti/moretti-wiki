@@ -1,6 +1,8 @@
 import type {
   CertificationItem,
   EducationItem,
+  EntryMetadata,
+  EntryType,
   ExperienceItem,
   HonorItem,
   LanguageItem,
@@ -11,7 +13,9 @@ import type {
   PublicationItem,
   SiteProfile,
   SkillGroup,
+  UnifiedEntry,
 } from "@/lib/content/types";
+import { ENTRY_TYPES } from "@/lib/content/types";
 
 function toLocalizedString(value: unknown): LocalizedString {
   if (!value || typeof value !== "object") {
@@ -188,5 +192,181 @@ export function mapNoteRow(row: Record<string, unknown>): NoteItem {
     excerpt: toLocalizedString(row.excerpt),
     body: toLocalizedString(row.body),
     published: Boolean(row.published),
+  };
+}
+
+function toEntryType(value: unknown): EntryType {
+  if (typeof value === "string" && (ENTRY_TYPES as readonly string[]).includes(value)) {
+    return value as EntryType;
+  }
+  return "milestone";
+}
+
+function mapEntryMetadata(raw: unknown): EntryMetadata {
+  if (!raw || typeof raw !== "object") return {};
+  const meta = raw as Record<string, unknown>;
+  const result: EntryMetadata = {};
+
+  if (typeof meta.category === "string" && meta.category.trim()) {
+    result.category = meta.category.trim();
+  } else if (meta.category && typeof meta.category === "object") {
+    result.category = toLocalizedString(meta.category);
+  }
+
+  if (typeof meta.venue === "string" && meta.venue.trim()) {
+    result.venue = meta.venue.trim();
+  }
+
+  const linkLabel = toOptionalLocalizedString(meta.link_label ?? meta.linkLabel);
+  if (linkLabel) result.linkLabel = linkLabel;
+
+  const badge = toOptionalLocalizedString(meta.badge);
+  if (badge) result.badge = badge;
+
+  const techStack = toStringArray(meta.tech_stack ?? meta.techStack);
+  if (techStack.length > 0) result.techStack = techStack;
+
+  const topic = toOptionalLocalizedString(meta.topic);
+  if (topic) result.topic = topic;
+
+  const body = toOptionalLocalizedString(meta.body);
+  if (body) result.body = body;
+
+  if (typeof meta.issuer === "string" && meta.issuer.trim()) {
+    result.issuer = meta.issuer.trim();
+  }
+
+  return result;
+}
+
+export function mapEntryRow(row: Record<string, unknown>): UnifiedEntry {
+  return {
+    id: String(row.id),
+    type: toEntryType(row.type),
+    slug: toOptionalString(row.slug) ?? null,
+    date: String(row.date ?? ""),
+    year: toOptionalString(row.year) ?? null,
+    title: toLocalizedString(row.title),
+    summary: toLocalizedString(row.summary),
+    url: toOptionalString(row.url) ?? null,
+    imageUrl: toOptionalString(row.image_url) ?? null,
+    showInNews: Boolean(row.show_in_news),
+    featured: Boolean(row.featured),
+    displayOrder: Number(row.display_order ?? 0),
+    published: Boolean(row.published),
+    metadata: mapEntryMetadata(row.metadata),
+  };
+}
+
+const DEFAULT_NEWS_CATEGORY: Record<EntryType, string> = {
+  milestone: "Milestone",
+  post: "LinkedIn",
+  research: "Publication",
+  project: "Project",
+  note: "Note",
+  honor: "Award",
+  certification: "Certification",
+};
+
+export function entryToNewsItem(entry: UnifiedEntry): NewsItem {
+  const metaCategory =
+    typeof entry.metadata.category === "string"
+      ? entry.metadata.category
+      : entry.metadata.category?.en;
+
+  let resolvedUrl = entry.url ?? undefined;
+  if (!resolvedUrl) {
+    if (entry.type === "note" && entry.slug) {
+      resolvedUrl = `/notes/${entry.slug}`;
+    } else if (entry.type === "research") {
+      resolvedUrl = "/research";
+    } else if (entry.type === "project") {
+      resolvedUrl = "/projects";
+    }
+  }
+
+  return {
+    id: entry.id,
+    date: entry.date,
+    category: metaCategory || DEFAULT_NEWS_CATEGORY[entry.type],
+    featured: entry.featured,
+    title: entry.title,
+    summary: entry.summary.en ? entry.summary : entry.title,
+    url: resolvedUrl,
+    imageUrl: entry.imageUrl,
+    published: entry.published,
+  };
+}
+
+export function entryToPublication(entry: UnifiedEntry): PublicationItem {
+  return {
+    id: entry.id,
+    venue: entry.metadata.venue ?? "",
+    year: entry.year ?? entry.date.slice(0, 4),
+    title: entry.title,
+    summary: entry.summary,
+    doiOrUrl: entry.url ?? undefined,
+    linkLabel: entry.metadata.linkLabel,
+    badge: entry.metadata.badge,
+    imageUrl: entry.imageUrl,
+    displayOrder: entry.displayOrder,
+    published: entry.published,
+  };
+}
+
+export function entryToProject(entry: UnifiedEntry): ProjectItem {
+  const category: LocalizedString =
+    typeof entry.metadata.category === "string"
+      ? { en: entry.metadata.category }
+      : entry.metadata.category ?? { en: "Project" };
+
+  return {
+    id: entry.id,
+    category,
+    title: entry.title,
+    summary: entry.summary,
+    techStack: entry.metadata.techStack ?? [],
+    url: entry.url ?? undefined,
+    imageUrl: entry.imageUrl,
+    featured: entry.featured,
+    displayOrder: entry.displayOrder,
+    published: entry.published,
+  };
+}
+
+export function entryToNote(entry: UnifiedEntry): NoteItem {
+  return {
+    id: entry.id,
+    slug: entry.slug ?? entry.id,
+    date: entry.date,
+    topic: entry.metadata.topic ?? { en: "Note" },
+    title: entry.title,
+    excerpt: entry.summary,
+    body: entry.metadata.body ?? entry.summary,
+    published: entry.published,
+  };
+}
+
+export function entryToHonor(entry: UnifiedEntry): HonorItem {
+  return {
+    id: entry.id,
+    title: entry.title,
+    note: entry.summary,
+    year: entry.year ?? entry.date.slice(0, 4),
+    url: entry.url ?? undefined,
+    imageUrl: entry.imageUrl,
+    displayOrder: entry.displayOrder,
+    published: entry.published,
+  };
+}
+
+export function entryToCertification(entry: UnifiedEntry): CertificationItem {
+  return {
+    id: entry.id,
+    name: entry.title,
+    issuer: entry.metadata.issuer ?? entry.summary.en ?? "",
+    year: entry.year ?? entry.date.slice(0, 4),
+    displayOrder: entry.displayOrder,
+    published: entry.published,
   };
 }

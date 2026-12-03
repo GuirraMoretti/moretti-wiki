@@ -122,3 +122,43 @@ export interface NoteItem {
   body: LocalizedString;
   published: boolean;
 }
+
+export const ENTRY_TYPES = [
+  "milestone",
+  "post",
+  "research",
+  "project",
+  "note",
+  "honor",
+  "certification",
+] as const;
+
+export type EntryType = (typeof ENTRY_TYPES)[number];
+
+export interface EntryMetadata {
+  category?: string | LocalizedString;
+  venue?: string;
+  linkLabel?: LocalizedString;
+  badge?: LocalizedString;
+  techStack?: string[];
+  topic?: LocalizedString;
+  body?: LocalizedString;
+  issuer?: string;
+}
+
+export interface UnifiedEntry {
+  id: string;
+  type: EntryType;
+  slug: string | null;
+  date: string;
+  year: string | null;
+  title: LocalizedString;
+  summary: LocalizedString;
+  url: string | null;
+  imageUrl: string | null;
+  showInNews: boolean;
+  featured: boolean;
+  displayOrder: number;
+  published: boolean;
+  metadata: EntryMetadata;
+}

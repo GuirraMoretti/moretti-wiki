@@ -17,41 +17,70 @@ async function getCollectionCounts(): Promise<{
 }> {
   const supabase = await createSupabaseServerClient();
 
-  const tables = [
-    { table: "honors", label: "Honors", href: "/admin/honors" },
-    { table: "news", label: "News", href: "/admin/news" },
-    { table: "publications", label: "Research", href: "/admin/research" },
-    { table: "projects", label: "Projects", href: "/admin/projects" },
-    { table: "notes", label: "Notes", href: "/admin/notes" },
-    { table: "experiences", label: "Experience", href: "/admin/profile" },
-  ] as const;
+  const { data, error } = await supabase
+    .from("entries")
+    .select("type, published, show_in_news");
 
-  let firstError: string | null = null;
+  if (error) {
+    return {
+      collections: [],
+      dbError: `entries: ${error.message}`,
+    };
+  }
 
-  const results = await Promise.all(
-    tables.map(async ({ table, label, href }) => {
-      const [totalRes, pubRes] = await Promise.all([
-        supabase.from(table).select("*", { count: "exact", head: true }),
-        supabase
-          .from(table)
-          .select("*", { count: "exact", head: true })
-          .eq("published", true),
-      ]);
+  const rows = data ?? [];
+  const countBy = (predicate: (row: (typeof rows)[number]) => boolean) => {
+    const matched = rows.filter(predicate);
+    return {
+      total: matched.length,
+      published: matched.filter((r) => r.published).length,
+    };
+  };
 
-      if (totalRes.error && !firstError) {
-        firstError = `${table}: ${totalRes.error.message}`;
-      }
+  const collections: CollectionSummary[] = [
+    {
+      label: "All Feed Entries",
+      href: "/admin/feed",
+      ...countBy(() => true),
+    },
+    {
+      label: "Recent News",
+      href: "/admin/feed",
+      ...countBy((r) => Boolean(r.show_in_news)),
+    },
+    {
+      label: "Milestones & Posts",
+      href: "/admin/feed?type=milestone",
+      ...countBy((r) => r.type === "milestone" || r.type === "post"),
+    },
+    {
+      label: "Research",
+      href: "/admin/feed?type=research",
+      ...countBy((r) => r.type === "research"),
+    },
+    {
+      label: "Projects",
+      href: "/admin/feed?type=project",
+      ...countBy((r) => r.type === "project"),
+    },
+    {
+      label: "Notes",
+      href: "/admin/feed?type=note",
+      ...countBy((r) => r.type === "note"),
+    },
+    {
+      label: "Honors",
+      href: "/admin/feed?type=honor",
+      ...countBy((r) => r.type === "honor"),
+    },
+    {
+      label: "Certifications",
+      href: "/admin/feed?type=certification",
+      ...countBy((r) => r.type === "certification"),
+    },
+  ];
 
-      return {
-        label,
-        href,
-        total: totalRes.count ?? 0,
-        published: pubRes.count ?? 0,
-      };
-    })
-  );
-
-  return { collections: results, dbError: firstError };
+  return { collections, dbError: null };
 }
 
 export default async function AdminOverviewPage() {
@@ -64,7 +93,7 @@ export default async function AdminOverviewPage() {
           Dashboard Overview
         </h1>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
-          Live content counts from your Supabase PostgreSQL database.
+          Live content counts from your unified Supabase feed.
         </p>
       </header>
 
@@ -74,21 +103,21 @@ export default async function AdminOverviewPage() {
           className="border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
         >
           <p className="font-semibold">
-            Database migrations have not been applied yet (or RLS blocked the
-            query).
+            Database migration required for the unified feed table.
           </p>
           <p className="mt-1 font-mono text-xs">{dbError}</p>
           <p className="mt-2 text-xs">
-            Run the SQL files in{" "}
-            <code className="font-mono">supabase/migrations/</code> in your
-            Supabase SQL Editor (or via{" "}
-            <code className="font-mono">supabase db push</code>) to create and
-            seed the tables.
+            Run{" "}
+            <code className="font-mono">
+              supabase/migrations/20261203000003_unified_entries.sql
+            </code>{" "}
+            in your Supabase SQL Editor to create and migrate{" "}
+            <code className="font-mono">public.entries</code>.
           </p>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {collections.map((col) => (
           <Link
             key={col.label}

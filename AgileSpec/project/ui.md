@@ -14,6 +14,7 @@ Inspired by `matheus.wiki`: **light-only**, clean, minimalist, **sharp / non-rou
 - **Section shells (`SectionHeader`):** Clear section heading (`text-2xl font-bold`) with `2px` bottom border (`#e8e8e8`), paired with a right-aligned `View all` link when linking to a full subpage. Empty sections are omitted cleanly.
 - **Content cards:** Sharp hairline border (`#e8e8e8`), `0px` radius, subtle hover border darkening + shadow (`--shadow-card-hover`), tabular monospace dates/years (`font-mono`). Following `matheus.wiki`, every Honor, News, Research, and Project card/row with a `url` is clickable as a whole (`CardLink`), with external links secured via `target="_blank" rel="noopener noreferrer"`.
 - **Subpages:** Every dedicated page opens with `PageTitle` (`text-3xl font-extrabold`, optional subtitle, `border-b-2`). Long-form reading columns (`About`, `Notes` detail) cap at `max-w-[780px]`. Empty collections render a clean localized empty-state box. `/cv` hides interactive print/download controls in print media (`print:hidden`).
+- **Landing page section order:** Hero (`LandingIntro`) → Recent News (`NewsList`, latest 4) → Selected Work (`ProjectsList`, top 4 in `2×2` grid) → Research & Publications (`ResearchList`) → Select Honors (`HonorsList`).
 - **Honors list:** Compact hairline-divided rows with teal icon, bold title + short note, and right-aligned monospace year.
 
 ## Color, Typography & CSS Conventions
