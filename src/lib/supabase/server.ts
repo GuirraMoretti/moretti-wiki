@@ -11,6 +11,15 @@ export function createSupabasePublicClient() {
   const env = getSupabaseEnv();
   if (!env) return null;
 
+  try {
+    const parsed = new URL(env.url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+
   return createClient(env.url, env.anonKey, {
     auth: {
       persistSession: false,

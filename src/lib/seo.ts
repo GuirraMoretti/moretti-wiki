@@ -2,21 +2,29 @@ import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n/config";
 import { resolveLocalizedText } from "@/lib/i18n/dictionaries";
 import type { SiteProfile } from "@/lib/content/types";
 
+function normalizeUrl(raw: string): string | null {
+  const trimmed = raw.trim().replace(/\/+$/, "");
+  if (!trimmed) return null;
+  const withProtocol = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+  try {
+    return new URL(withProtocol).toString().replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}
+
 export function getSiteUrl(
   env: Record<string, string | undefined> = process.env
 ): string {
-  const explicit = env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicit) {
-    return explicit.replace(/\/+$/, "");
-  }
+  const explicit = env.NEXT_PUBLIC_SITE_URL
+    ? normalizeUrl(env.NEXT_PUBLIC_SITE_URL)
+    : null;
+  if (explicit) return explicit;
 
-  const vercelUrl = env.VERCEL_URL?.trim();
-  if (vercelUrl) {
-    const withProtocol = /^https?:\/\//i.test(vercelUrl)
-      ? vercelUrl
-      : `https://${vercelUrl}`;
-    return withProtocol.replace(/\/+$/, "");
-  }
+  const vercelUrl = env.VERCEL_URL ? normalizeUrl(env.VERCEL_URL) : null;
+  if (vercelUrl) return vercelUrl;
 
   return "http://localhost:3000";
 }

@@ -10,10 +10,13 @@ import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 
 describe("SEO, JSON-LD, sitemap & robots", () => {
-  it("resolves site URL with explicit -> VERCEL_URL -> localhost fallback", () => {
+  it("resolves site URL with explicit -> VERCEL_URL -> localhost fallback and normalizes missing protocol", () => {
     expect(
       getSiteUrl({ NEXT_PUBLIC_SITE_URL: "https://moretti.wiki/" })
     ).toBe("https://moretti.wiki");
+    expect(
+      getSiteUrl({ NEXT_PUBLIC_SITE_URL: "moretti-wiki.vercel.app" })
+    ).toBe("https://moretti-wiki.vercel.app");
     expect(getSiteUrl({ VERCEL_URL: "moretti-wiki.vercel.app" })).toBe(
       "https://moretti-wiki.vercel.app"
     );

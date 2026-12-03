@@ -39,24 +39,46 @@ import {
   mapSkillGroupRow,
 } from "@/lib/supabase/mappers";
 
-export async function getSiteProfile(): Promise<SiteProfile> {
-  const supabase = createSupabasePublicClient();
-  if (!supabase) return SEED_PROFILE;
-
-  const { data, error } = await supabase
-    .from("site_profile")
-    .select("*")
-    .eq("id", "main")
-    .maybeSingle();
-
-  if (error || !data) {
-    if (error) {
-      console.warn("[content] Falling back to seed site_profile:", error.message);
-    }
-    return SEED_PROFILE;
+async function withFallback<T>(
+  label: string,
+  fn: () => Promise<T>,
+  fallback: () => T
+): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    console.warn(`[content] Falling back to seed ${label}:`, err);
+    return fallback();
   }
+}
 
-  return mapProfileRow(data);
+export async function getSiteProfile(): Promise<SiteProfile> {
+  return withFallback(
+    "site_profile",
+    async () => {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return SEED_PROFILE;
+
+      const { data, error } = await supabase
+        .from("site_profile")
+        .select("*")
+        .eq("id", "main")
+        .maybeSingle();
+
+      if (error || !data) {
+        if (error) {
+          console.warn(
+            "[content] Falling back to seed site_profile:",
+            error.message
+          );
+        }
+        return SEED_PROFILE;
+      }
+
+      return mapProfileRow(data);
+    },
+    () => SEED_PROFILE
+  );
 }
 
 export async function getHonors(items?: HonorItem[]): Promise<HonorItem[]> {
