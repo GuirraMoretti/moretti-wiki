@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LocalizedField } from "./LocalizedField";
 import { ProfileEditorForm } from "./ProfileEditorForm";
+import { ThumbnailField } from "./ThumbnailField";
 import { SEED_PROFILE } from "@/lib/content/seed";
 
 vi.mock("next/navigation", () => ({
@@ -54,5 +55,35 @@ describe("Story 6 Admin CRUD components", () => {
     expect(
       screen.getByRole("button", { name: "Save Profile" })
     ).toBeInTheDocument();
+  });
+
+  it("shows live image preview and file details when a photo is selected in ThumbnailField", async () => {
+    const user = userEvent.setup();
+    const originalCreate = URL.createObjectURL;
+    const originalRevoke = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn().mockReturnValue("blob:mock-preview");
+    URL.revokeObjectURL = vi.fn();
+
+    try {
+      render(<ThumbnailField label="Thumbnail Photo" />);
+
+      const file = new File(["image-bytes"], "thumb.png", {
+        type: "image/png",
+      });
+      const input = screen.getByLabelText("Thumbnail Photo");
+      await user.upload(input, file);
+
+      expect(screen.getByText("thumb.png")).toBeInTheDocument();
+      const preview = screen.getByRole("img", { name: "Image preview" });
+      expect(preview).toHaveAttribute("src", "blob:mock-preview");
+
+      await user.click(
+        screen.getByRole("button", { name: /Clear selection/i })
+      );
+      expect(screen.queryByText("thumb.png")).not.toBeInTheDocument();
+    } finally {
+      URL.createObjectURL = originalCreate;
+      URL.revokeObjectURL = originalRevoke;
+    }
   });
 });

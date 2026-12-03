@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import type { SiteProfile } from "@/lib/content/types";
 import type { CrudActionResult } from "@/app/admin/(protected)/crud-actions";
 import { LocalizedField } from "./LocalizedField";
+import { ThumbnailField } from "./ThumbnailField";
 
 interface ProfileEditorFormProps {
   profile: SiteProfile;
@@ -20,17 +21,6 @@ export function ProfileEditorForm({ profile, action }: ProfileEditorFormProps) {
 
   return (
     <form action={formAction} className="space-y-8">
-      <input
-        type="hidden"
-        name="current_headshot_url"
-        value={profile.headshotUrl ?? ""}
-      />
-      <input
-        type="hidden"
-        name="current_cv_pdf_url"
-        value={profile.cvPdfUrl ?? ""}
-      />
-
       {state.error && (
         <div
           role="alert"
@@ -49,59 +39,27 @@ export function ProfileEditorForm({ profile, action }: ProfileEditorFormProps) {
         </div>
       )}
 
-      {/* Media Uploads */}
+      {/* Media Uploads with Drag & Drop + Live Preview */}
       <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <div className="space-y-3 border border-[var(--color-border)] bg-white p-5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-            Headshot Photo (Max 5 MB)
-          </h2>
-          {profile.headshotUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={profile.headshotUrl}
-              alt={profile.fullName}
-              className="h-28 w-28 border border-[var(--color-border)] object-cover"
-            />
-          ) : (
-            <div className="flex h-28 w-28 items-center justify-center border border-dashed border-slate-300 bg-[var(--color-surface)] text-xs font-semibold text-slate-400">
-              No photo
-            </div>
-          )}
-          <input
-            type="file"
-            name="headshot_file"
-            accept="image/*"
-            aria-label="Upload headshot photo"
-            className="block w-full text-xs text-slate-600 file:mr-3 file:border file:border-slate-300 file:bg-[var(--color-surface)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--color-heading)]"
-          />
-        </div>
+        <ThumbnailField
+          currentImageUrl={profile.headshotUrl}
+          inputName="headshot_file"
+          currentUrlInputName="current_headshot_url"
+          removeInputName="remove_headshot"
+          label="Upload headshot photo"
+          accept="image/*"
+          kind="image"
+        />
 
-        <div className="space-y-3 border border-[var(--color-border)] bg-white p-5">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
-            CV PDF (Max 10 MB)
-          </h2>
-          {profile.cvPdfUrl ? (
-            <a
-              href={profile.cvPdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block text-sm font-medium text-[var(--color-primary)] underline"
-            >
-              View current CV PDF ↗
-            </a>
-          ) : (
-            <p className="text-xs text-[var(--color-muted)]">
-              No CV PDF uploaded yet (public /cv uses browser Print fallback).
-            </p>
-          )}
-          <input
-            type="file"
-            name="cv_pdf_file"
-            accept="application/pdf,.pdf"
-            aria-label="Upload CV PDF"
-            className="block w-full text-xs text-slate-600 file:mr-3 file:border file:border-slate-300 file:bg-[var(--color-surface)] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--color-heading)]"
-          />
-        </div>
+        <ThumbnailField
+          currentImageUrl={profile.cvPdfUrl}
+          inputName="cv_pdf_file"
+          currentUrlInputName="current_cv_pdf_url"
+          removeInputName="remove_cv_pdf"
+          label="Upload CV PDF"
+          accept="application/pdf,.pdf"
+          kind="pdf"
+        />
       </section>
 
       {/* Identity & Copy */}

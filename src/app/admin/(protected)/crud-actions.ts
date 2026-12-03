@@ -108,8 +108,14 @@ export async function saveProfileAction(
     };
   }
 
-  let headshotUrl = getOptionalUrl(formData, "current_headshot_url");
-  let cvPdfUrl = getOptionalUrl(formData, "current_cv_pdf_url");
+  let headshotUrl =
+    formData.get("remove_headshot") === "on"
+      ? null
+      : getOptionalUrl(formData, "current_headshot_url");
+  let cvPdfUrl =
+    formData.get("remove_cv_pdf") === "on"
+      ? null
+      : getOptionalUrl(formData, "current_cv_pdf_url");
 
   const headshotFile = formData.get("headshot_file");
   if (headshotFile instanceof File && headshotFile.size > 0) {
