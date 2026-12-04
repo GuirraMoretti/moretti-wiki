@@ -76,7 +76,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
-  it("preserves current path in language switcher and marks active locale", () => {
+  it("hides language switcher when only a single locale is active", () => {
     mockPathname = "/en/projects";
     render(
       <SiteShell locale="en">
@@ -84,19 +84,9 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
       </SiteShell>
     );
 
-    const switchers = screen.getAllByRole("group", {
-      name: "Language switcher",
-    });
-    const switcher = switchers[0];
-
-    const enLink = within(switcher).getByRole("link", { name: "English" });
-    const ptLink = within(switcher).getByRole("link", { name: "Português" });
-    const esLink = within(switcher).getByRole("link", { name: "Español" });
-
-    expect(enLink).toHaveAttribute("aria-current", "true");
-    expect(enLink).toHaveAttribute("href", "/en/projects");
-    expect(ptLink).toHaveAttribute("href", "/pt/projects");
-    expect(esLink).toHaveAttribute("href", "/es/projects");
+    expect(
+      screen.queryByRole("group", { name: "Language switcher" })
+    ).toBeNull();
   });
 
   it("toggles mobile menu open and closed and closes on link click", async () => {

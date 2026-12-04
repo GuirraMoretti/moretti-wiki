@@ -31,3 +31,5 @@ Stories are listed in priority order.
 14. [ ] As a visitor and site owner, I want a `matheus.wiki`-style Story Modal with multi-paragraph descriptions, an interactive multi-photo carousel (`prev`/`next` arrows + dots + keyboard navigation), and a labeled Related Links section, manageable from `/admin/feed` and previewable live before saving.
 
 15. [ ] As the site owner, I want to crop/re-frame an existing thumbnail directly when editing any entry in `/admin/feed` (or headshot in `/admin/profile`) without re-uploading, making "Edit / Crop Thumbnail" the primary action and "Upload new photo" a secondary action whenever an image already exists.
+
+16. [x] As the site owner, I want complete Schema.org `Person` JSON-LD structured data in the homepage `<head>` (with `name`, `alternateName`, `url`, `image`, `jobTitle`, `affiliation`, and comprehensive `sameAs` profile links editable from `/admin/profile`) and verified with zero errors in Google's Rich Results Test and the Schema.org Validator (Steps 2 & 3 of `docs/google-knowledge-panel-guide.md`).

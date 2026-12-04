@@ -2,6 +2,9 @@ export const LOCALES = ["en", "pt", "es"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
+/** Publicly active locales. Add "pt" / "es" back here to re-enable them. */
+export const ACTIVE_LOCALES: readonly Locale[] = ["en"] as const;
+
 export const DEFAULT_LOCALE: Locale = "en";
 
 export const LOCALE_LABELS: Record<Locale, string> = {
@@ -42,6 +45,10 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 export function isValidLocale(value: string): value is Locale {
   return (LOCALES as readonly string[]).includes(value);
+}
+
+export function isActiveLocale(value: string): value is Locale {
+  return (ACTIVE_LOCALES as readonly string[]).includes(value);
 }
 
 export function buildLocalizedHref(locale: Locale, segment: string): string {

@@ -26,3 +26,6 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Supabase incremental migrations (public repo tracks only consolidated supabase/schema.sql)
+/supabase/migrations/

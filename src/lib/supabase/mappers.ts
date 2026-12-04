@@ -17,6 +17,7 @@ import type {
   ThumbnailFrame,
   UnifiedEntry,
 } from "@/lib/content/types";
+import { SEED_PROFILE } from "@/lib/content/seed";
 import { ENTRY_TYPES } from "@/lib/content/types";
 import { normalizeThumbnailFrame } from "@/lib/content/thumbnail-frame";
 
@@ -53,9 +54,33 @@ function toOptionalString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value : undefined;
 }
 
+function toCleanStringArray(value: unknown): string[] {
+  return toStringArray(value)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 export function mapProfileRow(row: Record<string, unknown>): SiteProfile {
+  const alternateNames = toCleanStringArray(row.alternate_names);
+  const affiliations = toCleanStringArray(row.affiliations);
+  const knowsAbout = toCleanStringArray(row.knows_about);
+  const sameAsUrls = toCleanStringArray(row.same_as_urls);
+
   return {
     fullName: String(row.full_name ?? ""),
+    jobTitle: toOptionalString(row.job_title) ?? SEED_PROFILE.jobTitle,
+    alternateNames:
+      "alternate_names" in row && Array.isArray(row.alternate_names)
+        ? alternateNames
+        : SEED_PROFILE.alternateNames,
+    affiliations:
+      "affiliations" in row && Array.isArray(row.affiliations)
+        ? affiliations
+        : SEED_PROFILE.affiliations,
+    knowsAbout:
+      "knows_about" in row && Array.isArray(row.knows_about)
+        ? knowsAbout
+        : SEED_PROFILE.knowsAbout,
     headline: toLocalizedString(row.headline),
     bio: toLocalizedString(row.bio),
     extendedBio: toLocalizedString(row.extended_bio),
@@ -66,10 +91,19 @@ export function mapProfileRow(row: Record<string, unknown>): SiteProfile {
     linkedinUrl: String(row.linkedin_url ?? ""),
     githubUrl: String(row.github_url ?? ""),
     orcidUrl:
-      toOptionalString(row.orcid_url) ?? "https://orcid.org/0009-0008-5660-810X",
+      "orcid_url" in row
+        ? toOptionalString(row.orcid_url)
+        : SEED_PROFILE.orcidUrl,
     scholarUrl:
-      toOptionalString(row.scholar_url) ??
-      "https://scholar.google.com/citations?user=_ALgasEAAAAJ&hl=en",
+      "scholar_url" in row
+        ? toOptionalString(row.scholar_url)
+        : SEED_PROFILE.scholarUrl,
+    xUrl: toOptionalString(row.x_url),
+    instagramUrl: toOptionalString(row.instagram_url),
+    sameAsUrls:
+      "same_as_urls" in row && Array.isArray(row.same_as_urls)
+        ? sameAsUrls
+        : [],
   };
 }
 

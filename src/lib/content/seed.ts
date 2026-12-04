@@ -14,6 +14,16 @@ import type {
 
 export const SEED_PROFILE: SiteProfile = {
   fullName: "Guilherme Lima Moretti",
+  jobTitle: "Product Ops",
+  alternateNames: ["Guilherme Moretti", "Gui Moretti"],
+  affiliations: ["ABC Evo"],
+  knowsAbout: [
+    "Product Operations",
+    "Multi-Agent Systems",
+    "Product Analytics",
+    "Human-Computer Interaction",
+    "Applied AI Workflows",
+  ],
   headline: {
     en: "Product Ops / AI Builder + Research",
     pt: "Product Ops / AI Builder + Pesquisa",
@@ -47,9 +57,9 @@ export const SEED_HONORS: HonorItem[] = [
   {
     id: "honor-thesis",
     title: {
-      en: "Summa Cum Laude Undergraduate Thesis (10.0 / 10.0)",
-      pt: "TCC com Distinção Máxima — Summa Cum Laude (10,0 / 10,0)",
-      es: "Tesis de Grado con Distinción Máxima — Summa Cum Laude (10,0 / 10,0)",
+      en: "Undergraduate Thesis with Distinction (10.0 / 10.0)",
+      pt: "TCC com Distinção (10,0 / 10,0)",
+      es: "Tesis de Grado con Distinción (10,0 / 10,0)",
     },
     note: {
       en: "B.S. in Information Systems, UFC — Product Operations Maturity in Software Companies (RIUFC: 85966).",
@@ -64,9 +74,9 @@ export const SEED_HONORS: HonorItem[] = [
   {
     id: "honor-cadiz",
     title: {
-      en: "International Exchange Merit Scholarship (<1% acceptance)",
-      pt: "Bolsa de Mérito para Intercâmbio Internacional (<1% de aprovação)",
-      es: "Beca de Mérito para Intercambio Internacional (<1% de aceptación)",
+      en: "International Exchange Merit Scholarship",
+      pt: "Bolsa de Mérito para Intercâmbio Internacional",
+      es: "Beca de Mérito para Intercambio Internacional",
     },
     note: {
       en: "Selected for international academic exchange at Universidad de Cádiz, Spain.",
@@ -190,7 +200,7 @@ export const SEED_NEWS: NewsItem[] = [
       es: "Graduado en Sistemas de Información (UFC) e intercambio en la Universidad de Cádiz",
     },
     summary: {
-      en: "Completed B.S. with 8.5/10.0 GPA and 10.0/10.0 summa cum laude thesis on Product Operations maturity across 9 international practitioners.",
+      en: "Completed B.S. with 8.5/10.0 GPA and 10.0/10.0 thesis with distinction on Product Operations maturity across 9 international practitioners.",
       pt: "Concluí o bacharelado com IRA 8,5/10,0 e TCC nota 10,0/10,0 com distinção sobre maturidade de Product Operations com 9 profissionais internacionais.",
       es: "Finalicé la licenciatura con promedio 8,5/10,0 y tesis 10,0/10,0 con distinción sobre madurez de Product Operations con 9 profesionales internacionales.",
     },
@@ -299,9 +309,9 @@ export const SEED_PUBLICATIONS: PublicationItem[] = [
       es: "Repositorio RIUFC",
     },
     badge: {
-      en: "10.0 / 10.0 Summa Cum Laude",
-      pt: "10,0 / 10,0 Summa Cum Laude",
-      es: "10,0 / 10,0 Summa Cum Laude",
+      en: "10.0 / 10.0 with Distinction",
+      pt: "10,0 / 10,0 com Distinção",
+      es: "10,0 / 10,0 con Distinción",
     },
     displayOrder: 3,
     published: true,
@@ -634,9 +644,9 @@ export const SEED_EDUCATION: EducationItem[] = [
       "Universidade Federal do Ceará (UFC) & Universidad de Cádiz (Spain)",
     period: "2022 – 2026",
     details: {
-      en: "GPA 8.5/10.0 · Summa Cum Laude thesis (10.0/10.0) · Selected for international exchange at Universidad de Cádiz (Spain) with <1% scholarship acceptance rate.",
-      pt: "IRA 8,5/10,0 · TCC Summa Cum Laude (10,0/10,0) · Selecionado para intercâmbio na Universidad de Cádiz (Espanha) com bolsa (<1% de aprovação).",
-      es: "Promedio 8,5/10,0 · Tesis Summa Cum Laude (10,0/10,0) · Seleccionado para intercambio en Universidad de Cádiz (España) con beca (<1% de aceptación).",
+      en: "GPA 8.5/10.0 · Thesis with distinction (10.0/10.0) · Selected for international exchange at Universidad de Cádiz (Spain) with merit scholarship.",
+      pt: "IRA 8,5/10,0 · TCC com distinção (10,0/10,0) · Selecionado para intercâmbio na Universidad de Cádiz (Espanha) com bolsa de mérito.",
+      es: "Promedio 8,5/10,0 · Tesis con distinción (10,0/10,0) · Seleccionado para intercambio en Universidad de Cádiz (España) con beca de mérito.",
     },
     displayOrder: 1,
     published: true,

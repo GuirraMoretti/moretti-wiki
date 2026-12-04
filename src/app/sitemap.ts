@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
-import { LOCALES, NAV_ITEMS, buildLocalizedHref } from "@/lib/i18n/config";
+import {
+  ACTIVE_LOCALES,
+  NAV_ITEMS,
+  buildLocalizedHref,
+} from "@/lib/i18n/config";
 import { getNotes } from "@/lib/content/repository";
 import { getSiteUrl } from "@/lib/seo";
 
@@ -8,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const notes = await getNotes();
   const now = new Date();
 
-  const staticEntries: MetadataRoute.Sitemap = LOCALES.flatMap((locale) =>
+  const staticEntries: MetadataRoute.Sitemap = ACTIVE_LOCALES.flatMap((locale) =>
     NAV_ITEMS.map((item) => ({
       url: `${siteUrl}${buildLocalizedHref(locale, item.segment)}`,
       lastModified: now,
@@ -17,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  const noteEntries: MetadataRoute.Sitemap = LOCALES.flatMap((locale) =>
+  const noteEntries: MetadataRoute.Sitemap = ACTIVE_LOCALES.flatMap((locale) =>
     notes.map((note) => ({
       url: `${siteUrl}${buildLocalizedHref(locale, `/notes/${note.slug}`)}`,
       lastModified: now,

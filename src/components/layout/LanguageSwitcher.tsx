@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LOCALES,
+  ACTIVE_LOCALES,
   LOCALE_LABELS,
   LOCALE_NAMES,
   localizePath,
@@ -18,13 +18,17 @@ interface LanguageSwitcherProps {
 export function LanguageSwitcher({ locale, ariaLabel }: LanguageSwitcherProps) {
   const pathname = usePathname() || `/${locale}`;
 
+  if (ACTIVE_LOCALES.length <= 1) {
+    return null;
+  }
+
   return (
       <div
       role="group"
       aria-label={ariaLabel}
       className="inline-flex items-center gap-1.5 text-xs tracking-wider"
     >
-      {LOCALES.map((targetLocale, index) => {
+      {ACTIVE_LOCALES.map((targetLocale, index) => {
         const isActive = targetLocale === locale;
         const href = localizePath(pathname, targetLocale);
 

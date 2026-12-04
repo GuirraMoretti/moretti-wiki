@@ -50,6 +50,20 @@ function getOptionalUrl(formData: FormData, key: string): string | null {
   return val || null;
 }
 
+function parseCommaList(formData: FormData, key: string): string[] {
+  return String(formData.get(key) ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function parseLineList(formData: FormData, key: string): string[] {
+  return String(formData.get(key) ?? "")
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 async function resolveItemImageUpload(
   supabase: NonNullable<Awaited<ReturnType<typeof requireAdminSupabase>>>,
   formData: FormData,
@@ -94,9 +108,18 @@ export async function saveProfileAction(
   if (!supabase) return { ok: false, error: "Unauthorized. Please sign in." };
 
   const fullName = String(formData.get("full_name") ?? "").trim();
+  const jobTitle = String(formData.get("job_title") ?? "").trim() || null;
+  const alternateNames = parseCommaList(formData, "alternate_names");
+  const affiliations = parseCommaList(formData, "affiliations");
+  const knowsAbout = parseCommaList(formData, "knows_about");
   const email = String(formData.get("email") ?? "").trim();
   const linkedinUrl = String(formData.get("linkedin_url") ?? "").trim();
   const githubUrl = String(formData.get("github_url") ?? "").trim();
+  const scholarUrl = getOptionalUrl(formData, "scholar_url");
+  const orcidUrl = getOptionalUrl(formData, "orcid_url");
+  const xUrl = getOptionalUrl(formData, "x_url");
+  const instagramUrl = getOptionalUrl(formData, "instagram_url");
+  const sameAsUrls = parseLineList(formData, "same_as_urls");
   const headline = parseLocalizedField(formData, "headline");
   const bio = parseLocalizedField(formData, "bio");
   const extendedBio = parseLocalizedField(formData, "extended_bio");
@@ -170,9 +193,18 @@ export async function saveProfileAction(
   const { error } = await supabase.from("site_profile").upsert({
     id: "main",
     full_name: fullName,
+    job_title: jobTitle,
+    alternate_names: alternateNames,
+    affiliations,
+    knows_about: knowsAbout,
     email,
     linkedin_url: linkedinUrl,
     github_url: githubUrl,
+    scholar_url: scholarUrl,
+    orcid_url: orcidUrl,
+    x_url: xUrl,
+    instagram_url: instagramUrl,
+    same_as_urls: sameAsUrls,
     headline,
     bio,
     extended_bio: extendedBio,

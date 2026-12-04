@@ -15,6 +15,11 @@ export const metadata: Metadata = {
     default: "Admin | Guilherme Moretti",
     template: "%s | Admin",
   },
+  icons: {
+    icon: [{ url: "/api/headshot" }],
+    shortcut: ["/api/headshot"],
+    apple: [{ url: "/api/headshot" }],
+  },
   robots: {
     index: false,
     follow: false,

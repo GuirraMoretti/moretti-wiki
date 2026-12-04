@@ -6,6 +6,10 @@ export type LocalizedString = Partial<Record<Locale, string>> & {
 
 export interface SiteProfile {
   fullName: string;
+  jobTitle?: string;
+  alternateNames?: string[];
+  affiliations?: string[];
+  knowsAbout?: string[];
   headline: LocalizedString;
   bio: LocalizedString;
   extendedBio: LocalizedString;
@@ -17,6 +21,9 @@ export interface SiteProfile {
   githubUrl: string;
   orcidUrl?: string;
   scholarUrl?: string;
+  xUrl?: string;
+  instagramUrl?: string;
+  sameAsUrls?: string[];
 }
 
 export interface HonorItem {

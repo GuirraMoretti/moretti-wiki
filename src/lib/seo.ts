@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n/config";
+import { ACTIVE_LOCALES, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { resolveLocalizedText } from "@/lib/i18n/dictionaries";
 import type { SiteProfile } from "@/lib/content/types";
 
@@ -13,6 +13,31 @@ function normalizeUrl(raw: string): string | null {
   } catch {
     return null;
   }
+}
+
+function normalizeHttpUrl(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function stripMarkdown(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/(\*\*|__)(.*?)\1/g, "$2")
+    .replace(/(\*|_)(.*?)\1/g, "$2")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function getSiteUrl(
@@ -41,7 +66,7 @@ export function buildLocaleAlternates(
     : "";
 
   const languages: Record<string, string> = {};
-  for (const locale of LOCALES) {
+  for (const locale of ACTIVE_LOCALES) {
     languages[locale] = `${siteUrl}/${locale}${cleanSegment}`;
   }
   languages["x-default"] = `${siteUrl}/${DEFAULT_LOCALE}${cleanSegment}`;
@@ -52,42 +77,122 @@ export function buildLocaleAlternates(
   };
 }
 
+export interface PersonJsonLd {
+  "@context": "https://schema.org";
+  "@type": "Person";
+  "@id": string;
+  name: string;
+  alternateName?: string | string[];
+  url: string;
+  image?: string;
+  jobTitle?: string;
+  description?: string;
+  email?: string;
+  affiliation?: Array<{ "@type": "Organization"; name: string }>;
+  alumniOf: Array<{ "@type": "CollegeOrUniversity"; name: string }>;
+  knowsAbout?: string[];
+  sameAs?: string[];
+}
+
+export function buildPersonJsonLd(
+  profile: SiteProfile,
+  locale: Locale,
+  siteUrl: string = getSiteUrl()
+): PersonJsonLd {
+  const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
+  const alternateNames = (profile.alternateNames ?? [])
+    .map((name) => name.trim())
+    .filter(Boolean);
+  const affiliations = (profile.affiliations ?? [])
+    .map((org) => org.trim())
+    .filter(Boolean);
+  const knowsAbout = (profile.knowsAbout ?? [])
+    .map((topic) => topic.trim())
+    .filter(Boolean);
+
+  const rawSameAs = [
+    profile.linkedinUrl,
+    profile.githubUrl,
+    profile.scholarUrl,
+    profile.orcidUrl,
+    profile.xUrl,
+    profile.instagramUrl,
+    ...(profile.sameAsUrls ?? []),
+  ];
+
+  const sameAs: string[] = [];
+  const seen = new Set<string>();
+  for (const candidate of rawSameAs) {
+    const normalized = normalizeHttpUrl(candidate);
+    if (normalized && !seen.has(normalized)) {
+      seen.add(normalized);
+      sameAs.push(normalized);
+    }
+  }
+
+  const jobTitle =
+    profile.jobTitle?.trim() || resolveLocalizedText(profile.headline, locale);
+  const description = stripMarkdown(resolveLocalizedText(profile.bio, locale));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": `${normalizedSiteUrl}/#person`,
+    name: profile.fullName.trim(),
+    ...(alternateNames.length === 1
+      ? { alternateName: alternateNames[0] }
+      : alternateNames.length > 1
+        ? { alternateName: alternateNames }
+        : {}),
+    url: normalizedSiteUrl,
+    ...(profile.headshotUrl
+      ? { image: `${normalizedSiteUrl}/api/headshot` }
+      : {}),
+    ...(jobTitle ? { jobTitle } : {}),
+    ...(description ? { description } : {}),
+    ...(profile.email?.trim() ? { email: `mailto:${profile.email.trim()}` } : {}),
+    ...(affiliations.length > 0
+      ? {
+          affiliation: affiliations.map((name) => ({
+            "@type": "Organization",
+            name,
+          })),
+        }
+      : {}),
+    alumniOf: [
+      {
+        "@type": "CollegeOrUniversity",
+        name: "Universidade Federal do Ceará",
+      },
+      {
+        "@type": "CollegeOrUniversity",
+        name: "Universidad de Cádiz",
+      },
+    ],
+    ...(knowsAbout.length > 0 ? { knowsAbout } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+}
+
 export function buildProfileJsonLd(
   profile: SiteProfile,
   locale: Locale,
   siteUrl: string = getSiteUrl()
 ) {
-  const sameAs = [
-    profile.linkedinUrl,
-    profile.githubUrl,
-    profile.orcidUrl,
-    profile.scholarUrl,
-  ].filter(Boolean);
+  const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
+  const headline = resolveLocalizedText(profile.headline, locale);
 
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    url: `${siteUrl}/${locale}`,
+    "@id": `${normalizedSiteUrl}/${locale}#profilepage`,
+    url: `${normalizedSiteUrl}/${locale}`,
+    name: headline
+      ? `${profile.fullName.trim()} — ${headline}`
+      : profile.fullName.trim(),
     inLanguage: locale,
     mainEntity: {
-      "@type": "Person",
-      name: profile.fullName,
-      jobTitle: resolveLocalizedText(profile.headline, locale),
-      description: resolveLocalizedText(profile.bio, locale),
-      url: `${siteUrl}/${locale}`,
-      email: `mailto:${profile.email}`,
-      ...(profile.headshotUrl ? { image: `${siteUrl}/api/headshot` } : {}),
-      sameAs,
-      alumniOf: [
-        {
-          "@type": "CollegeOrUniversity",
-          name: "Universidade Federal do Ceará",
-        },
-        {
-          "@type": "CollegeOrUniversity",
-          name: "Universidad de Cádiz",
-        },
-      ],
+      "@id": `${normalizedSiteUrl}/#person`,
     },
   };
 }

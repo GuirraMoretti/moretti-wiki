@@ -1,8 +1,10 @@
 # Database Guidelines
 
 ## Persistence Strategy
-- **Engine:** Supabase PostgreSQL, connected to this repository via **Supabase GitHub Integration**.
-- **Migration Convention:** All schema, RLS, index, and storage policies must be authored as ordered SQL migrations under `supabase/migrations/<timestamp>_<name>.sql`, with initial seed data in `supabase/seed.sql`, so Supabase automatically applies changes when pushed to GitHub.
+- **Engine:** Supabase PostgreSQL.
+- **Schema-Only Rule (No Migrations in Repo):** Because this is a public repository, **do NOT create or commit incremental migration files under `supabase/migrations/`** (ignored in `.gitignore`).
+  - Maintain the entire current database schema in a single consolidated, idempotent file: **`supabase/schema.sql`** (tables, indexes, functions, triggers, RLS policies, storage bucket policies, and role grants).
+  - Whenever a story requires schema changes, update `supabase/schema.sql` directly and document any one-off `ALTER TABLE` statement needed for an existing live database in the story's `tables.md` (to be executed manually in Supabase SQL Editor).
 - **Access Control:** Row-Level Security (RLS) enabled on every content table, paired with explicit table-level `GRANT`s (`SELECT` to `anon`; `SELECT, INSERT, UPDATE, DELETE` to `authenticated`, plus `ALTER DEFAULT PRIVILEGES`).
   - Admin authorization relies purely on Supabase Authentication (`public.is_admin()` returns `auth.uid() is not null`, with public sign-ups disabled in Supabase — no separate `admin_users` table).
   - Public (`anon`) role: `SELECT` only on rows where `published = true` (plus singleton `site_profile`, `languages`, and `skill_groups`).

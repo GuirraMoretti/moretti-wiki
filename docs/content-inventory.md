@@ -38,8 +38,8 @@
 
 | Year | Title | Details / Note |
 | :--- | :--- | :--- |
-| 2026 | **Summa Cum Laude Undergraduate Thesis (10.0 / 10.0)** | B.S. in Information Systems, UFC — *Product Operations Maturity in Software Companies* (RIUFC: 85966). |
-| 2026 | **International Exchange Merit Scholarship (<1% acceptance)** | Selected for international academic exchange at **Universidad de Cádiz** (Spain). |
+| 2026 | **Undergraduate Thesis with Distinction (10.0 / 10.0)** | B.S. in Information Systems, UFC — *Product Operations Maturity in Software Companies* (RIUFC: 85966). |
+| 2026 | **International Exchange Merit Scholarship** | Selected for international academic exchange at **Universidad de Cádiz** (Spain). |
 | 2026 | **IHC 2026 Accepted Poster** | Brazilian Symposium on Human Factors in Computing Systems — *Operational Paradigms for Textual Analysis of User Feedback in HCI/UX*. |
 | 2026 | **REIC / SBC Peer-Reviewed Publication** | Extended abstract on Multi-Agent RAG for Organizational Knowledge Retrieval (`DOI: 10.5753/reic.2026.7184`). |
 | 2025 | **WESAAC 2025 Best Poster Award** | Best Poster Award for Multi-Agent RAG research direction. |

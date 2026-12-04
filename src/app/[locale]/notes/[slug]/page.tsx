@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { LOCALES, buildLocalizedHref, isValidLocale } from "@/lib/i18n/config";
+import {
+  ACTIVE_LOCALES,
+  buildLocalizedHref,
+  isValidLocale,
+} from "@/lib/i18n/config";
 import {
   getDictionary,
   resolveLocalizedText,
@@ -10,7 +14,7 @@ import { getNoteBySlug, getNotes } from "@/lib/content/repository";
 
 export async function generateStaticParams() {
   const notes = await getNotes();
-  return LOCALES.flatMap((locale) =>
+  return ACTIVE_LOCALES.flatMap((locale) =>
     notes.map((note) => ({ locale, slug: note.slug }))
   );
 }

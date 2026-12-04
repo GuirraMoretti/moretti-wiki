@@ -1,14 +1,26 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Source_Sans_3 } from "next/font/google";
-import { notFound } from "next/navigation";
-import { LOCALES, isValidLocale, type Locale } from "@/lib/i18n/config";
+import { notFound, redirect } from "next/navigation";
+import {
+  ACTIVE_LOCALES,
+  DEFAULT_LOCALE,
+  isActiveLocale,
+  isValidLocale,
+  type Locale,
+} from "@/lib/i18n/config";
 import {
   getDictionary,
   resolveLocalizedText,
 } from "@/lib/i18n/dictionaries";
 import { getSiteProfile } from "@/lib/content/repository";
-import { buildLocaleAlternates, getSiteUrl } from "@/lib/seo";
+import {
+  buildLocaleAlternates,
+  buildPersonJsonLd,
+  getSiteUrl,
+  serializeJsonLd,
+  stripMarkdown,
+} from "@/lib/seo";
 import { SiteShell } from "@/components/layout/SiteShell";
 import "../globals.css";
 
@@ -28,7 +40,7 @@ const OG_LOCALE_MAP: Record<Locale, string> = {
 };
 
 export function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }));
+  return ACTIVE_LOCALES.map((locale) => ({ locale }));
 }
 
 export async function generateMetadata({
@@ -37,8 +49,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  if (!isValidLocale(locale)) {
-    return { title: "Not Found" };
+  if (!isValidLocale(locale) || !isActiveLocale(locale)) {
+    return { title: "Not Found", robots: { index: false, follow: false } };
   }
 
   const [dictionary, profile] = await Promise.all([
@@ -48,12 +60,18 @@ export async function generateMetadata({
 
   const siteUrl = getSiteUrl();
   const headline = resolveLocalizedText(profile.headline, locale);
-  const bio = resolveLocalizedText(profile.bio, locale);
+  const bio = stripMarkdown(resolveLocalizedText(profile.bio, locale));
   const title = `${dictionary.site.name} — ${headline}`;
 
   const publicHeadshot = profile.headshotUrl
     ? `${siteUrl}/api/headshot`
     : undefined;
+  const fallbackIcon =
+    "data:image/svg+xml," +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f766e"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="26" font-weight="700">GM</text></svg>'
+    );
+  const siteIconUrl = profile.headshotUrl ? "/api/headshot" : fallbackIcon;
 
   return {
     metadataBase: new URL(siteUrl),
@@ -62,6 +80,11 @@ export async function generateMetadata({
       template: `%s | ${dictionary.site.name}`,
     },
     description: bio,
+    icons: {
+      icon: [{ url: siteIconUrl }],
+      shortcut: [siteIconUrl],
+      apple: [{ url: siteIconUrl }],
+    },
     alternates: buildLocaleAlternates("", locale, siteUrl),
     openGraph: {
       type: "website",
@@ -94,10 +117,21 @@ export default async function LocaleLayout({
     notFound();
   }
 
+  if (!isActiveLocale(locale)) {
+    redirect(`/${DEFAULT_LOCALE}`);
+  }
+
   const profile = await getSiteProfile();
+  const personJsonLd = buildPersonJsonLd(profile, locale, getSiteUrl());
 
   return (
     <html lang={locale} className={sourceSans.variable}>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(personJsonLd) }}
+        />
+      </head>
       <body>
         <SiteShell locale={locale} profile={profile}>
           {children}

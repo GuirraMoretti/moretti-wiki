@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   buildLocaleAlternates,
+  buildPersonJsonLd,
   buildProfileJsonLd,
   getSiteUrl,
   serializeJsonLd,
+  stripMarkdown,
 } from "./seo";
 import { SEED_PROFILE } from "@/lib/content/seed";
 import robots from "@/app/robots";
@@ -23,25 +25,114 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
     expect(getSiteUrl({})).toBe("http://localhost:3000");
   });
 
-  it("builds canonical and hreflang alternates for en, pt, es, and x-default", () => {
-    const alt = buildLocaleAlternates("/projects", "pt", "https://moretti.wiki");
-    expect(alt.canonical).toBe("https://moretti.wiki/pt/projects");
+  it("builds canonical and hreflang alternates for active locales and x-default", () => {
+    const alt = buildLocaleAlternates("/projects", "en", "https://moretti.wiki");
+    expect(alt.canonical).toBe("https://moretti.wiki/en/projects");
     expect(alt.languages).toEqual({
       en: "https://moretti.wiki/en/projects",
-      pt: "https://moretti.wiki/pt/projects",
-      es: "https://moretti.wiki/es/projects",
       "x-default": "https://moretti.wiki/en/projects",
     });
   });
 
-  it("builds ProfilePage JSON-LD and escapes < for XSS safety", () => {
+  it("strips markdown markers cleanly for plain-text structured data descriptions", () => {
+    expect(
+      stripMarkdown(
+        "A **Product & Operations** builder at [ABC Evo](https://example.com) using `SQL`."
+      )
+    ).toBe("A Product & Operations builder at ABC Evo using SQL.");
+  });
+
+  it("builds complete Schema.org Person JSON-LD with required Knowledge Panel fields and zero award inflation", () => {
+    const person = buildPersonJsonLd(
+      {
+        ...SEED_PROFILE,
+        headshotUrl: "profile/headshot.jpg",
+        xUrl: "https://x.com/guimoretti",
+        instagramUrl: "https://www.instagram.com/guimoretti",
+        sameAsUrls: [
+          "https://www.linkedin.com/in/guimoretti", // duplicate
+          "not-a-valid-url", // invalid
+          "javascript:alert(1)", // non-http(s)
+          "https://lattes.cnpq.br/1234567890",
+        ],
+      },
+      "en",
+      "https://moretti.wiki/"
+    );
+
+    expect(person["@context"]).toBe("https://schema.org");
+    expect(person["@type"]).toBe("Person");
+    expect(person["@id"]).toBe("https://moretti.wiki/#person");
+    expect(person.name).toBe("Guilherme Lima Moretti");
+    expect(person.alternateName).toEqual(["Guilherme Moretti", "Gui Moretti"]);
+    expect(person.url).toBe("https://moretti.wiki");
+    expect(person.image).toBe("https://moretti.wiki/api/headshot");
+    expect(person.jobTitle).toBe("Product Ops");
+    expect(person.description).not.toContain("**");
+    expect(person.affiliation).toEqual([
+      { "@type": "Organization", name: "ABC Evo" },
+    ]);
+    expect(person.alumniOf).toEqual([
+      { "@type": "CollegeOrUniversity", name: "Universidade Federal do Ceará" },
+      { "@type": "CollegeOrUniversity", name: "Universidad de Cádiz" },
+    ]);
+    expect(person.knowsAbout).toEqual([
+      "Product Operations",
+      "Multi-Agent Systems",
+      "Product Analytics",
+      "Human-Computer Interaction",
+      "Applied AI Workflows",
+    ]);
+    expect(person.sameAs).toEqual([
+      "https://www.linkedin.com/in/guimoretti",
+      "https://github.com/GuirraMoretti",
+      "https://scholar.google.com/citations?user=_ALgasEAAAAJ&hl=en",
+      "https://orcid.org/0009-0008-5660-810X",
+      "https://x.com/guimoretti",
+      "https://www.instagram.com/guimoretti",
+      "https://lattes.cnpq.br/1234567890",
+    ]);
+    expect("award" in person).toBe(false);
+
+    // Valid JSON round-trip with no undefined/null leaks
+    const parsed = JSON.parse(serializeJsonLd(person));
+    expect(parsed["@type"]).toBe("Person");
+  });
+
+  it("omits optional Person properties cleanly when unset or empty", () => {
+    const person = buildPersonJsonLd(
+      {
+        ...SEED_PROFILE,
+        headshotUrl: null,
+        alternateNames: [],
+        affiliations: [],
+        knowsAbout: [],
+        xUrl: undefined,
+        instagramUrl: undefined,
+        sameAsUrls: [],
+      },
+      "en",
+      "https://moretti.wiki"
+    );
+
+    expect("image" in person).toBe(false);
+    expect("alternateName" in person).toBe(false);
+    expect("affiliation" in person).toBe(false);
+    expect("knowsAbout" in person).toBe(false);
+  });
+
+  it("builds ProfilePage JSON-LD referencing Person @id and escapes < for XSS safety", () => {
     const jsonLd = buildProfileJsonLd(
       { ...SEED_PROFILE, fullName: "Gui <script>" },
       "en",
       "https://moretti.wiki"
     );
+    expect(jsonLd["@context"]).toBe("https://schema.org");
     expect(jsonLd["@type"]).toBe("ProfilePage");
-    expect(jsonLd.mainEntity["@type"]).toBe("Person");
+    expect(jsonLd["@id"]).toBe("https://moretti.wiki/en#profilepage");
+    expect(jsonLd.mainEntity).toEqual({
+      "@id": "https://moretti.wiki/#person",
+    });
 
     const serialized = serializeJsonLd(jsonLd);
     expect(serialized).not.toContain("<script>");
@@ -55,13 +146,14 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
     expect(rules.disallow).toContain("/admin");
   });
 
-  it("generates sitemap.xml containing localized public routes and zero /admin routes", async () => {
+  it("generates sitemap.xml containing active EN routes and excluding deactivated locales and /admin", async () => {
     const entries = await sitemap();
     const urls = entries.map((e) => e.url);
 
     expect(urls.some((u) => u.endsWith("/en"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/pt/projects"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/es/research"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/en/projects"))).toBe(true);
+    expect(urls.some((u) => u.includes("/pt"))).toBe(false);
+    expect(urls.some((u) => u.includes("/es"))).toBe(false);
     expect(urls.some((u) => u.includes("/admin"))).toBe(false);
   });
 });

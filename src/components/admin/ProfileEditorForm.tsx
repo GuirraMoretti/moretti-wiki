@@ -135,6 +135,189 @@ export function ProfileEditorForm({ profile, action }: ProfileEditorFormProps) {
           </div>
         </div>
 
+        {/* Structured Data & Profiles (Person JSON-LD) */}
+        <div className="space-y-4 border-t border-[var(--color-border)] pt-5">
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]">
+              Structured Data &amp; Profiles (Person JSON-LD)
+            </h2>
+            <p className="mt-1 text-xs text-slate-600">
+              Used in the homepage <code>&lt;head&gt;</code> JSON-LD for Google Knowledge Panel. Validate after saving with{" "}
+              <a
+                href="https://search.google.com/test/rich-results"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--color-primary)] underline"
+              >
+                Google Rich Results Test
+              </a>{" "}
+              and{" "}
+              <a
+                href="https://validator.schema.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--color-primary)] underline"
+              >
+                Schema.org Validator
+              </a>
+              .
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label
+                htmlFor="profile-job-title"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
+              >
+                Job Title (Schema.org)
+              </label>
+              <input
+                id="profile-job-title"
+                name="job_title"
+                type="text"
+                placeholder="Product Ops"
+                defaultValue={profile.jobTitle ?? ""}
+                className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-alternate-names"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
+              >
+                Alternate Name(s) (comma-separated)
+              </label>
+              <input
+                id="profile-alternate-names"
+                name="alternate_names"
+                type="text"
+                placeholder="Guilherme Moretti, Gui Moretti"
+                defaultValue={(profile.alternateNames ?? []).join(", ")}
+                className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-affiliations"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
+              >
+                Affiliation(s) (comma-separated)
+              </label>
+              <input
+                id="profile-affiliations"
+                name="affiliations"
+                type="text"
+                placeholder="ABC Evo"
+                defaultValue={(profile.affiliations ?? []).join(", ")}
+                className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-knows-about"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
+              >
+                Knows About / Topics (comma-separated)
+              </label>
+              <input
+                id="profile-knows-about"
+                name="knows_about"
+                type="text"
+                placeholder="Product Operations, Multi-Agent Systems, Applied AI Workflows"
+                defaultValue={(profile.knowsAbout ?? []).join(", ")}
+                className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-scholar"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
+              >
+                Google Scholar URL
+              </label>
+              <input
+                id="profile-scholar"
+                name="scholar_url"
+                type="url"
+                defaultValue={profile.scholarUrl ?? ""}
+                className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-orcid"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
+              >
+                ORCID URL
+              </label>
+              <input
+                id="profile-orcid"
+                name="orcid_url"
+                type="url"
+                defaultValue={profile.orcidUrl ?? ""}
+                className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-x"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
+              >
+                X (Twitter) URL
+              </label>
+              <input
+                id="profile-x"
+                name="x_url"
+                type="url"
+                placeholder="https://x.com/..."
+                defaultValue={profile.xUrl ?? ""}
+                className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-instagram"
+                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
+              >
+                Instagram URL
+              </label>
+              <input
+                id="profile-instagram"
+                name="instagram_url"
+                type="url"
+                placeholder="https://www.instagram.com/..."
+                defaultValue={profile.instagramUrl ?? ""}
+                className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="profile-same-as-urls"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
+            >
+              Other sameAs Profile URLs (one per line)
+            </label>
+            <textarea
+              id="profile-same-as-urls"
+              name="same_as_urls"
+              rows={2}
+              placeholder={"https://lattes.cnpq.br/...\nhttps://..."}
+              defaultValue={(profile.sameAsUrls ?? []).join("\n")}
+              className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+            />
+          </div>
+        </div>
+
         <LocalizedField
           name="headline"
           label="Headline"
