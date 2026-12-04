@@ -15,7 +15,10 @@ export function toPublicAssetUrl(raw?: string | null): string | null {
     return objectPath ? `/api/assets/${objectPath}` : null;
   }
 
-  if (trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)) {
+  if (
+    trimmed.startsWith("/") ||
+    /^(https?:\/\/|blob:|data:image\/)/i.test(trimmed)
+  ) {
     return trimmed;
   }
 

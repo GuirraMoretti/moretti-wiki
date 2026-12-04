@@ -40,6 +40,8 @@ export function SiteShell({
         email={profile.email}
         linkedinUrl={profile.linkedinUrl}
         githubUrl={profile.githubUrl}
+        orcidUrl={profile.orcidUrl ?? SEED_PROFILE.orcidUrl}
+        scholarUrl={profile.scholarUrl ?? SEED_PROFILE.scholarUrl}
       />
 
       <main
@@ -54,6 +56,8 @@ export function SiteShell({
         email={profile.email}
         linkedinUrl={profile.linkedinUrl}
         githubUrl={profile.githubUrl}
+        orcidUrl={profile.orcidUrl ?? SEED_PROFILE.orcidUrl}
+        scholarUrl={profile.scholarUrl ?? SEED_PROFILE.scholarUrl}
       />
     </div>
   );

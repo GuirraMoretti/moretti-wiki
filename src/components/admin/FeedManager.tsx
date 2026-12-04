@@ -1,8 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, GripVertical, Newspaper, Plus } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  GripVertical,
+  Newspaper,
+  Plus,
+} from "lucide-react";
 import {
   ENTRY_TYPES,
   type EntryType,
@@ -19,6 +27,10 @@ import {
 } from "@/app/admin/(protected)/entry-actions";
 import { LocalizedField } from "./LocalizedField";
 import { ThumbnailField } from "./ThumbnailField";
+import { GalleryField } from "./GalleryField";
+import { RelatedLinksField } from "./RelatedLinksField";
+import { EntryLivePreview } from "./EntryLivePreview";
+import { buildPreviewEntry } from "@/lib/admin/preview-entry";
 
 const TYPE_LABELS: Record<EntryType, string> = {
   milestone: "Milestone",
@@ -66,17 +78,77 @@ export function FeedManager({
 }: FeedManagerProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
   const [items, setItems] = useState<UnifiedEntry[]>(initialItems);
   const [filter, setFilter] = useState<EntryType | "all">(initialFilter);
   const [editing, setEditing] = useState<UnifiedEntry | "new" | null>(null);
   const [selectedType, setSelectedType] = useState<EntryType>(
     initialFilter === "all" ? "milestone" : initialFilter
   );
+  const [newsCategory, setNewsCategory] = useState<string>("");
+  const [previewOpen, setPreviewOpen] = useState<boolean>(true);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [previewGalleryUrls, setPreviewGalleryUrls] = useState<string[]>([]);
+  const [previewEntry, setPreviewEntry] = useState<UnifiedEntry | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  // Keep local list synchronized whenever Next.js router.refresh() delivers updated entries
+  useEffect(() => {
+    setItems(initialItems);
+  }, [initialItems]);
+
+  const syncPreview = useCallback(
+    (overrideImageUrl?: string | null, overrideGalleryUrls?: string[]) => {
+      if (!formRef.current) return;
+      const resolvedImg =
+        overrideImageUrl !== undefined ? overrideImageUrl : previewImageUrl;
+      const resolvedGallery =
+        overrideGalleryUrls !== undefined
+          ? overrideGalleryUrls
+          : previewGalleryUrls;
+      const fd = new FormData(formRef.current);
+      setPreviewEntry(buildPreviewEntry(fd, resolvedImg, resolvedGallery));
+    },
+    [previewImageUrl, previewGalleryUrls]
+  );
+
+  useEffect(() => {
+    if (!editing) {
+      setPreviewEntry(null);
+      return;
+    }
+    const raf = window.requestAnimationFrame(() => {
+      syncPreview();
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [
+    editing,
+    selectedType,
+    newsCategory,
+    previewImageUrl,
+    previewGalleryUrls,
+    syncPreview,
+  ]);
+
+  const handlePreviewImageChange = useCallback(
+    (nextUrl: string | null) => {
+      setPreviewImageUrl(nextUrl);
+      syncPreview(nextUrl);
+    },
+    [syncPreview]
+  );
+
+  const handlePreviewGalleryChange = useCallback(
+    (nextUrls: string[]) => {
+      setPreviewGalleryUrls(nextUrls);
+      syncPreview(undefined, nextUrls);
+    },
+    [syncPreview]
+  );
 
   const visibleItems =
     filter === "all"
@@ -95,15 +167,41 @@ export function FeedManager({
     items.filter((item) => item.type === t).length;
 
   const openNewComposer = () => {
-    setSelectedType(filter === "all" ? "milestone" : filter);
+    const nextType = filter === "all" ? "milestone" : filter;
+    setSelectedType(nextType);
+    setNewsCategory(nextType === "post" ? "LinkedIn" : "Milestone");
+    setPreviewImageUrl(null);
+    setPreviewGalleryUrls([]);
     setEditing("new");
     setFeedback(null);
   };
 
   const openEditComposer = (entry: UnifiedEntry) => {
     setSelectedType(entry.type);
+    setNewsCategory(
+      getStringCategory(entry) ||
+        (entry.type === "post" ? "LinkedIn" : "Milestone")
+    );
+    setPreviewImageUrl(toPublicAssetUrl(entry.imageUrl));
+    setPreviewGalleryUrls(
+      (entry.metadata.galleryImages ?? [])
+        .map((u) => toPublicAssetUrl(u))
+        .filter((u): u is string => Boolean(u))
+    );
     setEditing(entry);
     setFeedback(null);
+  };
+
+  const handleSelectEntryType = (nextType: EntryType) => {
+    setSelectedType(nextType);
+    if (nextType === "post" && (!newsCategory || newsCategory === "Milestone")) {
+      setNewsCategory("LinkedIn");
+    } else if (
+      nextType === "milestone" &&
+      (!newsCategory || newsCategory === "LinkedIn")
+    ) {
+      setNewsCategory("Milestone");
+    }
   };
 
   const handleSave = (event: React.FormEvent<HTMLFormElement>) => {
@@ -308,8 +406,11 @@ export function FeedManager({
       {/* Unified Composer */}
       {editing && (
         <form
-          key={editingEntry?.id ?? `new-${selectedType}`}
+          ref={formRef}
+          key={editingEntry?.id ?? "new"}
           onSubmit={handleSave}
+          onInput={() => syncPreview()}
+          onChange={() => syncPreview()}
           className="space-y-5 border border-[var(--color-border)] bg-white p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -318,6 +419,24 @@ export function FeedManager({
                 ? `Edit ${TYPE_LABELS[selectedType]}`
                 : `New ${TYPE_LABELS[selectedType]}`}
             </h2>
+
+            <button
+              type="button"
+              onClick={() => setPreviewOpen((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 border border-[var(--color-border)] bg-white px-3 py-1 text-xs font-semibold text-[var(--color-heading)] transition-colors hover:bg-[var(--color-surface)]"
+            >
+              {previewOpen ? (
+                <>
+                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Hide Preview</span>
+                </>
+              ) : (
+                <>
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Show Preview</span>
+                </>
+              )}
+            </button>
           </div>
 
           {editingEntry && (
@@ -335,7 +454,8 @@ export function FeedManager({
                 <button
                   key={type}
                   type="button"
-                  onClick={() => setSelectedType(type)}
+                  aria-pressed={selectedType === type}
+                  onClick={() => handleSelectEntryType(type)}
                   className={`border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     selectedType === type
                       ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
@@ -422,10 +542,8 @@ export function FeedManager({
               <input
                 type="text"
                 name="meta_category"
-                defaultValue={
-                  getStringCategory(editingEntry) ||
-                  (selectedType === "post" ? "LinkedIn" : "Milestone")
-                }
+                value={newsCategory}
+                onChange={(e) => setNewsCategory(e.target.value)}
                 placeholder="Press, Career, LinkedIn, Community..."
                 className="w-full border border-[var(--color-border)] bg-white px-3 py-2 text-sm font-normal text-[var(--color-heading)]"
               />
@@ -526,7 +644,27 @@ export function FeedManager({
             </div>
           )}
 
-          <ThumbnailField currentImageUrl={editingEntry?.imageUrl} />
+          <ThumbnailField
+            currentImageUrl={editingEntry?.imageUrl}
+            framingMode="frame"
+            initialFrame={editingEntry?.metadata.thumbnailFrame}
+            onPreviewChange={handlePreviewImageChange}
+            onFrameChange={() => {
+              window.requestAnimationFrame(() => syncPreview());
+            }}
+          />
+
+          <GalleryField
+            initialUrls={editingEntry?.metadata.galleryImages}
+            onPreviewChange={handlePreviewGalleryChange}
+          />
+
+          <RelatedLinksField
+            initialLinks={editingEntry?.metadata.relatedLinks}
+            onLinksChange={() => {
+              window.requestAnimationFrame(() => syncPreview());
+            }}
+          />
 
           {/* Visibility toggles */}
           <div className="flex flex-wrap items-center gap-6 border-t border-[var(--color-border)] pt-4 text-sm text-[var(--color-heading)]">
@@ -561,6 +699,12 @@ export function FeedManager({
               <span>Published</span>
             </label>
           </div>
+
+          {previewOpen && previewEntry && (
+            <div className="border-t border-[var(--color-border)] pt-5">
+              <EntryLivePreview entry={previewEntry} />
+            </div>
+          )}
 
           <div className="flex items-center gap-3 pt-2">
             <button

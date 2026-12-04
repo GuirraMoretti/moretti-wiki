@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { RotateCcw, X } from "lucide-react";
 import { computeCropTransform } from "@/lib/admin/crop-math";
+import type { ThumbnailFrame } from "@/lib/content/types";
+import { normalizeThumbnailFrame } from "@/lib/content/thumbnail-frame";
 
 interface ImageCropModalProps {
   imageSrc: string;
@@ -10,8 +12,12 @@ interface ImageCropModalProps {
   aspectWidth: number;
   aspectHeight: number;
   roundedPreview?: boolean;
+  /** "crop" exports a new cropped File; "frame" saves non-destructive focal point + zoom */
+  mode?: "crop" | "frame";
+  initialFrame?: ThumbnailFrame;
   onCancel: () => void;
-  onApply: (croppedFile: File) => void;
+  onApply?: (croppedFile: File) => void;
+  onApplyFrame?: (frame: ThumbnailFrame) => void;
 }
 
 const FRAME_MAX_WIDTH = 320;
@@ -22,8 +28,11 @@ export function ImageCropModal({
   aspectWidth,
   aspectHeight,
   roundedPreview = false,
+  mode = "crop",
+  initialFrame,
   onCancel,
   onApply,
+  onApplyFrame,
 }: ImageCropModalProps) {
   const imgRef = useRef<HTMLImageElement>(null);
   const dragStartRef = useRef<{
@@ -37,8 +46,9 @@ export function ImageCropModal({
     width: number;
     height: number;
   } | null>(null);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(initialFrame?.zoom ?? 1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [initializedFromFrame, setInitializedFromFrame] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
   const frameWidth = FRAME_MAX_WIDTH;
@@ -103,6 +113,29 @@ export function ImageCropModal({
   };
 
   const handleApply = async () => {
+    if (mode === "frame") {
+      if (!transform || !naturalSize) {
+        onApplyFrame?.(
+          normalizeThumbnailFrame({ x: 50, y: 50, zoom }) ?? {
+            x: 50,
+            y: 50,
+            zoom: 1,
+          }
+        );
+        return;
+      }
+      const { sx, sy, sWidth, sHeight } = transform.sourceRect;
+      const centerX = ((sx + sWidth / 2) / naturalSize.width) * 100;
+      const centerY = ((sy + sHeight / 2) / naturalSize.height) * 100;
+      const nextFrame = normalizeThumbnailFrame({
+        x: centerX,
+        y: centerY,
+        zoom,
+      }) ?? { x: 50, y: 50, zoom: 1 };
+      onApplyFrame?.(nextFrame);
+      return;
+    }
+
     const img = imgRef.current;
     if (!img || !transform) return;
 
@@ -139,7 +172,7 @@ export function ImageCropModal({
       const croppedFile = new File([blob], `${baseName}-cropped.jpg`, {
         type: "image/jpeg",
       });
-      onApply(croppedFile);
+      onApply?.(croppedFile);
     } finally {
       setIsExporting(false);
     }
@@ -163,10 +196,12 @@ export function ImageCropModal({
               id="crop-modal-title"
               className="text-lg font-bold text-[var(--color-heading)]"
             >
-              Crop Photo
+              {mode === "frame" ? "Frame Thumbnail" : "Crop Photo"}
             </h3>
             <p className="text-xs text-[var(--color-muted)]">
-              Drag the image to position and use the slider to zoom.
+              {mode === "frame"
+                ? "Choose which part of the photo shows in compact cards. The full original image stays intact in the Story Modal."
+                : "Drag the image to position and use the slider to zoom."}
             </p>
           </div>
           <button
@@ -195,14 +230,43 @@ export function ImageCropModal({
             <img
               ref={imgRef}
               src={imageSrc}
+              crossOrigin="anonymous"
               alt="Crop preview"
               draggable={false}
               onLoad={(e) => {
                 const el = e.currentTarget;
-                setNaturalSize({
-                  width: el.naturalWidth || frameWidth,
-                  height: el.naturalHeight || frameHeight,
-                });
+                const natW = el.naturalWidth || frameWidth;
+                const natH = el.naturalHeight || frameHeight;
+                setNaturalSize({ width: natW, height: natH });
+                if (initialFrame && !initializedFromFrame) {
+                  const base = computeCropTransform(
+                    natW,
+                    natH,
+                    frameWidth,
+                    frameHeight,
+                    initialFrame.zoom,
+                    0,
+                    0
+                  );
+                  const desiredOffsetX =
+                    (0.5 - initialFrame.x / 100) * base.renderedWidth;
+                  const desiredOffsetY =
+                    (0.5 - initialFrame.y / 100) * base.renderedHeight;
+                  const clamped = computeCropTransform(
+                    natW,
+                    natH,
+                    frameWidth,
+                    frameHeight,
+                    initialFrame.zoom,
+                    desiredOffsetX,
+                    desiredOffsetY
+                  );
+                  setOffset({
+                    x: clamped.clampedOffsetX,
+                    y: clamped.clampedOffsetY,
+                  });
+                  setInitializedFromFrame(true);
+                }
               }}
               style={
                 transform
@@ -265,11 +329,15 @@ export function ImageCropModal({
           </button>
           <button
             type="button"
-            disabled={isExporting || !transform}
+            disabled={isExporting || (mode === "crop" && !transform)}
             onClick={handleApply}
             className="bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
           >
-            {isExporting ? "Applying..." : "Apply Crop"}
+            {isExporting
+              ? "Applying..."
+              : mode === "frame"
+                ? "Save Framing"
+                : "Apply Crop"}
           </button>
         </div>
       </div>

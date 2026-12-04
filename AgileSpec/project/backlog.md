@@ -22,4 +22,12 @@ Stories are listed in priority order.
 
 10. [x] As the site owner, I want Recent News positioned prominently next to the Hero on the landing page, and an optional "Also post to Recent News" toggle when creating Research, Projects, Notes, or Honors in `/admin` so updates flow automatically without double entry.
 
-11. [ ] As the site owner, I want a unified `entries` content model and single `/admin/feed` composer (where Milestones, Posts, Research, Projects, Notes, Honors, and Certifications share one source of truth with a `Show in Recent News` toggle), and I want the `/cv` page to be PDF-only.
+11. [x] As the site owner, I want a unified `entries` content model and single `/admin/feed` composer (where Milestones, Posts, Research, Projects, Notes, Honors, and Certifications share one source of truth with a `Show in Recent News` toggle), and I want the `/cv` page to be PDF-only.
+
+12. [ ] As the site owner and visitor, I want a cohesive Swiss-Tech Research Lab Design System (`Geist Sans` + `Geist Mono`, 2px–4px micro-radius, Light + Obsidian Dark mode, reusable `src/components/ui/*` primitives, functional micro-motion, and a `/[locale]/design-system` living styleguide) applied across all public pages, with a tightened centered masthead and a connected 50/50 Builder + Researcher Home UX (`All | Builder | Research` lens switcher and central thesis).
+
+13. [ ] As the site owner, I want a live preview panel inside the `/admin/feed` composer so I can see exactly how an entry renders across its public views (News row, Project card, Research card, Honor row, Note row) in EN/PT/ES before saving.
+
+14. [ ] As a visitor and site owner, I want a `matheus.wiki`-style Story Modal with multi-paragraph descriptions, an interactive multi-photo carousel (`prev`/`next` arrows + dots + keyboard navigation), and a labeled Related Links section, manageable from `/admin/feed` and previewable live before saving.
+
+15. [ ] As the site owner, I want to crop/re-frame an existing thumbnail directly when editing any entry in `/admin/feed` (or headshot in `/admin/profile`) without re-uploading, making "Edit / Crop Thumbnail" the primary action and "Upload new photo" a secondary action whenever an image already exists.

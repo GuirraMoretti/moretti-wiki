@@ -20,6 +20,26 @@ import {
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
+function OrcidIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M8.5 10.5v5.5" />
+      <circle cx="8.5" cy="7.5" r="0.6" fill="currentColor" />
+      <path d="M12 16v-5.5h2.2a2.75 2.75 0 0 1 0 5.5H12Z" />
+    </svg>
+  );
+}
+
 interface SiteHeaderProps {
   locale: Locale;
   dictionary: Dictionary;
@@ -27,6 +47,8 @@ interface SiteHeaderProps {
   email: string;
   linkedinUrl: string;
   githubUrl: string;
+  orcidUrl?: string;
+  scholarUrl?: string;
 }
 
 export function SiteHeader({
@@ -36,6 +58,8 @@ export function SiteHeader({
   email,
   linkedinUrl,
   githubUrl,
+  orcidUrl,
+  scholarUrl,
 }: SiteHeaderProps) {
   const pathname = usePathname() || `/${locale}`;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -61,12 +85,26 @@ export function SiteHeader({
       Icon: Linkedin,
       external: true,
     },
-    {
-      label: dictionary.nav.research,
-      href: buildLocalizedHref(locale, "/research"),
-      Icon: GraduationCap,
-      external: false,
-    },
+    ...(orcidUrl
+      ? [
+          {
+            label: "ORCID",
+            href: orcidUrl,
+            Icon: OrcidIcon,
+            external: true,
+          },
+        ]
+      : []),
+    ...(scholarUrl
+      ? [
+          {
+            label: "Google Scholar",
+            href: scholarUrl,
+            Icon: GraduationCap,
+            external: true,
+          },
+        ]
+      : []),
     {
       label: dictionary.nav.cv,
       href: buildLocalizedHref(locale, "/cv"),

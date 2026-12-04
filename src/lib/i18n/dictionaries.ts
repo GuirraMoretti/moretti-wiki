@@ -12,6 +12,7 @@ export interface Dictionary {
     email: string;
     linkedin: string;
     github: string;
+    designSystem: string;
   };
   a11y: {
     primaryNav: string;
@@ -19,6 +20,9 @@ export interface Dictionary {
     openMenu: string;
     closeMenu: string;
     skipToContent: string;
+    switchToDark: string;
+    switchToLight: string;
+    perspectiveFilter: string;
   };
   placeholders: Record<NavKey, { title: string; description: string }>;
   notFound: {
@@ -38,6 +42,15 @@ export interface Dictionary {
     viewRepo: string;
     readMore: string;
     photoPlaceholder: string;
+    pillarBuilder: string;
+    pillarResearch: string;
+    lensAll: string;
+    lensBuilder: string;
+    lensResearch: string;
+    momentumEyebrow: string;
+    systemsEyebrow: string;
+    researchEyebrow: string;
+    honorsEyebrow: string;
   };
   pages: {
     aboutSubtitle: string;
@@ -46,6 +59,8 @@ export interface Dictionary {
     newsSubtitle: string;
     notesSubtitle: string;
     cvSubtitle: string;
+    designSystemTitle: string;
+    designSystemSubtitle: string;
     allCategories: string;
     backToNotes: string;
     emptyState: string;
@@ -75,7 +90,7 @@ const EN_DICTIONARY: Dictionary = {
     about: "About",
     projects: "Projects",
     research: "Research",
-    news: "News",
+    news: "Updates",
     notes: "Notes",
     cv: "CV",
   },
@@ -84,6 +99,7 @@ const EN_DICTIONARY: Dictionary = {
     email: "Email",
     linkedin: "LinkedIn",
     github: "GitHub",
+    designSystem: "Design System",
   },
   a11y: {
     primaryNav: "Primary navigation",
@@ -91,6 +107,9 @@ const EN_DICTIONARY: Dictionary = {
     openMenu: "Open navigation menu",
     closeMenu: "Close navigation menu",
     skipToContent: "Skip to content",
+    switchToDark: "Switch to dark mode",
+    switchToLight: "Switch to light mode",
+    perspectiveFilter: "Filter homepage by perspective",
   },
   placeholders: {
     home: {
@@ -138,7 +157,7 @@ const EN_DICTIONARY: Dictionary = {
     moreAboutMe: "More about me",
     viewAll: "View all",
     selectHonors: "Select Honors",
-    recentNews: "Recent News",
+    recentNews: "Updates",
     recentResearch: "Research & Publications",
     featuredProjects: "Selected Work",
     contactPrompt: "Feel free to reach out at",
@@ -146,6 +165,15 @@ const EN_DICTIONARY: Dictionary = {
     viewRepo: "View repository",
     readMore: "Read more",
     photoPlaceholder: "Photo placeholder",
+    pillarBuilder: "Product & AI Systems",
+    pillarResearch: "Peer-Reviewed Research",
+    lensAll: "All",
+    lensBuilder: "Builder & Production",
+    lensResearch: "Research & Academic",
+    momentumEyebrow: "Recent Momentum",
+    systemsEyebrow: "Builder Pillar",
+    researchEyebrow: "Research Pillar",
+    honorsEyebrow: "Recognition",
   },
   pages: {
     aboutSubtitle: "How Product Operations, AI engineering, and applied research run together.",
@@ -154,6 +182,8 @@ const EN_DICTIONARY: Dictionary = {
     newsSubtitle: "Milestones, publications, and updates in reverse chronological order.",
     notesSubtitle: "Working notes and essays on Product Ops, Agentic AI, and knowledge systems.",
     cvSubtitle: "Structured curriculum vitae covering industry, research, and education.",
+    designSystemTitle: "Design System",
+    designSystemSubtitle: "Swiss-Tech Research Lab tokens, typography, motion rules, and live UI primitives.",
     allCategories: "All",
     backToNotes: "Back to Notes",
     emptyState: "No published items yet.",
@@ -179,7 +209,7 @@ const PT_DICTIONARY: PartialDictionary = {
     about: "Sobre",
     projects: "Projetos",
     research: "Pesquisa",
-    news: "Novidades",
+    news: "Atualizações",
     notes: "Notas",
     cv: "Currículo",
   },
@@ -188,6 +218,7 @@ const PT_DICTIONARY: PartialDictionary = {
     email: "E-mail",
     linkedin: "LinkedIn",
     github: "GitHub",
+    designSystem: "Design System",
   },
   a11y: {
     primaryNav: "Navegação principal",
@@ -195,6 +226,9 @@ const PT_DICTIONARY: PartialDictionary = {
     openMenu: "Abrir menu de navegação",
     closeMenu: "Fechar menu de navegação",
     skipToContent: "Ir para o conteúdo",
+    switchToDark: "Alternar para modo escuro",
+    switchToLight: "Alternar para modo claro",
+    perspectiveFilter: "Filtrar página inicial por perspectiva",
   },
   placeholders: {
     home: {
@@ -242,7 +276,7 @@ const PT_DICTIONARY: PartialDictionary = {
     moreAboutMe: "Mais sobre mim",
     viewAll: "Ver todos",
     selectHonors: "Reconhecimentos",
-    recentNews: "Novidades Recentes",
+    recentNews: "Atualizações",
     recentResearch: "Pesquisa e Publicações",
     featuredProjects: "Trabalhos Selecionados",
     contactPrompt: "Fique à vontade para escrever para",
@@ -250,6 +284,15 @@ const PT_DICTIONARY: PartialDictionary = {
     viewRepo: "Ver repositório",
     readMore: "Saiba mais",
     photoPlaceholder: "Espaço para foto",
+    pillarBuilder: "Sistemas de Produto & IA",
+    pillarResearch: "Pesquisa Revisada por Pares",
+    lensAll: "Tudo",
+    lensBuilder: "Builder & Produção",
+    lensResearch: "Pesquisa & Acadêmico",
+    momentumEyebrow: "Ritmo Recente",
+    systemsEyebrow: "Pilar Builder",
+    researchEyebrow: "Pilar Pesquisa",
+    honorsEyebrow: "Reconhecimento",
   },
   pages: {
     aboutSubtitle: "Como Product Operations, engenharia de IA e pesquisa aplicada caminham juntas.",
@@ -258,6 +301,8 @@ const PT_DICTIONARY: PartialDictionary = {
     newsSubtitle: "Marcos, publicações e atualizações em ordem cronológica inversa.",
     notesSubtitle: "Notas e ensaios sobre Product Ops, IA Agêntica e gestão do conhecimento.",
     cvSubtitle: "Currículo estruturado reunindo experiência, pesquisa e formação acadêmica.",
+    designSystemTitle: "Design System",
+    designSystemSubtitle: "Tokens, tipografia, regras de movimento e primitivos de interface em tempo real.",
     allCategories: "Todos",
     backToNotes: "Voltar para Notas",
     emptyState: "Nenhum item publicado ainda.",
@@ -283,7 +328,7 @@ const ES_DICTIONARY: PartialDictionary = {
     about: "Acerca de",
     projects: "Proyectos",
     research: "Investigación",
-    news: "Noticias",
+    news: "Actualizaciones",
     notes: "Notas",
     cv: "CV",
   },
@@ -292,6 +337,7 @@ const ES_DICTIONARY: PartialDictionary = {
     email: "Correo",
     linkedin: "LinkedIn",
     github: "GitHub",
+    designSystem: "Design System",
   },
   a11y: {
     primaryNav: "Navegación principal",
@@ -299,6 +345,9 @@ const ES_DICTIONARY: PartialDictionary = {
     openMenu: "Abrir menú de navegación",
     closeMenu: "Cerrar menú de navegación",
     skipToContent: "Saltar al contenido",
+    switchToDark: "Cambiar a modo oscuro",
+    switchToLight: "Cambiar a modo claro",
+    perspectiveFilter: "Filtrar inicio por perspectiva",
   },
   placeholders: {
     home: {
@@ -346,7 +395,7 @@ const ES_DICTIONARY: PartialDictionary = {
     moreAboutMe: "Más sobre mí",
     viewAll: "Ver todos",
     selectHonors: "Reconocimientos",
-    recentNews: "Noticias Recientes",
+    recentNews: "Actualizaciones",
     recentResearch: "Investigación y Publicaciones",
     featuredProjects: "Trabajo Destacado",
     contactPrompt: "Puedes escribirme a",
@@ -354,6 +403,15 @@ const ES_DICTIONARY: PartialDictionary = {
     viewRepo: "Ver repositorio",
     readMore: "Leer más",
     photoPlaceholder: "Espacio para foto",
+    pillarBuilder: "Sistemas de Producto e IA",
+    pillarResearch: "Investigación Revisada por Pares",
+    lensAll: "Todo",
+    lensBuilder: "Builder y Producción",
+    lensResearch: "Investigación y Academia",
+    momentumEyebrow: "Ritmo Reciente",
+    systemsEyebrow: "Pilar Builder",
+    researchEyebrow: "Pilar Investigación",
+    honorsEyebrow: "Reconocimiento",
   },
   pages: {
     aboutSubtitle: "Cómo Product Operations, ingeniería de IA e investigación aplicada trabajan juntas.",
@@ -362,6 +420,8 @@ const ES_DICTIONARY: PartialDictionary = {
     newsSubtitle: "Hitos, publicaciones y actualizaciones en orden cronológico inverso.",
     notesSubtitle: "Notas y ensayos sobre Product Ops, IA Agéntica y sistemas de conocimiento.",
     cvSubtitle: "Currículum estructurado que reúne industria, investigación y formación.",
+    designSystemTitle: "Design System",
+    designSystemSubtitle: "Tokens, tipografía, reglas de movimiento y primitivos de interfaz en vivo.",
     allCategories: "Todos",
     backToNotes: "Volver a Notas",
     emptyState: "Aún no hay elementos publicados.",

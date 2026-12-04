@@ -6,6 +6,7 @@ import {
 } from "@/lib/i18n/dictionaries";
 import type { ProjectItem } from "@/lib/content/types";
 import { toPublicAssetUrl } from "@/lib/supabase/assets";
+import { getThumbnailImageStyle } from "@/lib/content/thumbnail-frame";
 import { CardLink } from "@/components/shared/CardLink";
 import { SectionHeader } from "./SectionHeader";
 
@@ -50,12 +51,15 @@ export function ProjectsList({
             >
               <div>
                 {thumb && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={thumb}
-                    alt={title}
-                    className="h-44 w-full border-b border-[var(--color-border)] object-cover"
-                  />
+                  <div className="aspect-[4/3] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumb}
+                      alt={title}
+                      style={getThumbnailImageStyle(project.thumbnailFrame)}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
                 )}
                 <div className="p-6 pb-0">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">

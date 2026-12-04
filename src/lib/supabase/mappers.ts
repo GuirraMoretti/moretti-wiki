@@ -11,11 +11,14 @@ import type {
   NoteItem,
   ProjectItem,
   PublicationItem,
+  RelatedLink,
   SiteProfile,
   SkillGroup,
+  ThumbnailFrame,
   UnifiedEntry,
 } from "@/lib/content/types";
 import { ENTRY_TYPES } from "@/lib/content/types";
+import { normalizeThumbnailFrame } from "@/lib/content/thumbnail-frame";
 
 function toLocalizedString(value: unknown): LocalizedString {
   if (!value || typeof value !== "object") {
@@ -62,6 +65,11 @@ export function mapProfileRow(row: Record<string, unknown>): SiteProfile {
     cvPdfUrl: toOptionalString(row.cv_pdf_url) ?? null,
     linkedinUrl: String(row.linkedin_url ?? ""),
     githubUrl: String(row.github_url ?? ""),
+    orcidUrl:
+      toOptionalString(row.orcid_url) ?? "https://orcid.org/0009-0008-5660-810X",
+    scholarUrl:
+      toOptionalString(row.scholar_url) ??
+      "https://scholar.google.com/citations?user=_ALgasEAAAAJ&hl=en",
   };
 }
 
@@ -202,6 +210,35 @@ function toEntryType(value: unknown): EntryType {
   return "milestone";
 }
 
+function toRelatedLinks(value: unknown): RelatedLink[] {
+  if (!Array.isArray(value)) return [];
+  const links: RelatedLink[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const url = typeof rec.url === "string" ? rec.url.trim() : "";
+    const label = typeof rec.label === "string" ? rec.label.trim() : "";
+    if (url) {
+      links.push({ label: label || "Link", url });
+    }
+  }
+  return links;
+}
+
+function toThumbnailFrame(value: unknown): ThumbnailFrame | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const rec = value as Record<string, unknown>;
+  const x = typeof rec.x === "number" ? rec.x : Number(rec.x);
+  const y = typeof rec.y === "number" ? rec.y : Number(rec.y);
+  const zoom = typeof rec.zoom === "number" ? rec.zoom : Number(rec.zoom);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+  return normalizeThumbnailFrame({
+    x,
+    y,
+    zoom: Number.isFinite(zoom) ? zoom : 1,
+  });
+}
+
 function mapEntryMetadata(raw: unknown): EntryMetadata {
   if (!raw || typeof raw !== "object") return {};
   const meta = raw as Record<string, unknown>;
@@ -236,6 +273,19 @@ function mapEntryMetadata(raw: unknown): EntryMetadata {
     result.issuer = meta.issuer.trim();
   }
 
+  const galleryImages = toStringArray(meta.gallery_images ?? meta.galleryImages)
+    .map((u) => u.trim())
+    .filter(Boolean);
+  if (galleryImages.length > 0) result.galleryImages = galleryImages;
+
+  const relatedLinks = toRelatedLinks(meta.related_links ?? meta.relatedLinks);
+  if (relatedLinks.length > 0) result.relatedLinks = relatedLinks;
+
+  const thumbnailFrame = toThumbnailFrame(
+    meta.thumbnail_frame ?? meta.thumbnailFrame
+  );
+  if (thumbnailFrame) result.thumbnailFrame = thumbnailFrame;
+
   return result;
 }
 
@@ -268,6 +318,55 @@ const DEFAULT_NEWS_CATEGORY: Record<EntryType, string> = {
   certification: "Certification",
 };
 
+function buildEntryRelatedLinks(
+  entry: UnifiedEntry,
+  resolvedUrl?: string
+): RelatedLink[] {
+  const links: RelatedLink[] = [];
+  const seen = new Set<string>();
+
+  const pushLink = (label: string, url?: string | null) => {
+    const cleanUrl = url?.trim();
+    if (!cleanUrl || seen.has(cleanUrl)) return;
+    seen.add(cleanUrl);
+    links.push({ label: label.trim() || "Link", url: cleanUrl });
+  };
+
+  for (const explicit of entry.metadata.relatedLinks ?? []) {
+    pushLink(explicit.label, explicit.url);
+  }
+
+  if (entry.url?.trim()) {
+    const lower = entry.url.toLowerCase();
+    const defaultLabel =
+      entry.metadata.linkLabel?.en ||
+      (entry.type === "research"
+        ? "Paper / Publication"
+        : entry.type === "project"
+          ? "Project"
+          : lower.includes("linkedin.com") || lower.includes("lnkd.in")
+            ? "LinkedIn Post"
+            : lower.includes("github.com")
+              ? "GitHub"
+              : entry.type === "post"
+                ? "Post"
+                : "Reference");
+    pushLink(defaultLabel, entry.url);
+  }
+
+  if (entry.type === "note" && entry.slug) {
+    pushLink("Note", `/notes/${entry.slug}`);
+  } else if (entry.type === "research") {
+    pushLink("Research Section", "/research");
+  } else if (entry.type === "project") {
+    pushLink("Projects Section", "/projects");
+  } else if (resolvedUrl && !seen.has(resolvedUrl)) {
+    pushLink("Reference", resolvedUrl);
+  }
+
+  return links;
+}
+
 export function entryToNewsItem(entry: UnifiedEntry): NewsItem {
   const metaCategory =
     typeof entry.metadata.category === "string"
@@ -285,6 +384,8 @@ export function entryToNewsItem(entry: UnifiedEntry): NewsItem {
     }
   }
 
+  const relatedLinks = buildEntryRelatedLinks(entry, resolvedUrl);
+
   return {
     id: entry.id,
     date: entry.date,
@@ -294,6 +395,9 @@ export function entryToNewsItem(entry: UnifiedEntry): NewsItem {
     summary: entry.summary.en ? entry.summary : entry.title,
     url: resolvedUrl,
     imageUrl: entry.imageUrl,
+    thumbnailFrame: entry.metadata.thumbnailFrame,
+    galleryImages: entry.metadata.galleryImages,
+    relatedLinks: relatedLinks.length > 0 ? relatedLinks : undefined,
     published: entry.published,
   };
 }
@@ -309,6 +413,7 @@ export function entryToPublication(entry: UnifiedEntry): PublicationItem {
     linkLabel: entry.metadata.linkLabel,
     badge: entry.metadata.badge,
     imageUrl: entry.imageUrl,
+    thumbnailFrame: entry.metadata.thumbnailFrame,
     displayOrder: entry.displayOrder,
     published: entry.published,
   };
@@ -328,6 +433,7 @@ export function entryToProject(entry: UnifiedEntry): ProjectItem {
     techStack: entry.metadata.techStack ?? [],
     url: entry.url ?? undefined,
     imageUrl: entry.imageUrl,
+    thumbnailFrame: entry.metadata.thumbnailFrame,
     featured: entry.featured,
     displayOrder: entry.displayOrder,
     published: entry.published,
@@ -355,6 +461,7 @@ export function entryToHonor(entry: UnifiedEntry): HonorItem {
     year: entry.year ?? entry.date.slice(0, 4),
     url: entry.url ?? undefined,
     imageUrl: entry.imageUrl,
+    thumbnailFrame: entry.metadata.thumbnailFrame,
     displayOrder: entry.displayOrder,
     published: entry.published,
   };

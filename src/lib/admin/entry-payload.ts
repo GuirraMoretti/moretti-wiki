@@ -1,4 +1,11 @@
-import { ENTRY_TYPES, type EntryType, type LocalizedString } from "@/lib/content/types";
+import {
+  ENTRY_TYPES,
+  type EntryType,
+  type LocalizedString,
+  type RelatedLink,
+  type ThumbnailFrame,
+} from "@/lib/content/types";
+import { normalizeThumbnailFrame } from "@/lib/content/thumbnail-frame";
 import { parseLocalizedField, parseTechStack, slugify } from "./form-helpers";
 
 export interface EntryDbPayload {
@@ -37,10 +44,47 @@ export function isValidEntryType(value: string): value is EntryType {
   return (ENTRY_TYPES as readonly string[]).includes(value);
 }
 
+export function parseRelatedLinksFromFormData(formData: FormData): RelatedLink[] {
+  const labels = formData.getAll("related_link_label");
+  const urls = formData.getAll("related_link_url");
+  const count = Math.max(labels.length, urls.length);
+  const result: RelatedLink[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const urlVal = urls[i];
+    const labelVal = labels[i];
+    const rawUrl = typeof urlVal === "string" ? urlVal.trim() : "";
+    const rawLabel = typeof labelVal === "string" ? labelVal.trim() : "";
+    if (rawUrl) {
+      result.push({ label: rawLabel || "Link", url: rawUrl });
+    }
+  }
+  return result;
+}
+
+export function parseThumbnailFrameFromFormData(
+  formData: FormData
+): ThumbnailFrame | undefined {
+  const rawX = formData.get("thumbnail_frame_x");
+  const rawY = formData.get("thumbnail_frame_y");
+  const rawZoom = formData.get("thumbnail_frame_zoom");
+  if (typeof rawX !== "string" || typeof rawY !== "string") return undefined;
+  const x = Number(rawX);
+  const y = Number(rawY);
+  const zoom = typeof rawZoom === "string" ? Number(rawZoom) : 1;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+  return normalizeThumbnailFrame({
+    x,
+    y,
+    zoom: Number.isFinite(zoom) ? zoom : 1,
+  });
+}
+
 export function buildEntryPayload(
   formData: FormData,
   resolvedImageUrl: string | null,
-  fallbackDate?: string
+  fallbackDate?: string,
+  resolvedGalleryUrls?: string[]
 ): BuildEntryPayloadResult {
   const rawType = String(formData.get("type") ?? "").trim();
   if (!isValidEntryType(rawType)) {
@@ -118,6 +162,27 @@ export function buildEntryPayload(
       metadata.issuer = issuer;
       break;
     }
+  }
+
+  const galleryUrls =
+    resolvedGalleryUrls ??
+    formData
+      .getAll("existing_gallery_url")
+      .filter((v): v is string => typeof v === "string")
+      .map((v) => v.trim())
+      .filter(Boolean);
+  if (galleryUrls.length > 0) {
+    metadata.gallery_images = galleryUrls;
+  }
+
+  const relatedLinks = parseRelatedLinksFromFormData(formData);
+  if (relatedLinks.length > 0) {
+    metadata.related_links = relatedLinks;
+  }
+
+  const thumbnailFrame = parseThumbnailFrameFromFormData(formData);
+  if (thumbnailFrame && resolvedImageUrl) {
+    metadata.thumbnail_frame = thumbnailFrame;
   }
 
   return {

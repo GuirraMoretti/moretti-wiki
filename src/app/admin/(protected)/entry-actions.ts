@@ -61,6 +61,52 @@ async function resolveEntryImageUrl(
   return { ok: true, url: imageUrl };
 }
 
+async function resolveGalleryImageUrls(
+  formData: FormData,
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>
+): Promise<{ ok: true; urls: string[] } | { ok: false; error: string }> {
+  const existingUrls = formData
+    .getAll("existing_gallery_url")
+    .filter((v): v is string => typeof v === "string")
+    .map((v) => v.trim())
+    .filter(Boolean);
+
+  const uploadedUrls: string[] = [];
+  const files = formData.getAll("gallery_files");
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    if (!(file instanceof File) || file.size === 0) continue;
+
+    const check = validateUploadFile(file, "image");
+    if (!check.ok) {
+      return { ok: false, error: check.error };
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+    const objectPath = `entries/gallery-${Date.now()}-${i}-${safeName}`;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+
+    const { error } = await supabase.storage
+      .from("site-assets")
+      .upload(objectPath, bytes, {
+        contentType: file.type,
+        upsert: true,
+      });
+
+    if (error) {
+      return { ok: false, error: `Gallery upload failed: ${error.message}` };
+    }
+
+    const { data } = supabase.storage
+      .from("site-assets")
+      .getPublicUrl(objectPath);
+    uploadedUrls.push(data.publicUrl);
+  }
+
+  return { ok: true, urls: [...existingUrls, ...uploadedUrls] };
+}
+
 export async function saveEntryAction(
   formData: FormData
 ): Promise<EntryActionResult> {
@@ -72,7 +118,17 @@ export async function saveEntryAction(
     return { ok: false, error: imgResult.error };
   }
 
-  const built = buildEntryPayload(formData, imgResult.url);
+  const galleryResult = await resolveGalleryImageUrls(formData, supabase);
+  if (!galleryResult.ok) {
+    return { ok: false, error: galleryResult.error };
+  }
+
+  const built = buildEntryPayload(
+    formData,
+    imgResult.url,
+    undefined,
+    galleryResult.urls
+  );
   if (!built.ok) {
     return { ok: false, error: built.error };
   }

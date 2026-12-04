@@ -15,6 +15,8 @@ export interface SiteProfile {
   cvPdfUrl: string | null;
   linkedinUrl: string;
   githubUrl: string;
+  orcidUrl?: string;
+  scholarUrl?: string;
 }
 
 export interface HonorItem {
@@ -24,8 +26,23 @@ export interface HonorItem {
   year: string;
   url?: string;
   imageUrl?: string | null;
+  thumbnailFrame?: ThumbnailFrame;
   displayOrder: number;
   published: boolean;
+}
+
+export interface RelatedLink {
+  label: string;
+  url: string;
+}
+
+export interface ThumbnailFrame {
+  /** Horizontal focal point percentage (0 = left, 50 = center, 100 = right) */
+  x: number;
+  /** Vertical focal point percentage (0 = top, 50 = center, 100 = bottom) */
+  y: number;
+  /** Non-destructive zoom factor (1.0 - 3.0) */
+  zoom: number;
 }
 
 export interface NewsItem {
@@ -37,6 +54,9 @@ export interface NewsItem {
   summary: LocalizedString;
   url?: string;
   imageUrl?: string | null;
+  thumbnailFrame?: ThumbnailFrame;
+  galleryImages?: string[];
+  relatedLinks?: RelatedLink[];
   published: boolean;
 }
 
@@ -50,6 +70,7 @@ export interface PublicationItem {
   linkLabel?: LocalizedString;
   badge?: LocalizedString;
   imageUrl?: string | null;
+  thumbnailFrame?: ThumbnailFrame;
   displayOrder: number;
   published: boolean;
 }
@@ -62,6 +83,7 @@ export interface ProjectItem {
   techStack: string[];
   url?: string;
   imageUrl?: string | null;
+  thumbnailFrame?: ThumbnailFrame;
   featured: boolean;
   displayOrder: number;
   published: boolean;
@@ -144,6 +166,9 @@ export interface EntryMetadata {
   topic?: LocalizedString;
   body?: LocalizedString;
   issuer?: string;
+  galleryImages?: string[];
+  relatedLinks?: RelatedLink[];
+  thumbnailFrame?: ThumbnailFrame;
 }
 
 export interface UnifiedEntry {

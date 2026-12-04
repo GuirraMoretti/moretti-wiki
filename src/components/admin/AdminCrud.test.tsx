@@ -78,7 +78,9 @@ describe("Story 6 Admin CRUD components", () => {
       expect(preview).toHaveAttribute("src", "blob:mock-preview");
 
       // Open interactive crop modal and close it cleanly
-      await user.click(screen.getByRole("button", { name: /Crop photo/i }));
+      await user.click(
+        screen.getByRole("button", { name: /Edit \/ Crop Thumbnail/i })
+      );
       expect(screen.getByRole("dialog")).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Cancel" }));
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

@@ -34,7 +34,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
       "About",
       "Projects",
       "Research",
-      "News",
+      "Updates",
       "Notes",
       "CV",
     ]);
@@ -72,7 +72,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
       name: "Navegación principal",
     });
     expect(
-      within(esNav).getByRole("link", { name: "Noticias" })
+      within(esNav).getByRole("link", { name: "Actualizaciones" })
     ).toHaveAttribute("aria-current", "page");
   });
 
@@ -174,5 +174,14 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
     expect(
       within(footer).getByRole("link", { name: "GitHub" })
     ).toHaveAttribute("href", "https://github.com/GuirraMoretti");
+    expect(
+      within(footer).getByRole("link", { name: "ORCID" })
+    ).toHaveAttribute("href", "https://orcid.org/0009-0008-5660-810X");
+    expect(
+      within(footer).getByRole("link", { name: "Google Scholar" })
+    ).toHaveAttribute(
+      "href",
+      "https://scholar.google.com/citations?user=_ALgasEAAAAJ&hl=en"
+    );
   });
 });

@@ -1,4 +1,4 @@
-import { Github, Linkedin, Mail } from "lucide-react";
+import { Github, GraduationCap, Linkedin, Mail } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 interface SiteFooterProps {
@@ -6,6 +6,8 @@ interface SiteFooterProps {
   email: string;
   linkedinUrl: string;
   githubUrl: string;
+  orcidUrl?: string;
+  scholarUrl?: string;
 }
 
 export function SiteFooter({
@@ -13,28 +15,50 @@ export function SiteFooter({
   email,
   linkedinUrl,
   githubUrl,
+  orcidUrl,
+  scholarUrl,
 }: SiteFooterProps) {
   const currentYear = new Date().getFullYear();
 
   const socialLinks = [
     {
-      key: "email" as const,
+      label: dictionary.footer.email,
       href: `mailto:${email}`,
       Icon: Mail,
       external: false,
     },
     {
-      key: "linkedin" as const,
+      label: dictionary.footer.linkedin,
       href: linkedinUrl,
       Icon: Linkedin,
       external: true,
     },
     {
-      key: "github" as const,
+      label: dictionary.footer.github,
       href: githubUrl,
       Icon: Github,
       external: true,
     },
+    ...(orcidUrl
+      ? [
+          {
+            label: "ORCID",
+            href: orcidUrl,
+            Icon: GraduationCap,
+            external: true,
+          },
+        ]
+      : []),
+    ...(scholarUrl
+      ? [
+          {
+            label: "Google Scholar",
+            href: scholarUrl,
+            Icon: GraduationCap,
+            external: true,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -44,17 +68,17 @@ export function SiteFooter({
           © {currentYear} {dictionary.footer.rights}
         </p>
 
-        <div className="flex items-center gap-4">
-          {socialLinks.map(({ key, href, Icon, external }) => (
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          {socialLinks.map(({ label, href, Icon, external }) => (
             <a
-              key={key}
+              key={label}
               href={href}
               target={external ? "_blank" : undefined}
               rel={external ? "noopener noreferrer" : undefined}
               className="inline-flex items-center gap-1.5 text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors"
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{dictionary.footer[key]}</span>
+              <span>{label}</span>
             </a>
           ))}
         </div>

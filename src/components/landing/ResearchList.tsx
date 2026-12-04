@@ -6,6 +6,7 @@ import {
 } from "@/lib/i18n/dictionaries";
 import type { PublicationItem } from "@/lib/content/types";
 import { toPublicAssetUrl } from "@/lib/supabase/assets";
+import { getThumbnailImageStyle } from "@/lib/content/thumbnail-frame";
 import { CardLink } from "@/components/shared/CardLink";
 import { SectionHeader } from "./SectionHeader";
 
@@ -49,12 +50,15 @@ export function ResearchList({
               className="group flex flex-col gap-4 border border-[var(--color-border)] bg-white p-5 transition-all hover:border-slate-300 hover:shadow-[var(--shadow-card-hover)] sm:flex-row sm:items-center sm:gap-6"
             >
               {thumb && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={thumb}
-                  alt={title}
-                  className="h-40 w-full shrink-0 border border-[var(--color-border)] object-cover sm:h-[96px] sm:w-[136px]"
-                />
+                <div className="aspect-[4/3] w-full shrink-0 overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] sm:w-[140px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={thumb}
+                    alt={title}
+                    style={getThumbnailImageStyle(pub.thumbnailFrame)}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
               )}
 
               <div className="min-w-0 flex-1">

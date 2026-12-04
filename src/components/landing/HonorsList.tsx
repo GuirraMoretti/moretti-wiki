@@ -6,6 +6,7 @@ import {
 } from "@/lib/i18n/dictionaries";
 import type { HonorItem } from "@/lib/content/types";
 import { toPublicAssetUrl } from "@/lib/supabase/assets";
+import { getThumbnailImageStyle } from "@/lib/content/thumbnail-frame";
 import { CardLink, isExternalHref } from "@/components/shared/CardLink";
 import { SectionHeader } from "./SectionHeader";
 
@@ -14,6 +15,7 @@ interface HonorsListProps {
   honors: HonorItem[];
   dictionary: Dictionary;
   compact?: boolean;
+  showHeader?: boolean;
 }
 
 export function HonorsList({
@@ -21,18 +23,21 @@ export function HonorsList({
   honors,
   dictionary,
   compact = false,
+  showHeader = true,
 }: HonorsListProps) {
   if (honors.length === 0) return null;
 
   return (
-    <section aria-labelledby="section-honors">
-      <div id="section-honors">
-        <SectionHeader
-          title={dictionary.landing.selectHonors}
-          viewAllHref={buildLocalizedHref(locale, "/cv")}
-          viewAllLabel={dictionary.landing.viewAll}
-        />
-      </div>
+    <section aria-labelledby={showHeader ? "section-honors" : undefined}>
+      {showHeader && (
+        <div id="section-honors">
+          <SectionHeader
+            title={dictionary.landing.selectHonors}
+            viewAllHref={buildLocalizedHref(locale, "/cv")}
+            viewAllLabel={dictionary.landing.viewAll}
+          />
+        </div>
+      )}
 
       <ul className="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
         {honors.map((honor) => {
@@ -51,12 +56,15 @@ export function HonorsList({
               >
                 <div className="flex min-w-0 items-center gap-3">
                   {thumb ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={thumb}
-                      alt={title}
-                      className="h-10 w-10 shrink-0 border border-[var(--color-border)] object-cover"
-                    />
+                    <div className="h-10 w-10 shrink-0 overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={thumb}
+                        alt={title}
+                        style={getThumbnailImageStyle(honor.thumbnailFrame)}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
                   ) : (
                     <Award
                       className="h-4 w-4 shrink-0 text-[var(--color-primary)]"

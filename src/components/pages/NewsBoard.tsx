@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { ArrowUpRight, Newspaper, X } from "lucide-react";
-import { buildLocalizedHref, type Locale } from "@/lib/i18n/config";
+import { useMemo, useState } from "react";
+import { Newspaper } from "lucide-react";
+import type { Locale } from "@/lib/i18n/config";
 import {
   resolveLocalizedText,
   type Dictionary,
 } from "@/lib/i18n/dictionaries";
 import type { NewsItem } from "@/lib/content/types";
 import { toPublicAssetUrl } from "@/lib/supabase/assets";
-import { isExternalHref } from "@/components/shared/CardLink";
+import { getThumbnailImageStyle } from "@/lib/content/thumbnail-frame";
+import { StoryModal } from "@/components/shared/StoryModal";
 
 interface NewsBoardProps {
   locale: Locale;
@@ -24,24 +24,9 @@ const STORIES_HEADING: Record<Locale, string> = {
   es: "Todas las Publicaciones",
 };
 
-const OPEN_LINK_LABEL: Record<Locale, string> = {
-  en: "Open original post / article",
-  pt: "Abrir publicação original",
-  es: "Abrir publicación original",
-};
-
 export function NewsBoard({ locale, items, dictionary }: NewsBoardProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("__all__");
   const [activeItem, setActiveItem] = useState<NewsItem | null>(null);
-
-  useEffect(() => {
-    if (!activeItem) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveItem(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeItem]);
 
   const featuredItems = useMemo(() => {
     const explicitlyFeatured = items.filter((item) => item.featured);
@@ -94,13 +79,14 @@ export function NewsBoard({ locale, items, dictionary }: NewsBoardProps) {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveItem(item)}
-                className="group relative flex h-[280px] w-full flex-col justify-end overflow-hidden border border-[var(--color-border)] bg-slate-900 text-left transition-all hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]"
+                className="group relative flex aspect-[4/3] w-full flex-col justify-end overflow-hidden border border-[var(--color-border)] bg-slate-900 text-left transition-all hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]"
               >
                 {thumb ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={thumb}
                     alt={title}
+                    style={getThumbnailImageStyle(item.thumbnailFrame)}
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : (
@@ -188,12 +174,13 @@ export function NewsBoard({ locale, items, dictionary }: NewsBoardProps) {
                 onClick={() => setActiveItem(item)}
                 className="group flex flex-col overflow-hidden border border-[var(--color-border)] bg-white text-left transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[var(--shadow-card-hover)]"
               >
-                <div className="relative h-44 w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface)]">
                   {thumb ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={thumb}
                       alt={title}
+                      style={getThumbnailImageStyle(item.thumbnailFrame)}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
@@ -224,88 +211,14 @@ export function NewsBoard({ locale, items, dictionary }: NewsBoardProps) {
         </div>
       </section>
 
-      {/* 4. Sharp Editorial Detail Modal (matching matheus.wiki interaction) */}
+      {/* 4. matheus.wiki-style Story Detail Modal with Photo Carousel & Related Links */}
       {activeItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="news-modal-title"
-          onClick={() => setActiveItem(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[var(--color-border)] bg-white shadow-2xl"
-          >
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--color-border)] p-6">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <span className="bg-[var(--color-primary-tint)] px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
-                    {activeItem.category || "Update"}
-                  </span>
-                  <time className="font-mono text-xs text-[var(--color-muted)]">
-                    {activeItem.date}
-                  </time>
-                </div>
-                <h3
-                  id="news-modal-title"
-                  className="mt-2 text-2xl font-bold leading-snug text-[var(--color-heading)]"
-                >
-                  {resolveLocalizedText(activeItem.title, locale)}
-                </h3>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setActiveItem(null)}
-                aria-label="Close modal"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--color-border)] text-[var(--color-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-heading)]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            {toPublicAssetUrl(activeItem.imageUrl) && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={toPublicAssetUrl(activeItem.imageUrl)!}
-                alt={resolveLocalizedText(activeItem.title, locale)}
-                className="max-h-80 w-full border-b border-[var(--color-border)] object-cover"
-              />
-            )}
-
-            <div className="space-y-6 p-6">
-              <p className="text-[16px] leading-[1.75] text-[var(--color-text)]">
-                {resolveLocalizedText(activeItem.summary, locale)}
-              </p>
-
-              {activeItem.url && (
-                <div>
-                  {isExternalHref(activeItem.url) ? (
-                    <a
-                      href={activeItem.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
-                    >
-                      <span>{OPEN_LINK_LABEL[locale]}</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <Link
-                      href={buildLocalizedHref(locale, activeItem.url)}
-                      onClick={() => setActiveItem(null)}
-                      className="inline-flex items-center gap-2 bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
-                    >
-                      <span>{OPEN_LINK_LABEL[locale]}</span>
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+        <StoryModal
+          key={activeItem.id}
+          item={activeItem}
+          locale={locale}
+          onClose={() => setActiveItem(null)}
+        />
       )}
     </div>
   );

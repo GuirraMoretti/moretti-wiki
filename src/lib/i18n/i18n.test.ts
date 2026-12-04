@@ -36,7 +36,7 @@ describe("i18n dictionaries & fallback", () => {
       "Product Ops / AI Builder + Research"
     );
     expect(getDictionary("pt").nav.research).toBe("Pesquisa");
-    expect(getDictionary("es").nav.news).toBe("Noticias");
+    expect(getDictionary("es").nav.news).toBe("Actualizaciones");
   });
 
   it("falls back to English when a localized key is missing or empty", () => {

@@ -57,7 +57,12 @@ export function buildProfileJsonLd(
   locale: Locale,
   siteUrl: string = getSiteUrl()
 ) {
-  const sameAs = [profile.linkedinUrl, profile.githubUrl].filter(Boolean);
+  const sameAs = [
+    profile.linkedinUrl,
+    profile.githubUrl,
+    profile.orcidUrl,
+    profile.scholarUrl,
+  ].filter(Boolean);
 
   return {
     "@context": "https://schema.org",

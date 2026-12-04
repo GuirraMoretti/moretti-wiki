@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import {
   SEED_HONORS,
@@ -89,7 +90,7 @@ describe("Landing page components", () => {
     );
 
     expect(screen.getByText("Reconhecimentos")).toBeInTheDocument();
-    expect(screen.getByText("Novidades Recentes")).toBeInTheDocument();
+    expect(screen.getByText("Atualizações")).toBeInTheDocument();
     expect(screen.getByText("Pesquisa e Publicações")).toBeInTheDocument();
     expect(screen.getByText("Trabalhos Selecionados")).toBeInTheDocument();
     expect(screen.getByText("EN Fallback Title")).toBeInTheDocument();
@@ -132,5 +133,21 @@ describe("Landing page components", () => {
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
+  });
+
+  it("opens StoryModal with Related Links when clicking a Recent News item on Home", async () => {
+    const user = userEvent.setup();
+    const dict = getDictionary("en");
+    render(<NewsList locale="en" news={[SEED_NEWS[0]]} dictionary={dict} />);
+
+    await user.click(
+      screen.getByRole("button", { name: new RegExp(SEED_NEWS[0].title.en, "i") })
+    );
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByText("Related Links")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Close modal" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
