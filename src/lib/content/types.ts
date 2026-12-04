@@ -21,10 +21,25 @@ export interface SiteProfile {
   githubUrl: string;
   orcidUrl?: string;
   scholarUrl?: string;
-  xUrl?: string;
-  instagramUrl?: string;
   sameAsUrls?: string[];
 }
+
+export const EMPTY_PROFILE: SiteProfile = {
+  fullName: "",
+  headline: { en: "" },
+  bio: { en: "" },
+  extendedBio: { en: "" },
+  callout: { en: "" },
+  email: "",
+  headshotUrl: null,
+  cvPdfUrl: null,
+  linkedinUrl: "",
+  githubUrl: "",
+  alternateNames: [],
+  affiliations: [],
+  knowsAbout: [],
+  sameAsUrls: [],
+};
 
 export interface HonorItem {
   id: string;

@@ -5,10 +5,19 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import {
   SEED_HONORS,
   SEED_NEWS,
-  SEED_PROFILE,
   SEED_PROJECTS,
   SEED_PUBLICATIONS,
 } from "@/lib/content/seed";
+import { EMPTY_PROFILE, type SiteProfile } from "@/lib/content/types";
+
+const TEST_PROFILE: SiteProfile = {
+  ...EMPTY_PROFILE,
+  fullName: "Guilherme Lima Moretti",
+  headline: { en: "Product Ops / AI Builder + Research" },
+  bio: { en: "Short bio." },
+  callout: { en: "Open to collaborations." },
+  email: "guilherme.morettti@gmail.com",
+};
 import { LandingIntro } from "./LandingIntro";
 import { HonorsList } from "./HonorsList";
 import { NewsList } from "./NewsList";
@@ -19,7 +28,7 @@ describe("Landing page components", () => {
   it("renders intro bio, callout, email link, and photo placeholder when headshotUrl is null", () => {
     const dict = getDictionary("en");
     render(
-      <LandingIntro locale="en" profile={SEED_PROFILE} dictionary={dict} />
+      <LandingIntro locale="en" profile={TEST_PROFILE} dictionary={dict} />
     );
 
     expect(
@@ -39,7 +48,7 @@ describe("Landing page components", () => {
       <LandingIntro
         locale="en"
         profile={{
-          ...SEED_PROFILE,
+          ...TEST_PROFILE,
           bio: { en: "Research at **UFC** and **LIA**." },
         }}
         dictionary={dict}
@@ -55,7 +64,7 @@ describe("Landing page components", () => {
     render(
       <LandingIntro
         locale="en"
-        profile={{ ...SEED_PROFILE, headshotUrl: "/images/headshot.jpg" }}
+        profile={{ ...TEST_PROFILE, headshotUrl: "/images/headshot.jpg" }}
         dictionary={dict}
       />
     );

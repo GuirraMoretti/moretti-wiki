@@ -13,11 +13,11 @@ import {
 import { SEED_HONORS, SEED_NEWS, SEED_NOTES, SEED_PROJECTS } from "./seed";
 
 describe("content repository", () => {
-  it("returns site profile with email and headline", async () => {
+  it("returns an empty site profile when Supabase is not configured", async () => {
     const profile = await getSiteProfile();
-    expect(profile.fullName).toBe("Guilherme Lima Moretti");
-    expect(profile.email).toBe("guilherme.morettti@gmail.com");
-    expect(profile.headline.en).toBe("Product Ops / AI Builder + Research");
+    expect(profile.fullName).toBe("");
+    expect(profile.email).toBe("");
+    expect(profile.headline.en).toBe("");
   });
 
   it("filters unpublished honors and sorts by displayOrder", async () => {

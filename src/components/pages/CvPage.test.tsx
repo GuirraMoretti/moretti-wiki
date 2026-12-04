@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import CvPage from "@/app/[locale]/cv/page";
-import { SEED_PROFILE } from "@/lib/content/seed";
+import { EMPTY_PROFILE } from "@/lib/content/types";
 import * as repository from "@/lib/content/repository";
 
 describe("PDF-only CvPage", () => {
   it("renders embedded PDF viewer and /resume.pdf download button when cvPdfUrl is present", async () => {
     vi.spyOn(repository, "getSiteProfile").mockResolvedValue({
-      ...SEED_PROFILE,
+      ...EMPTY_PROFILE,
       cvPdfUrl: "https://example.supabase.co/storage/v1/object/public/site-assets/cv/resume.pdf",
     });
 
@@ -23,7 +23,7 @@ describe("PDF-only CvPage", () => {
 
   it("renders localized empty state when no CV PDF is uploaded", async () => {
     vi.spyOn(repository, "getSiteProfile").mockResolvedValue({
-      ...SEED_PROFILE,
+      ...EMPTY_PROFILE,
       cvPdfUrl: null,
     });
 

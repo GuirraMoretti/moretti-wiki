@@ -1,15 +1,46 @@
 import { describe, expect, it } from "vitest";
 import {
   buildLocaleAlternates,
+  buildMetaDescription,
   buildPersonJsonLd,
   buildProfileJsonLd,
   getSiteUrl,
   serializeJsonLd,
   stripMarkdown,
 } from "./seo";
-import { SEED_PROFILE } from "@/lib/content/seed";
+import type { SiteProfile } from "@/lib/content/types";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+
+const TEST_PROFILE: SiteProfile = {
+  fullName: "Guilherme Lima Moretti",
+  jobTitle: "Product Ops",
+  alternateNames: ["Guilherme Moretti", "Gui Moretti"],
+  affiliations: ["ABC Evo"],
+  knowsAbout: [
+    "Product Operations",
+    "Multi-Agent Systems",
+    "Product Analytics",
+    "Human-Computer Interaction",
+    "Applied AI Workflows",
+  ],
+  headline: {
+    en: "Product Ops / AI Builder + Research",
+  },
+  bio: {
+    en: "A **Product & Operations builder** bridging Product, Engineering, and Domain Experts to make AI workflows and product data reliable, measurable, and adopted in production across teams and organizations worldwide.",
+  },
+  extendedBio: { en: "" },
+  callout: { en: "" },
+  email: "guilherme.morettti@gmail.com",
+  headshotUrl: null,
+  cvPdfUrl: null,
+  linkedinUrl: "https://www.linkedin.com/in/guimoretti",
+  githubUrl: "https://github.com/GuirraMoretti",
+  orcidUrl: "https://orcid.org/0009-0008-5660-810X",
+  scholarUrl: "https://scholar.google.com/citations?user=_ALgasEAAAAJ&hl=en",
+  sameAsUrls: [],
+};
 
 describe("SEO, JSON-LD, sitemap & robots", () => {
   it("resolves site URL with explicit -> VERCEL_URL -> localhost fallback and normalizes missing protocol", () => {
@@ -42,13 +73,24 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
     ).toBe("A Product & Operations builder at ABC Evo using SQL.");
   });
 
+  it("builds a concise plain-text meta description capped at 155 characters", () => {
+    const desc = buildMetaDescription(TEST_PROFILE, "en");
+    expect(desc.length).toBeLessThanOrEqual(155);
+    expect(desc).not.toContain("**");
+    expect(desc.endsWith("…")).toBe(true);
+
+    const headlineFallback = buildMetaDescription(
+      { ...TEST_PROFILE, bio: { en: "" } },
+      "en"
+    );
+    expect(headlineFallback).toBe("Product Ops / AI Builder + Research");
+  });
+
   it("builds complete Schema.org Person JSON-LD with required Knowledge Panel fields and zero award inflation", () => {
     const person = buildPersonJsonLd(
       {
-        ...SEED_PROFILE,
+        ...TEST_PROFILE,
         headshotUrl: "profile/headshot.jpg",
-        xUrl: "https://x.com/guimoretti",
-        instagramUrl: "https://www.instagram.com/guimoretti",
         sameAsUrls: [
           "https://www.linkedin.com/in/guimoretti", // duplicate
           "not-a-valid-url", // invalid
@@ -69,6 +111,7 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
     expect(person.image).toBe("https://moretti.wiki/api/headshot");
     expect(person.jobTitle).toBe("Product Ops");
     expect(person.description).not.toContain("**");
+    expect((person.description ?? "").length).toBeLessThanOrEqual(155);
     expect(person.affiliation).toEqual([
       { "@type": "Organization", name: "ABC Evo" },
     ]);
@@ -88,8 +131,6 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
       "https://github.com/GuirraMoretti",
       "https://scholar.google.com/citations?user=_ALgasEAAAAJ&hl=en",
       "https://orcid.org/0009-0008-5660-810X",
-      "https://x.com/guimoretti",
-      "https://www.instagram.com/guimoretti",
       "https://lattes.cnpq.br/1234567890",
     ]);
     expect("award" in person).toBe(false);
@@ -102,13 +143,11 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
   it("omits optional Person properties cleanly when unset or empty", () => {
     const person = buildPersonJsonLd(
       {
-        ...SEED_PROFILE,
+        ...TEST_PROFILE,
         headshotUrl: null,
         alternateNames: [],
         affiliations: [],
         knowsAbout: [],
-        xUrl: undefined,
-        instagramUrl: undefined,
         sameAsUrls: [],
       },
       "en",
@@ -123,7 +162,7 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
 
   it("builds ProfilePage JSON-LD referencing Person @id and escapes < for XSS safety", () => {
     const jsonLd = buildProfileJsonLd(
-      { ...SEED_PROFILE, fullName: "Gui <script>" },
+      { ...TEST_PROFILE, fullName: "Gui <script>" },
       "en",
       "https://moretti.wiki"
     );

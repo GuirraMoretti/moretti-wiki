@@ -264,40 +264,6 @@ export function ProfileEditorForm({ profile, action }: ProfileEditorFormProps) {
                 className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
               />
             </div>
-
-            <div>
-              <label
-                htmlFor="profile-x"
-                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
-              >
-                X (Twitter) URL
-              </label>
-              <input
-                id="profile-x"
-                name="x_url"
-                type="url"
-                placeholder="https://x.com/..."
-                defaultValue={profile.xUrl ?? ""}
-                className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="profile-instagram"
-                className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
-              >
-                Instagram URL
-              </label>
-              <input
-                id="profile-instagram"
-                name="instagram_url"
-                type="url"
-                placeholder="https://www.instagram.com/..."
-                defaultValue={profile.instagramUrl ?? ""}
-                className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
-              />
-            </div>
           </div>
 
           <div>

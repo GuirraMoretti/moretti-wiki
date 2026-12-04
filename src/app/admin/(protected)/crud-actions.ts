@@ -121,8 +121,6 @@ export async function saveProfileAction(
   const githubUrl = String(formData.get("github_url") ?? "").trim();
   const scholarUrl = getOptionalUrl(formData, "scholar_url");
   const orcidUrl = getOptionalUrl(formData, "orcid_url");
-  const xUrl = getOptionalUrl(formData, "x_url");
-  const instagramUrl = getOptionalUrl(formData, "instagram_url");
   const sameAsUrls = parseLineList(formData, "same_as_urls");
   const headline = parseLocalizedField(formData, "headline");
   const bio = parseLocalizedField(formData, "bio");
@@ -206,8 +204,6 @@ export async function saveProfileAction(
     github_url: githubUrl,
     scholar_url: scholarUrl,
     orcid_url: orcidUrl,
-    x_url: xUrl,
-    instagram_url: instagramUrl,
     same_as_urls: sameAsUrls,
     headline,
     bio,

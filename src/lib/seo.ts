@@ -40,6 +40,30 @@ export function stripMarkdown(text: string): string {
     .trim();
 }
 
+export function buildMetaDescription(
+  profile: SiteProfile,
+  locale: Locale,
+  maxLength = 155
+): string {
+  const cleanBio = stripMarkdown(resolveLocalizedText(profile.bio, locale));
+  const cleanHeadline = stripMarkdown(
+    resolveLocalizedText(profile.headline, locale)
+  );
+  const source = cleanBio || cleanHeadline;
+  if (!source) return "";
+  if (source.length <= maxLength) return source;
+
+  const firstSentenceMatch = source.match(/^[^.!?]+[.!?]/);
+  if (firstSentenceMatch && firstSentenceMatch[0].length <= maxLength) {
+    return firstSentenceMatch[0].trim();
+  }
+
+  const sliced = source.slice(0, maxLength - 1);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const cut = lastSpace > maxLength * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.replace(/[,;:\-—–\s]+$/, "")}…`;
+}
+
 export function getSiteUrl(
   env: Record<string, string | undefined> = process.env
 ): string {
@@ -115,8 +139,6 @@ export function buildPersonJsonLd(
     profile.githubUrl,
     profile.scholarUrl,
     profile.orcidUrl,
-    profile.xUrl,
-    profile.instagramUrl,
     ...(profile.sameAsUrls ?? []),
   ];
 
@@ -132,7 +154,7 @@ export function buildPersonJsonLd(
 
   const jobTitle =
     profile.jobTitle?.trim() || resolveLocalizedText(profile.headline, locale);
-  const description = stripMarkdown(resolveLocalizedText(profile.bio, locale));
+  const description = buildMetaDescription(profile, locale);
 
   return {
     "@context": "https://schema.org",

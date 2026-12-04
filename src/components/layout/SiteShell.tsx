@@ -4,8 +4,7 @@ import {
   getDictionary,
   resolveLocalizedText,
 } from "@/lib/i18n/dictionaries";
-import type { SiteProfile } from "@/lib/content/types";
-import { SEED_PROFILE } from "@/lib/content/seed";
+import { EMPTY_PROFILE, type SiteProfile } from "@/lib/content/types";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 
@@ -17,7 +16,7 @@ interface SiteShellProps {
 
 export function SiteShell({
   locale,
-  profile = SEED_PROFILE,
+  profile = EMPTY_PROFILE,
   children,
 }: SiteShellProps) {
   const dictionary = getDictionary(locale);
@@ -40,8 +39,8 @@ export function SiteShell({
         email={profile.email}
         linkedinUrl={profile.linkedinUrl}
         githubUrl={profile.githubUrl}
-        orcidUrl={profile.orcidUrl ?? SEED_PROFILE.orcidUrl}
-        scholarUrl={profile.scholarUrl ?? SEED_PROFILE.scholarUrl}
+        orcidUrl={profile.orcidUrl}
+        scholarUrl={profile.scholarUrl}
       />
 
       <main
@@ -56,8 +55,8 @@ export function SiteShell({
         email={profile.email}
         linkedinUrl={profile.linkedinUrl}
         githubUrl={profile.githubUrl}
-        orcidUrl={profile.orcidUrl ?? SEED_PROFILE.orcidUrl}
-        scholarUrl={profile.scholarUrl ?? SEED_PROFILE.scholarUrl}
+        orcidUrl={profile.orcidUrl}
+        scholarUrl={profile.scholarUrl}
       />
     </div>
   );

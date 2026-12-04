@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { LocalizedField } from "./LocalizedField";
 import { ProfileEditorForm } from "./ProfileEditorForm";
 import { ThumbnailField } from "./ThumbnailField";
-import { SEED_PROFILE } from "@/lib/content/seed";
+import { EMPTY_PROFILE } from "@/lib/content/types";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
@@ -42,7 +42,11 @@ describe("Story 6 Admin CRUD components", () => {
   it("renders ProfileEditorForm with media upload fields and identity inputs", () => {
     render(
       <ProfileEditorForm
-        profile={SEED_PROFILE}
+        profile={{
+          ...EMPTY_PROFILE,
+          fullName: "Guilherme Lima Moretti",
+          email: "guilherme.morettti@gmail.com",
+        }}
         action={async () => ({ ok: true, message: "Saved" })}
       />
     );
@@ -52,6 +56,8 @@ describe("Story 6 Admin CRUD components", () => {
     expect(screen.getByLabelText("Full Name *")).toHaveValue(
       "Guilherme Lima Moretti"
     );
+    expect(screen.queryByLabelText("X (Twitter) URL")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Instagram URL")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Save Profile" })
     ).toBeInTheDocument();

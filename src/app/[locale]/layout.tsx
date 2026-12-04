@@ -16,10 +16,10 @@ import {
 import { getSiteProfile } from "@/lib/content/repository";
 import {
   buildLocaleAlternates,
+  buildMetaDescription,
   buildPersonJsonLd,
   getSiteUrl,
   serializeJsonLd,
-  stripMarkdown,
 } from "@/lib/seo";
 import { SiteShell } from "@/components/layout/SiteShell";
 import "../globals.css";
@@ -59,9 +59,10 @@ export async function generateMetadata({
   ]);
 
   const siteUrl = getSiteUrl();
-  const headline = resolveLocalizedText(profile.headline, locale);
-  const bio = stripMarkdown(resolveLocalizedText(profile.bio, locale));
-  const title = `${dictionary.site.name} — ${headline}`;
+  const displayName = profile.fullName.trim() || dictionary.site.name;
+  const headline = resolveLocalizedText(profile.headline, locale).trim();
+  const description = buildMetaDescription(profile, locale);
+  const title = headline ? `${displayName} — ${headline}` : displayName;
 
   const publicHeadshot = profile.headshotUrl
     ? `${siteUrl}/api/headshot`
@@ -77,9 +78,9 @@ export async function generateMetadata({
     metadataBase: new URL(siteUrl),
     title: {
       default: title,
-      template: `%s | ${dictionary.site.name}`,
+      template: `%s | ${displayName}`,
     },
-    description: bio,
+    ...(description ? { description } : {}),
     icons: {
       icon: [{ url: siteIconUrl }],
       shortcut: [siteIconUrl],
@@ -89,17 +90,11 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       url: `${siteUrl}/${locale}`,
-      siteName: profile.fullName,
+      siteName: displayName,
       title,
-      description: bio,
+      ...(description ? { description } : {}),
       locale: OG_LOCALE_MAP[locale],
       ...(publicHeadshot ? { images: [{ url: publicHeadshot }] } : {}),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: bio,
-      ...(publicHeadshot ? { images: [publicHeadshot] } : {}),
     },
   };
 }

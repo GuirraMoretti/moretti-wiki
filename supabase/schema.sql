@@ -57,8 +57,6 @@ create table if not exists public.site_profile (
   github_url text not null,
   orcid_url text,
   scholar_url text,
-  x_url text,
-  instagram_url text,
   same_as_urls jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );

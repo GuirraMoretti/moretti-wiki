@@ -8,50 +8,9 @@ import type {
   NoteItem,
   ProjectItem,
   PublicationItem,
-  SiteProfile,
   SkillGroup,
 } from "./types";
 
-export const SEED_PROFILE: SiteProfile = {
-  fullName: "Guilherme Lima Moretti",
-  jobTitle: "Product Ops",
-  alternateNames: ["Guilherme Moretti", "Gui Moretti"],
-  affiliations: ["ABC Evo"],
-  knowsAbout: [
-    "Product Operations",
-    "Multi-Agent Systems",
-    "Product Analytics",
-    "Human-Computer Interaction",
-    "Applied AI Workflows",
-  ],
-  headline: {
-    en: "Product Ops / AI Builder + Research",
-    pt: "Product Ops / AI Builder + Pesquisa",
-    es: "Product Ops / AI Builder + Investigación",
-  },
-  bio: {
-    en: "A **Product & Operations builder who understands code** — bridging **Product, Engineering, and Domain Experts** to make AI workflows and product data **reliable, measurable, and adopted in production**, backed by peer-reviewed **Multi-Agent RAG** and **Product Ops** research. Currently building operational and AI infrastructure at **ABC Fitness Evo** (8,500+ businesses across 18+ LATAM countries) and co-building real-time Voice AI simulations at **LIA**.",
-    pt: "Um **builder de Produto & Operações que entende de código** — conectando **Produto, Engenharia e Especialistas de Domínio** para tornar workflows de IA e dados de produto **confiáveis, mensuráveis e adotados em produção**, sustentado por pesquisa revisada por pares em **Multi-Agent RAG** e **Product Ops**. Atualmente construindo infraestrutura operacional e de IA na **ABC Fitness Evo** (8.500+ empresas em 18+ países da LATAM) e co-construindo simulações com IA de voz em tempo real na **LIA**.",
-    es: "Un **builder de Producto y Operaciones que entiende de código** — conectando **Producto, Ingeniería y Expertos de Dominio** para hacer que los flujos de IA y los datos de producto sean **confiables, medibles y adoptados en producción**, respaldado por investigación revisada por pares en **Multi-Agent RAG** y **Product Ops**. Actualmente construyo infraestructura operativa y de IA en **ABC Fitness Evo** (8.500+ empresas en 18+ países de LATAM) y co-construyo simulaciones con IA de voz en tiempo real en **LIA**.",
-  },
-  extendedBio: {
-    en: "I began my career as a Product Manager, discovering firsthand the operational drag, fragmented tooling, and data bottlenecks that slow down product teams. That realization pushed me into a Builder role: instead of only documenting processes, I design and ship the SQL pipelines, delivery visibility dashboards, internal tools, and AI-assisted workflows that keep product organizations moving.\n\nAt the same time, I treat real-world operational problems as research questions. My undergraduate thesis at UFC investigated how software companies structure and derive value from Product Operations across 9 international practitioners. My multi-agent RAG research — published in REIC/SBC and awarded Best Poster at WESAAC 2025 — directly powered production App Store feedback intelligence at ABC Fitness Evo. Running industry building and applied research together keeps my engineering grounded in rigor and my research grounded in real impact.",
-    pt: "Comecei minha trajetória como Product Manager, vivenciando de perto o atrito operacional, a fragmentação de ferramentas e os gargalos de dados que travam times de produto. Essa percepção me levou a um perfil Builder: em vez de apenas documentar processos, eu projeto e coloco em produção pipelines SQL, dashboards de visibilidade de entrega, ferramentas internas e workflows com IA que aceleram decisões.\n\nAo mesmo tempo, trato problemas operacionais reais como perguntas de pesquisa. Meu TCC na UFC investigou como empresas de software estruturam e extraem valor de Product Operations com 9 profissionais internacionais. Minha pesquisa em Multi-Agent RAG — publicada na REIC/SBC e premiada como Melhor Pôster no WESAAC 2025 — alimentou diretamente a triagem de feedbacks na App Store em produção na ABC Fitness Evo. Manter indústria e pesquisa aplicada caminhando juntas garante rigor na engenharia e impacto real na pesquisa.",
-    es: "Comencé mi carrera como Product Manager, viviendo de primera mano la fricción operativa, la fragmentación de herramientas y los cuellos de botella de datos que frenan a los equipos de producto. Esa experiencia me llevó a un perfil Builder: en lugar de solo documentar procesos, diseño y pongo en producción pipelines SQL, dashboards de visibilidad de entrega, herramientas internas y flujos con IA.\n\nAl mismo tiempo, trato los problemas operativos reales como preguntas de investigación. Mi tesis de grado en la UFC estudió cómo las empresas de software estructuran y obtienen valor de Product Operations a partir de 9 profesionales internacionales. Mi investigación en Multi-Agent RAG — publicada en REIC/SBC y premiada como Mejor Póster en WESAAC 2025 — impulsó directamente la inteligencia de feedback de App Store en producción en ABC Fitness Evo. Unir construcción en la industria e investigación aplicada mantiene mi ingeniería rigurosa y mi investigación conectada al impacto real.",
-  },
-  callout: {
-    en: "I am open to remote Technical Product Operations, Product Analytics, and AI Automation opportunities (Global / LATAM / Italy), as well as M.Sc. and research collaborations in Product Operations, HCI, and Agentic AI.",
-    pt: "Estou aberto a oportunidades remotas em Product Operations Técnico, Product Analytics e Automação com IA (Global / LATAM / Itália), além de colaborações de mestrado e pesquisa em Product Operations, IHC e IA Agêntica.",
-    es: "Estoy abierto a oportunidades remotas en Product Operations Técnico, Product Analytics y Automatización con IA (Global / LATAM / Italia), así como colaboraciones de maestría e investigación en Product Operations, IHC e IA Agéntica.",
-  },
-  email: "guilherme.morettti@gmail.com",
-  headshotUrl: null,
-  cvPdfUrl: null,
-  linkedinUrl: "https://www.linkedin.com/in/guimoretti",
-  githubUrl: "https://github.com/GuirraMoretti",
-  orcidUrl: "https://orcid.org/0009-0008-5660-810X",
-  scholarUrl: "https://scholar.google.com/citations?user=_ALgasEAAAAJ&hl=en",
-};
 
 export const SEED_HONORS: HonorItem[] = [
   {

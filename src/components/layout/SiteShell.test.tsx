@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { SEED_PROFILE } from "@/lib/content/seed";
+import { EMPTY_PROFILE } from "@/lib/content/types";
 import { SiteShell } from "./SiteShell";
 
 let mockPathname = "/en/projects";
@@ -118,7 +118,12 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
       <SiteShell
         locale="en"
         profile={{
-          ...SEED_PROFILE,
+          ...EMPTY_PROFILE,
+          email: "guilherme.morettti@gmail.com",
+          linkedinUrl: "https://www.linkedin.com/in/guimoretti",
+          githubUrl: "https://github.com/GuirraMoretti",
+          orcidUrl: "https://orcid.org/0009-0008-5660-810X",
+          scholarUrl: "https://scholar.google.com/citations?user=_ALgasEAAAAJ&hl=en",
           headline: { en: "Custom Admin Headline" },
         }}
       >
@@ -144,7 +149,17 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
 
   it("renders footer social links and skip-to-content accessibility link", () => {
     render(
-      <SiteShell locale="en">
+      <SiteShell
+        locale="en"
+        profile={{
+          ...EMPTY_PROFILE,
+          email: "guilherme.morettti@gmail.com",
+          linkedinUrl: "https://www.linkedin.com/in/guimoretti",
+          githubUrl: "https://github.com/GuirraMoretti",
+          orcidUrl: "https://orcid.org/0009-0008-5660-810X",
+          scholarUrl: "https://scholar.google.com/citations?user=_ALgasEAAAAJ&hl=en",
+        }}
+      >
         <div>Main content</div>
       </SiteShell>
     );

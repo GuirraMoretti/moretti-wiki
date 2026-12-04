@@ -1,6 +1,6 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { mapProfileRow } from "@/lib/supabase/mappers";
-import { SEED_PROFILE } from "@/lib/content/seed";
+import { EMPTY_PROFILE } from "@/lib/content/types";
 import { saveProfileAction } from "../crud-actions";
 import { ProfileEditorForm } from "@/components/admin/ProfileEditorForm";
 
@@ -14,7 +14,7 @@ export default async function AdminProfilePage() {
     .eq("id", "main")
     .maybeSingle();
 
-  const profile = data ? mapProfileRow(data) : SEED_PROFILE;
+  const profile = data ? mapProfileRow(data) : EMPTY_PROFILE;
 
   return (
     <div className="space-y-6">

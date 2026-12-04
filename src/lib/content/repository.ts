@@ -6,23 +6,23 @@ import {
   SEED_LANGUAGES,
   SEED_NEWS,
   SEED_NOTES,
-  SEED_PROFILE,
   SEED_PROJECTS,
   SEED_PUBLICATIONS,
   SEED_SKILL_GROUPS,
 } from "./seed";
-import type {
-  CertificationItem,
-  EducationItem,
-  ExperienceItem,
-  HonorItem,
-  LanguageItem,
-  NewsItem,
-  NoteItem,
-  ProjectItem,
-  PublicationItem,
-  SiteProfile,
-  SkillGroup,
+import {
+  EMPTY_PROFILE,
+  type CertificationItem,
+  type EducationItem,
+  type ExperienceItem,
+  type HonorItem,
+  type LanguageItem,
+  type NewsItem,
+  type NoteItem,
+  type ProjectItem,
+  type PublicationItem,
+  type SiteProfile,
+  type SkillGroup,
 } from "./types";
 import { createSupabasePublicClient } from "@/lib/supabase/server";
 import {
@@ -64,7 +64,7 @@ export async function getSiteProfile(): Promise<SiteProfile> {
     "site_profile",
     async () => {
       const supabase = createSupabasePublicClient();
-      if (!supabase) return SEED_PROFILE;
+      if (!supabase) return EMPTY_PROFILE;
 
       const { data, error } = await supabase
         .from("site_profile")
@@ -75,16 +75,16 @@ export async function getSiteProfile(): Promise<SiteProfile> {
       if (error || !data) {
         if (error) {
           console.warn(
-            "[content] Falling back to seed site_profile:",
+            "[content] Falling back to empty site_profile:",
             error.message
           );
         }
-        return SEED_PROFILE;
+        return EMPTY_PROFILE;
       }
 
       return mapProfileRow(data);
     },
-    () => SEED_PROFILE
+    () => EMPTY_PROFILE
   );
 }
 
