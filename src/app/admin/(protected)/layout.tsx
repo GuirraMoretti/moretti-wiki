@@ -13,6 +13,10 @@ export default async function ProtectedAdminLayout({
 }) {
   const session = await getAdminSession();
 
+  if (session.status === "unauthorized") {
+    redirect("/admin/login?error=unauthorized");
+  }
+
   if (session.status !== "authorized") {
     redirect("/admin/login");
   }

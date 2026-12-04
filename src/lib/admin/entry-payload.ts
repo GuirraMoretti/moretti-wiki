@@ -6,7 +6,12 @@ import {
   type ThumbnailFrame,
 } from "@/lib/content/types";
 import { normalizeThumbnailFrame } from "@/lib/content/thumbnail-frame";
-import { parseLocalizedField, parseTechStack, slugify } from "./form-helpers";
+import {
+  parseLocalizedField,
+  parseTechStack,
+  sanitizeSafeUrl,
+  slugify,
+} from "./form-helpers";
 
 export interface EntryDbPayload {
   type: EntryType;
@@ -53,7 +58,7 @@ export function parseRelatedLinksFromFormData(formData: FormData): RelatedLink[]
   for (let i = 0; i < count; i++) {
     const urlVal = urls[i];
     const labelVal = labels[i];
-    const rawUrl = typeof urlVal === "string" ? urlVal.trim() : "";
+    const rawUrl = typeof urlVal === "string" ? sanitizeSafeUrl(urlVal) : null;
     const rawLabel = typeof labelVal === "string" ? labelVal.trim() : "";
     if (rawUrl) {
       result.push({ label: rawLabel || "Link", url: rawUrl });
@@ -103,7 +108,7 @@ export function buildEntryPayload(
     normalizeOptionalString(formData.get("year")) ??
     (date.length >= 4 ? date.slice(0, 4) : null);
 
-  const url = normalizeOptionalString(formData.get("url"));
+  const url = sanitizeSafeUrl(normalizeOptionalString(formData.get("url")));
   const showInNews = formData.get("show_in_news") === "on";
   const featured = formData.get("featured") === "on";
   const published = formData.get("published") === "on";

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { isAuthorizedAdminUser } from "@/lib/supabase/auth";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -47,6 +48,12 @@ export async function middleware(request: NextRequest) {
 
   if (!user && !isLoginRoute) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
+  }
+
+  if (user && !isLoginRoute && !isAuthorizedAdminUser(user)) {
+    return NextResponse.redirect(
+      new URL("/admin/login?error=unauthorized", request.url)
+    );
   }
 
   return response;

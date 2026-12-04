@@ -1,31 +1,38 @@
 import { NextResponse } from "next/server";
 import { getSiteProfile } from "@/lib/content/repository";
+import { getSupabaseEnv } from "@/lib/supabase/env";
+import { resolveTrustedStorageUrl } from "@/lib/supabase/assets";
 
 export const revalidate = 60;
 
 export async function GET() {
-  const profile = await getSiteProfile();
+  const env = getSupabaseEnv();
+  if (!env) {
+    return new NextResponse("Storage not configured.", { status: 404 });
+  }
 
-  if (!profile.cvPdfUrl) {
+  const profile = await getSiteProfile();
+  const trustedUrl = resolveTrustedStorageUrl(profile.cvPdfUrl, env.url);
+
+  if (!trustedUrl) {
     return new NextResponse("CV PDF not uploaded yet.", { status: 404 });
   }
 
   try {
-    const upstream = await fetch(profile.cvPdfUrl, {
+    const upstream = await fetch(trustedUrl, {
       next: { revalidate: 60 },
     });
 
-    if (!upstream.ok) {
+    if (!upstream.ok || !upstream.body) {
       return new NextResponse("CV PDF unavailable.", { status: 502 });
     }
 
-    const buffer = await upstream.arrayBuffer();
-
-    return new NextResponse(buffer, {
+    return new NextResponse(upstream.body, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": 'inline; filename="Guilherme-Lima-Moretti-CV.pdf"',
+        "X-Content-Type-Options": "nosniff",
         "Cache-Control": "public, s-maxage=300, stale-while-revalidate=86400",
       },
     });

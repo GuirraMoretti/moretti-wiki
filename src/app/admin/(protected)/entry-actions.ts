@@ -2,7 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { validateUploadFile } from "@/lib/admin/form-helpers";
+import { isAuthorizedAdminUser } from "@/lib/supabase/auth";
+import {
+  getSafeImageExtension,
+  validateUploadFile,
+} from "@/lib/admin/form-helpers";
 import { buildEntryPayload } from "@/lib/admin/entry-payload";
 
 export type EntryActionResult =
@@ -14,7 +18,7 @@ async function requireAdminSupabase() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) {
+  if (!user || !isAuthorizedAdminUser(user)) {
     throw new Error("Unauthorized");
   }
   return supabase;
@@ -39,8 +43,8 @@ async function resolveEntryImageUrl(
     if (!check.ok) {
       return { ok: false, error: check.error };
     }
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-    const objectPath = `entries/${Date.now()}-${safeName}`;
+    const ext = getSafeImageExtension(file.type);
+    const objectPath = `entries/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const bytes = new Uint8Array(await file.arrayBuffer());
 
     const { error } = await supabase.storage
@@ -83,8 +87,8 @@ async function resolveGalleryImageUrls(
       return { ok: false, error: check.error };
     }
 
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-    const objectPath = `entries/gallery-${Date.now()}-${i}-${safeName}`;
+    const ext = getSafeImageExtension(file.type);
+    const objectPath = `entries/gallery-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const bytes = new Uint8Array(await file.arrayBuffer());
 
     const { error } = await supabase.storage

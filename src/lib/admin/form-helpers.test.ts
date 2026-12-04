@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_IMAGE_BYTES,
   MAX_PDF_BYTES,
+  getSafeImageExtension,
   parseLocalizedField,
   parseOptionalLocalizedField,
   parseTechStack,
   reorderList,
+  sanitizeSafeUrl,
   slugify,
   validateUploadFile,
 } from "./form-helpers";
@@ -82,5 +84,26 @@ describe("admin form helpers", () => {
         "pdf"
       ).ok
     ).toBe(false);
+
+    expect(
+      validateUploadFile(
+        { name: "xss.svg", size: 200, type: "image/svg+xml" },
+        "image"
+      ).ok
+    ).toBe(false);
+  });
+
+  it("sanitizes unsafe URL protocols and derives safe image extensions", () => {
+    expect(sanitizeSafeUrl("https://example.com/path")).toBe(
+      "https://example.com/path"
+    );
+    expect(sanitizeSafeUrl("/en/notes/test")).toBe("/en/notes/test");
+    expect(sanitizeSafeUrl("javascript:alert(1)")).toBeNull();
+    expect(sanitizeSafeUrl("data:text/html,<script>alert(1)</script>")).toBeNull();
+    expect(sanitizeSafeUrl("//evil.example.com")).toBeNull();
+
+    expect(getSafeImageExtension("image/png")).toBe("png");
+    expect(getSafeImageExtension("image/webp")).toBe("webp");
+    expect(getSafeImageExtension("image/svg+xml")).toBe("jpg");
   });
 });

@@ -8,7 +8,11 @@ create extension if not exists pgcrypto;
 -- 1. Helper Functions
 -- ============================================================================
 
--- Admin authorization relies purely on Supabase Authentication (public sign-ups disabled).
+-- Admin authorization requires an authenticated Supabase user with app_metadata.role = 'admin'.
+-- Grant admin role to your account once in Supabase SQL Editor:
+--   update auth.users
+--   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+--   where email = 'your-admin@example.com';
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -16,12 +20,14 @@ stable
 security definer
 set search_path = public
 as $$
-  select auth.uid() is not null;
+  select auth.uid() is not null
+    and coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin';
 $$;
 
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   new.updated_at = now();
@@ -470,15 +476,28 @@ create policy "notes_admin_all"
 -- 6. Storage Bucket (`site-assets`) & Policies
 -- ============================================================================
 
-insert into storage.buckets (id, name, public)
-values ('site-assets', 'site-assets', true)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'site-assets',
+  'site-assets',
+  true,
+  10485760,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'application/pdf']
+)
+on conflict (id) do update
+set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
+-- Public buckets serve direct object URLs without needing a broad SELECT policy.
+-- Removing public SELECT prevents anonymous clients from listing all files in the bucket.
 drop policy if exists "site_assets_public_select" on storage.objects;
-create policy "site_assets_public_select"
+drop policy if exists "site_assets_admin_select" on storage.objects;
+create policy "site_assets_admin_select"
   on storage.objects
   for select
-  using (bucket_id = 'site-assets');
+  using (bucket_id = 'site-assets' and public.is_admin());
 
 drop policy if exists "site_assets_admin_insert" on storage.objects;
 create policy "site_assets_admin_insert"

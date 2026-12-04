@@ -3,6 +3,55 @@ import type { LocalizedString } from "@/lib/content/types";
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 export const MAX_PDF_BYTES = 10 * 1024 * 1024; // 10 MB
 
+export const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+  "image/gif",
+]);
+
+const IMAGE_MIME_TO_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif",
+  "image/gif": "gif",
+};
+
+export function getSafeImageExtension(mimeType: string): string {
+  return IMAGE_MIME_TO_EXT[mimeType.toLowerCase()] ?? "jpg";
+}
+
+/**
+ * Allows only safe http(s) URLs, mailto links, or site-relative paths starting with "/".
+ * Rejects dangerous protocols such as javascript:, data:, or vbscript:.
+ */
+export function sanitizeSafeUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === "https:" ||
+      parsed.protocol === "http:" ||
+      parsed.protocol === "mailto:"
+    ) {
+      return trimmed;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
 export function parseLocalizedField(
   formData: FormData,
   prefix: string
@@ -69,8 +118,11 @@ export function validateUploadFile(
   kind: "image" | "pdf"
 ): { ok: true } | { ok: false; error: string } {
   if (kind === "image") {
-    if (!file.type.startsWith("image/")) {
-      return { ok: false, error: "Headshot must be a valid image file." };
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type.toLowerCase())) {
+      return {
+        ok: false,
+        error: "Image must be a JPEG, PNG, WebP, AVIF, or GIF file.",
+      };
     }
     if (file.size > MAX_IMAGE_BYTES) {
       return { ok: false, error: "Headshot image must be 5 MB or smaller." };

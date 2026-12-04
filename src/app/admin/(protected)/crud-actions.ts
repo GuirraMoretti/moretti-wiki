@@ -2,10 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAuthorizedAdminUser } from "@/lib/supabase/auth";
 import {
+  getSafeImageExtension,
   parseLocalizedField,
   parseOptionalLocalizedField,
   parseTechStack,
+  sanitizeSafeUrl,
   slugify,
   validateUploadFile,
 } from "@/lib/admin/form-helpers";
@@ -33,7 +36,7 @@ async function requireAdminSupabase() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
+  if (!user || !isAuthorizedAdminUser(user)) {
     return null;
   }
 
@@ -47,7 +50,8 @@ function revalidateAll() {
 
 function getOptionalUrl(formData: FormData, key: string): string | null {
   const val = String(formData.get(key) ?? "").trim();
-  return val || null;
+  if (!val) return null;
+  return sanitizeSafeUrl(val);
 }
 
 function parseCommaList(formData: FormData, key: string): string[] {
@@ -80,7 +84,7 @@ async function resolveItemImageUpload(
     const check = validateUploadFile(file, "image");
     if (!check.ok) return { ok: false, error: check.error };
 
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const ext = getSafeImageExtension(file.type);
     const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const bytes = new Uint8Array(await file.arrayBuffer());
     const { error: uploadErr } = await supabase.storage
@@ -146,7 +150,7 @@ export async function saveProfileAction(
     const check = validateUploadFile(headshotFile, "image");
     if (!check.ok) return { ok: false, error: check.error };
 
-    const ext = headshotFile.name.split(".").pop()?.toLowerCase() || "jpg";
+    const ext = getSafeImageExtension(headshotFile.type);
     const path = `profile/headshot-${Date.now()}.${ext}`;
     const bytes = new Uint8Array(await headshotFile.arrayBuffer());
     const { error: uploadErr } = await supabase.storage

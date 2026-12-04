@@ -27,7 +27,31 @@ describe("resolveAdminSession", () => {
 
   it("returns authorized when a Supabase Auth user is signed in", async () => {
     const client = createMockClient("Guilherme.Morettti@gmail.com");
-    expect(await resolveAdminSession(client)).toEqual({
+    expect(await resolveAdminSession(client, {})).toEqual({
+      status: "authorized",
+      email: "guilherme.morettti@gmail.com",
+    });
+  });
+
+  it("rejects users not in ADMIN_EMAILS when configured", async () => {
+    const client = createMockClient("intruder@example.com");
+    expect(
+      await resolveAdminSession(client, {
+        ADMIN_EMAILS: "guilherme.morettti@gmail.com",
+      })
+    ).toEqual({
+      status: "unauthorized",
+      email: "intruder@example.com",
+    });
+  });
+
+  it("allows users matching ADMIN_EMAILS case-insensitively", async () => {
+    const client = createMockClient("Guilherme.Morettti@gmail.com");
+    expect(
+      await resolveAdminSession(client, {
+        ADMIN_EMAILS: "guilherme.morettti@gmail.com",
+      })
+    ).toEqual({
       status: "authorized",
       email: "guilherme.morettti@gmail.com",
     });
