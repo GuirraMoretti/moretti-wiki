@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Source_Sans_3 } from "next/font/google";
 import { notFound, redirect } from "next/navigation";
+import { Analytics } from "@vercel/analytics/next";
 import {
   ACTIVE_LOCALES,
   DEFAULT_LOCALE,
@@ -131,6 +132,7 @@ export default async function LocaleLayout({
         <SiteShell locale={locale} profile={profile}>
           {children}
         </SiteShell>
+        <Analytics />
       </body>
     </html>
   );
