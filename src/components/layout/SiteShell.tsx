@@ -4,7 +4,11 @@ import {
   getDictionary,
   resolveLocalizedText,
 } from "@/lib/i18n/dictionaries";
-import { EMPTY_PROFILE, type SiteProfile } from "@/lib/content/types";
+import {
+  DEFAULT_CALENDAR_URL,
+  EMPTY_PROFILE,
+  type SiteProfile,
+} from "@/lib/content/types";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 
@@ -37,6 +41,7 @@ export function SiteShell({
         dictionary={dictionary}
         headline={headline}
         email={profile.email}
+        calendarUrl={DEFAULT_CALENDAR_URL}
         linkedinUrl={profile.linkedinUrl}
         githubUrl={profile.githubUrl}
         orcidUrl={profile.orcidUrl}
@@ -53,6 +58,7 @@ export function SiteShell({
       <SiteFooter
         dictionary={dictionary}
         email={profile.email}
+        calendarUrl={DEFAULT_CALENDAR_URL}
         linkedinUrl={profile.linkedinUrl}
         githubUrl={profile.githubUrl}
         orcidUrl={profile.orcidUrl}

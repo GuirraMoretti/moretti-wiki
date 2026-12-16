@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { EMPTY_PROFILE } from "@/lib/content/types";
 import { SiteShell } from "./SiteShell";
 
-let mockPathname = "/en/projects";
+let mockPathname = "/en/research";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
@@ -12,10 +12,10 @@ vi.mock("next/navigation", () => ({
 
 describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
   beforeEach(() => {
-    mockPathname = "/en/projects";
+    mockPathname = "/en/research";
   });
 
-  it("renders site name, headline, 7 nav items, and active route highlight in EN", () => {
+  it("renders site name, headline, 5 active nav items (without hidden Projects/Notes), and active route highlight in EN", () => {
     render(
       <SiteShell locale="en">
         <div>Test Page</div>
@@ -32,14 +32,12 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
     expect(links.map((l) => l.textContent)).toEqual([
       "Home",
       "About",
-      "Projects",
       "Research",
       "Updates",
-      "Notes",
       "CV",
     ]);
 
-    const activeLink = within(nav).getByRole("link", { name: "Projects" });
+    const activeLink = within(nav).getByRole("link", { name: "Research" });
     expect(activeLink).toHaveAttribute("aria-current", "page");
     expect(
       within(nav).getByRole("link", { name: "Home" })
@@ -107,7 +105,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
 
     const mobileNav = document.getElementById("mobile-nav-menu");
     expect(mobileNav).not.toBeNull();
-    expect(within(mobileNav!).getAllByRole("listitem")).toHaveLength(7);
+    expect(within(mobileNav!).getAllByRole("listitem")).toHaveLength(5);
 
     await user.click(within(mobileNav!).getByRole("link", { name: "About" }));
     expect(toggleButton).toHaveAttribute("aria-expanded", "false");
@@ -145,6 +143,14 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
     expect(
       within(header).getAllByRole("link", { name: "Email" }).length
     ).toBeGreaterThanOrEqual(2);
+    const scheduleLinks = within(header).getAllByRole("link", {
+      name: "Schedule a chat",
+    });
+    expect(scheduleLinks.length).toBeGreaterThanOrEqual(2);
+    expect(scheduleLinks[0]).toHaveAttribute(
+      "href",
+      "https://calendar.app.google/2ze78X6m42MeNhSL9"
+    );
   });
 
   it("renders footer social links and skip-to-content accessibility link", () => {
@@ -173,6 +179,9 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
       "href",
       "mailto:guilherme.morettti@gmail.com"
     );
+    expect(
+      within(footer).getByRole("link", { name: "Schedule a chat" })
+    ).toHaveAttribute("href", "https://calendar.app.google/2ze78X6m42MeNhSL9");
     expect(
       within(footer).getByRole("link", { name: "LinkedIn" })
     ).toHaveAttribute("href", "https://www.linkedin.com/in/guimoretti");

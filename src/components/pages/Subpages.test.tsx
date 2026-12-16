@@ -6,6 +6,7 @@ import { SEED_HONORS, SEED_NEWS, SEED_PROJECTS } from "@/lib/content/seed";
 import { ProjectsFilterGrid } from "./ProjectsFilterGrid";
 import { CvPrintButton } from "./CvPrintButton";
 import { NewsBoard } from "./NewsBoard";
+import { AboutBioContent } from "./AboutBioContent";
 import { HonorsList } from "@/components/landing/HonorsList";
 
 describe("Story 3 subpage components & clickable card model", () => {
@@ -119,5 +120,23 @@ describe("Story 3 subpage components & clickable card model", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Close modal" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("renders extended bio markdown headings, inline bold, and mailto links", () => {
+    render(
+      <AboutBioContent
+        content={
+          "Intro paragraph.\n\n### How I got here\n\n**Guides before AI.** Email me at guilherme.moretti@alu.ufc.br."
+        }
+      />
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "How I got here" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Guides before AI.").tagName).toBe("STRONG");
+    expect(
+      screen.getByRole("link", { name: "guilherme.moretti@alu.ufc.br" })
+    ).toHaveAttribute("href", "mailto:guilherme.moretti@alu.ufc.br");
   });
 });

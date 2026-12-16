@@ -10,6 +10,7 @@ export interface Dictionary {
   footer: {
     rights: string;
     email: string;
+    scheduleChat: string;
     linkedin: string;
     github: string;
     designSystem: string;
@@ -97,6 +98,7 @@ const EN_DICTIONARY: Dictionary = {
   footer: {
     rights: "Guilherme Lima Moretti",
     email: "Email",
+    scheduleChat: "Schedule a chat",
     linkedin: "LinkedIn",
     github: "GitHub",
     designSystem: "Design System",
@@ -216,6 +218,7 @@ const PT_DICTIONARY: PartialDictionary = {
   footer: {
     rights: "Guilherme Lima Moretti",
     email: "E-mail",
+    scheduleChat: "Agendar conversa",
     linkedin: "LinkedIn",
     github: "GitHub",
     designSystem: "Design System",
@@ -335,6 +338,7 @@ const ES_DICTIONARY: PartialDictionary = {
   footer: {
     rights: "Guilherme Lima Moretti",
     email: "Correo",
+    scheduleChat: "Agendar una charla",
     linkedin: "LinkedIn",
     github: "GitHub",
     designSystem: "Design System",

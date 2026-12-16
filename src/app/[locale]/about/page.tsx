@@ -1,6 +1,12 @@
 import { notFound } from "next/navigation";
 import { isValidLocale } from "@/lib/i18n/config";
-import { AboutWorkingBlock } from "@/components/pages/AboutWorkingBlock";
+import {
+  getDictionary,
+  resolveLocalizedText,
+} from "@/lib/i18n/dictionaries";
+import { getSiteProfile } from "@/lib/content/repository";
+import { PageTitle } from "@/components/pages/PageTitle";
+import { AboutBioContent } from "@/components/pages/AboutBioContent";
 
 export default async function AboutPage({
   params,
@@ -10,5 +16,24 @@ export default async function AboutPage({
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
 
-  return <AboutWorkingBlock locale={locale} />;
+  const dictionary = getDictionary(locale);
+  const profile = await getSiteProfile();
+  const extendedBio = resolveLocalizedText(profile.extendedBio, locale);
+
+  return (
+    <div>
+      <PageTitle
+        title={dictionary.nav.about}
+        subtitle={dictionary.pages.aboutSubtitle}
+      />
+
+      {extendedBio ? (
+        <AboutBioContent content={extendedBio} />
+      ) : (
+        <p className="border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-sm text-[var(--color-muted)]">
+          {dictionary.pages.emptyState}
+        </p>
+      )}
+    </div>
+  );
 }

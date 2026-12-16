@@ -33,13 +33,12 @@ export interface NavItem {
   segment: string;
 }
 
+/** Primary nav items. Re-add projects/notes here once published entries exist. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { key: "home", segment: "" },
   { key: "about", segment: "/about" },
-  { key: "projects", segment: "/projects" },
   { key: "research", segment: "/research" },
   { key: "news", segment: "/news" },
-  { key: "notes", segment: "/notes" },
   { key: "cv", segment: "/cv" },
 ] as const;
 

@@ -190,7 +190,10 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
     const urls = entries.map((e) => e.url);
 
     expect(urls.some((u) => u.endsWith("/en"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/en/projects"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/en/about"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/en/research"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/en/projects"))).toBe(false);
+    expect(urls.some((u) => u.endsWith("/en/notes"))).toBe(false);
     expect(urls.some((u) => u.includes("/pt"))).toBe(false);
     expect(urls.some((u) => u.includes("/es"))).toBe(false);
     expect(urls.some((u) => u.includes("/admin"))).toBe(false);

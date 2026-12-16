@@ -24,6 +24,9 @@ export interface SiteProfile {
   sameAsUrls?: string[];
 }
 
+export const DEFAULT_CALENDAR_URL =
+  "https://calendar.app.google/2ze78X6m42MeNhSL9";
+
 export const EMPTY_PROFILE: SiteProfile = {
   fullName: "",
   headline: { en: "" },

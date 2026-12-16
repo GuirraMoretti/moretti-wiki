@@ -1,9 +1,10 @@
-import { Github, GraduationCap, Linkedin, Mail } from "lucide-react";
+import { Calendar, Github, GraduationCap, Linkedin, Mail } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 interface SiteFooterProps {
   dictionary: Dictionary;
   email: string;
+  calendarUrl?: string;
   linkedinUrl: string;
   githubUrl: string;
   orcidUrl?: string;
@@ -13,6 +14,7 @@ interface SiteFooterProps {
 export function SiteFooter({
   dictionary,
   email,
+  calendarUrl,
   linkedinUrl,
   githubUrl,
   orcidUrl,
@@ -27,6 +29,16 @@ export function SiteFooter({
       Icon: Mail,
       external: false,
     },
+    ...(calendarUrl
+      ? [
+          {
+            label: dictionary.footer.scheduleChat,
+            href: calendarUrl,
+            Icon: Calendar,
+            external: true,
+          },
+        ]
+      : []),
     {
       label: dictionary.footer.linkedin,
       href: linkedinUrl,
