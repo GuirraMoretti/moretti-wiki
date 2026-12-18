@@ -37,7 +37,7 @@ const TYPE_LABELS: Record<EntryType, string> = {
   post: "Post",
   research: "Research",
   project: "Project",
-  note: "Note",
+  note: "Blog",
   honor: "Honor",
   certification: "Certification",
 };
@@ -608,7 +608,7 @@ export function FeedManager({
                   type="text"
                   name="slug"
                   defaultValue={editingEntry?.slug ?? ""}
-                  placeholder="my-note-slug"
+                  placeholder="my-blog-post-slug"
                   className="w-full border border-[var(--color-border)] bg-white px-3 py-2 font-mono text-sm font-normal text-[var(--color-heading)]"
                 />
               </label>
@@ -618,14 +618,22 @@ export function FeedManager({
                 defaultValue={editingEntry?.metadata.topic}
                 required={false}
               />
-              <LocalizedField
-                name="meta_body"
-                label="Full Body (Markdown / Paragraphs)"
-                defaultValue={editingEntry?.metadata.body}
-                multiline
-                rows={8}
-                required={false}
-              />
+              <div className="space-y-1.5">
+                <LocalizedField
+                  name="meta_body"
+                  label="Full Article Body (Markdown)"
+                  defaultValue={editingEntry?.metadata.body}
+                  multiline
+                  rows={14}
+                  required={false}
+                />
+                <p className="font-mono text-[11px] text-[var(--color-muted)]">
+                  Markdown: <code>## Heading</code> · <code>**bold**</code> ·{" "}
+                  <code>`code`</code> · <code>```ts ... ```</code> ·{" "}
+                  <code>&gt; pullquote</code> ·{" "}
+                  <code>![caption](/api/assets/...)</code>
+                </p>
+              </div>
             </div>
           )}
 
@@ -679,7 +687,8 @@ export function FeedManager({
 
             {(selectedType === "milestone" ||
               selectedType === "post" ||
-              selectedType === "project") && (
+              selectedType === "project" ||
+              selectedType === "note") && (
               <label className="inline-flex items-center gap-2 font-medium">
                 <input
                   type="checkbox"

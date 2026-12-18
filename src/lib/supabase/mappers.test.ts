@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_CALENDAR_URL } from "@/lib/content/types";
 import {
   mapCertificationRow,
   mapEducationRow,
@@ -35,6 +36,35 @@ describe("Supabase row-to-domain mappers", () => {
     });
     expect(mapped.headshotUrl).toBeNull();
     expect(mapped.cvPdfUrl).toBeNull();
+    // Falls back to DEFAULT_CALENDAR_URL when calendar_url column is not yet present on row
+    expect(mapped.calendarUrl).toBe(DEFAULT_CALENDAR_URL);
+
+    // Maps explicit calendar_url and allows clearing to null when column exists
+    const withCustomCalendar = mapProfileRow({
+      full_name: "Guilherme",
+      headline: { en: "Headline" },
+      bio: { en: "Bio" },
+      extended_bio: { en: "Ext" },
+      callout: { en: "Callout" },
+      email: "guilherme.moretti@alu.ufc.br",
+      calendar_url: "https://cal.com/guimoretti",
+      linkedin_url: "",
+      github_url: "",
+    });
+    expect(withCustomCalendar.calendarUrl).toBe("https://cal.com/guimoretti");
+
+    const withClearedCalendar = mapProfileRow({
+      full_name: "Guilherme",
+      headline: { en: "Headline" },
+      bio: { en: "Bio" },
+      extended_bio: { en: "Ext" },
+      callout: { en: "Callout" },
+      email: "guilherme.moretti@alu.ufc.br",
+      calendar_url: null,
+      linkedin_url: "",
+      github_url: "",
+    });
+    expect(withClearedCalendar.calendarUrl).toBeNull();
   });
 
   it("maps honors, news, publications, and projects cleanly", () => {

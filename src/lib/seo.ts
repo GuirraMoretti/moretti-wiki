@@ -1,6 +1,7 @@
 import { ACTIVE_LOCALES, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { resolveLocalizedText } from "@/lib/i18n/dictionaries";
-import type { SiteProfile } from "@/lib/content/types";
+import type { BlogPost, SiteProfile } from "@/lib/content/types";
+import { toPublicAssetUrl } from "@/lib/supabase/assets";
 
 function normalizeUrl(raw: string): string | null {
   const trimmed = raw.trim().replace(/\/+$/, "");
@@ -215,6 +216,44 @@ export function buildProfileJsonLd(
     inLanguage: locale,
     mainEntity: {
       "@id": `${normalizedSiteUrl}/#person`,
+    },
+  };
+}
+
+export function buildBlogPostingJsonLd(
+  post: BlogPost,
+  profile: SiteProfile,
+  locale: Locale,
+  siteUrl: string = getSiteUrl()
+) {
+  const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
+  const title = resolveLocalizedText(post.title, locale).trim();
+  const excerpt = stripMarkdown(resolveLocalizedText(post.excerpt, locale));
+  const topic = resolveLocalizedText(post.topic, locale).trim();
+  const articleUrl = `${normalizedSiteUrl}/${locale}/blog/${encodeURIComponent(post.slug)}`;
+  const publicCover = toPublicAssetUrl(post.imageUrl);
+  const absoluteCover = publicCover
+    ? publicCover.startsWith("http")
+      ? publicCover
+      : `${normalizedSiteUrl}${publicCover}`
+    : undefined;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${articleUrl}#article`,
+    url: articleUrl,
+    mainEntityOfPage: articleUrl,
+    headline: title,
+    ...(excerpt ? { description: excerpt } : {}),
+    ...(post.date ? { datePublished: post.date } : {}),
+    ...(topic ? { articleSection: topic } : {}),
+    ...(absoluteCover ? { image: absoluteCover } : {}),
+    inLanguage: locale,
+    author: {
+      "@type": "Person",
+      "@id": `${normalizedSiteUrl}/#person`,
+      name: profile.fullName.trim() || "Guilherme Lima Moretti",
     },
   };
 }

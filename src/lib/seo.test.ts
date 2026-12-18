@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildBlogPostingJsonLd,
   buildLocaleAlternates,
   buildMetaDescription,
   buildPersonJsonLd,
@@ -178,24 +179,58 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
     expect(serialized).toContain("\\u003cscript>");
   });
 
-  it("generates robots.txt disallowing /admin and linking sitemap.xml", () => {
+  it("generates robots.txt linking sitemap.xml without advertising /admin", () => {
     const config = robots();
     expect(config.sitemap).toMatch(/\/sitemap\.xml$/);
     const rules = Array.isArray(config.rules) ? config.rules[0] : config.rules;
-    expect(rules.disallow).toContain("/admin");
+    const disallow = Array.isArray(rules.disallow)
+      ? rules.disallow
+      : rules.disallow
+        ? [rules.disallow]
+        : [];
+    expect(disallow).not.toContain("/admin");
   });
 
-  it("generates sitemap.xml containing active EN routes and excluding deactivated locales and /admin", async () => {
+  it("generates sitemap.xml containing active EN routes including /blog and excluding deactivated locales and /admin", async () => {
     const entries = await sitemap();
     const urls = entries.map((e) => e.url);
 
     expect(urls.some((u) => u.endsWith("/en"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/en/about"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/en/blog"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/en/research"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/en/projects"))).toBe(false);
     expect(urls.some((u) => u.endsWith("/en/notes"))).toBe(false);
     expect(urls.some((u) => u.includes("/pt"))).toBe(false);
     expect(urls.some((u) => u.includes("/es"))).toBe(false);
     expect(urls.some((u) => u.includes("/admin"))).toBe(false);
+  });
+
+  it("builds valid Schema.org BlogPosting JSON-LD with author @id and escaped headline", () => {
+    const blogJsonLd = buildBlogPostingJsonLd(
+      {
+        id: "post-1",
+        slug: "multi-agent-rag",
+        date: "2026-12-18",
+        topic: { en: "AI" },
+        title: { en: "Multi-Agent RAG <script>" },
+        excerpt: { en: "**Reliable** retrieval workflows." },
+        body: { en: "Body" },
+        imageUrl: "entries/cover.jpg",
+        published: true,
+      },
+      TEST_PROFILE,
+      "en",
+      "https://moretti.wiki"
+    );
+
+    expect(blogJsonLd["@type"]).toBe("BlogPosting");
+    expect(blogJsonLd.url).toBe("https://moretti.wiki/en/blog/multi-agent-rag");
+    expect(blogJsonLd.image).toBe(
+      "https://moretti.wiki/api/assets/entries/cover.jpg"
+    );
+    expect(blogJsonLd.description).toBe("Reliable retrieval workflows.");
+    expect(blogJsonLd.author["@id"]).toBe("https://moretti.wiki/#person");
+    expect(serializeJsonLd(blogJsonLd)).not.toContain("<script>");
   });
 });

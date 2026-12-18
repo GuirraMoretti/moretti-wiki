@@ -587,3 +587,14 @@ export async function getNoteBySlug(
     seedFallback
   );
 }
+
+export async function getBlogPosts(items?: NoteItem[]): Promise<NoteItem[]> {
+  return getNotes(items);
+}
+
+export async function getBlogPostBySlug(
+  slug: string,
+  items?: NoteItem[]
+): Promise<NoteItem | null> {
+  return getNoteBySlug(slug, items);
+}

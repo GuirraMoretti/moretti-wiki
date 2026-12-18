@@ -29,15 +29,14 @@ export async function GET() {
   try {
     const upstream = await fetch(trustedUrl, {
       next: { revalidate: 60 },
+      redirect: "error",
     });
 
     if (!upstream.ok || !upstream.body) {
       return new NextResponse("Headshot unavailable.", { status: 502 });
     }
 
-    const rawContentType = (
-      upstream.headers.get("content-type") || "image/jpeg"
-    )
+    const rawContentType = (upstream.headers.get("content-type") || "")
       .split(";")[0]
       .trim()
       .toLowerCase();

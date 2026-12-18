@@ -24,6 +24,7 @@ export function GalleryField({
   const [existingUrls, setExistingUrls] = useState<string[]>(initialUrls);
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -225,6 +226,24 @@ export function GalleryField({
                       className="border border-[var(--color-border)] p-0.5 text-[var(--color-muted)] hover:text-[var(--color-heading)] disabled:opacity-30"
                     >
                       <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard?.writeText(
+                            `![Caption](${preview})`
+                          );
+                          setCopiedIndex(idx);
+                          window.setTimeout(() => setCopiedIndex(null), 1500);
+                        } catch {
+                          // ignore
+                        }
+                      }}
+                      className="border border-[var(--color-border)] px-1 py-0.5 font-mono text-[10px] text-[var(--color-primary)] hover:border-[var(--color-primary)]"
+                      title="Copy Markdown image snippet"
+                    >
+                      {copiedIndex === idx ? "Copied" : "MD"}
                     </button>
                   </div>
                   <button

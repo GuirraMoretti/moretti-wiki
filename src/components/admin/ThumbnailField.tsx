@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { Crop, Upload, X } from "lucide-react";
+import { Crop, RotateCcw, Trash2, Upload, X } from "lucide-react";
 import { toPublicAssetUrl } from "@/lib/supabase/assets";
 import { validateUploadFile } from "@/lib/admin/form-helpers";
 import type { ThumbnailFrame } from "@/lib/content/types";
@@ -272,15 +272,26 @@ export function ThumbnailField({
                 <span>Upload new photo</span>
               </button>
 
-              {selectedFile && (
+              {selectedFile ? (
                 <button
                   type="button"
                   onClick={() => applyFile(null)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:underline"
+                  className="inline-flex items-center gap-1.5 border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:border-red-400 hover:bg-red-50"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Clear selection</span>
                 </button>
+              ) : (
+                existingPreview && (
+                  <button
+                    type="button"
+                    onClick={() => setRemoveCurrent(true)}
+                    className="inline-flex items-center gap-1.5 border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:border-red-400 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Remove photo</span>
+                  </button>
+                )
               )}
             </div>
           </div>
@@ -344,15 +355,28 @@ export function ThumbnailField({
               !selectedFile &&
               existingPreview &&
               !removeCurrent && (
-                <a
-                  href={existingPreview}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="mt-1.5 inline-block text-xs font-semibold text-[var(--color-primary)] underline"
-                >
-                  View current CV PDF ↗
-                </a>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <a
+                    href={existingPreview}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-block text-xs font-semibold text-[var(--color-primary)] underline"
+                  >
+                    View current CV PDF ↗
+                  </a>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setRemoveCurrent(true);
+                    }}
+                    className="inline-flex items-center gap-1 border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-700 hover:border-red-400 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    <span>Remove PDF</span>
+                  </button>
+                </div>
               )}
           </div>
         </div>
@@ -364,15 +388,21 @@ export function ThumbnailField({
         </p>
       )}
 
-      {existingPreview && !selectedFile && (
-        <label className="inline-flex items-center gap-1.5 text-xs text-red-700">
-          <input
-            type="checkbox"
-            checked={removeCurrent}
-            onChange={(e) => setRemoveCurrent(e.target.checked)}
-          />
-          <span>Remove current {kind === "pdf" ? "PDF" : "photo"}</span>
-        </label>
+      {existingPreview && !selectedFile && removeCurrent && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <span>
+            Current {kind === "pdf" ? "PDF" : "photo"} will be removed when you
+            save.
+          </span>
+          <button
+            type="button"
+            onClick={() => setRemoveCurrent(false)}
+            className="inline-flex items-center gap-1 border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-950 hover:bg-amber-100"
+          >
+            <RotateCcw className="h-3 w-3" aria-hidden="true" />
+            <span>Undo</span>
+          </button>
+        </div>
       )}
 
       {cropOpen && activePreviewUrl && kind === "image" && (

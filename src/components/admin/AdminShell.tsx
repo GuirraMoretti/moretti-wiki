@@ -8,7 +8,9 @@ import { ArrowUpRight, LogOut } from "lucide-react";
 const ADMIN_NAV_ITEMS = [
   { label: "Overview", href: "/admin" },
   { label: "Profile", href: "/admin/profile" },
+  { label: "Blog", href: "/admin/blog" },
   { label: "Feed", href: "/admin/feed" },
+  { label: "Comments", href: "/admin/comments" },
 ] as const;
 
 interface AdminShellProps {
@@ -23,6 +25,13 @@ export function AdminShell({
   children,
 }: AdminShellProps) {
   const pathname = usePathname() || "/admin";
+
+  // Full-viewport distraction-free writing canvas for /admin/blog/new and /admin/blog/[id]
+  const isFullViewportStudio =
+    pathname.startsWith("/admin/blog/") && pathname !== "/admin/blog";
+  if (isFullViewportStudio) {
+    return <>{children}</>;
+  }
 
   const isActive = (href: string) => {
     if (href === "/admin") return pathname === "/admin";

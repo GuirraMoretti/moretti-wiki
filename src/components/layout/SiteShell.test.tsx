@@ -15,7 +15,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
     mockPathname = "/en/research";
   });
 
-  it("renders site name, headline, 5 active nav items (without hidden Projects/Notes), and active route highlight in EN", () => {
+  it("renders site name, headline, 6 active nav items (including Blog), and active route highlight in EN", () => {
     render(
       <SiteShell locale="en">
         <div>Test Page</div>
@@ -32,6 +32,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
     expect(links.map((l) => l.textContent)).toEqual([
       "Home",
       "About",
+      "Blog",
       "Research",
       "Updates",
       "CV",
@@ -105,7 +106,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
 
     const mobileNav = document.getElementById("mobile-nav-menu");
     expect(mobileNav).not.toBeNull();
-    expect(within(mobileNav!).getAllByRole("listitem")).toHaveLength(5);
+    expect(within(mobileNav!).getAllByRole("listitem")).toHaveLength(6);
 
     await user.click(within(mobileNav!).getByRole("link", { name: "About" }));
     expect(toggleButton).toHaveAttribute("aria-expanded", "false");
@@ -143,14 +144,10 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
     expect(
       within(header).getAllByRole("link", { name: "Email" }).length
     ).toBeGreaterThanOrEqual(2);
-    const scheduleLinks = within(header).getAllByRole("link", {
-      name: "Schedule a chat",
-    });
-    expect(scheduleLinks.length).toBeGreaterThanOrEqual(2);
-    expect(scheduleLinks[0]).toHaveAttribute(
-      "href",
-      "https://calendar.app.google/2ze78X6m42MeNhSL9"
-    );
+    // Bare Calendar icon removed from header in Story 19
+    expect(
+      within(header).queryByRole("link", { name: "Schedule a chat" })
+    ).toBeNull();
   });
 
   it("renders footer social links and skip-to-content accessibility link", () => {
@@ -197,5 +194,38 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
       "href",
       "https://scholar.google.com/citations?user=_ALgasEAAAAJ&hl=en"
     );
+  });
+
+  it("hides footer Schedule a chat link when profile.calendarUrl is explicitly null", () => {
+    render(
+      <SiteShell
+        locale="en"
+        profile={{
+          ...EMPTY_PROFILE,
+          email: "guilherme.moretti@alu.ufc.br",
+          calendarUrl: null,
+        }}
+      >
+        <div>Main content</div>
+      </SiteShell>
+    );
+
+    const footer = screen.getByRole("contentinfo");
+    expect(
+      within(footer).queryByRole("link", { name: "Schedule a chat" })
+    ).toBeNull();
+  });
+
+  it("suppresses SiteHeader and SiteFooter in Focus Mode on blog article pages", () => {
+    mockPathname = "/en/blog/multi-agent-rag";
+    render(
+      <SiteShell locale="en">
+        <div>Focused Article</div>
+      </SiteShell>
+    );
+
+    expect(screen.queryByRole("banner")).toBeNull();
+    expect(screen.queryByRole("contentinfo")).toBeNull();
+    expect(screen.getByText("Focused Article")).toBeInTheDocument();
   });
 });

@@ -133,6 +133,27 @@ export function ProfileEditorForm({ profile, action }: ProfileEditorFormProps) {
               className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
             />
           </div>
+
+          <div className="md:col-span-2">
+            <label
+              htmlFor="profile-calendar-url"
+              className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-heading)]"
+            >
+              Scheduling / Calendar URL
+            </label>
+            <input
+              id="profile-calendar-url"
+              name="calendar_url"
+              type="url"
+              placeholder="https://calendar.app.google/..."
+              defaultValue={profile.calendarUrl ?? ""}
+              className="mt-1.5 block w-full border border-slate-300 bg-white px-3 py-2 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Used for the &ldquo;Open for a quick chat&rdquo; badge on the
+              homepage and the footer scheduling link. Leave blank to hide it.
+            </p>
+          </div>
         </div>
 
         {/* Structured Data & Profiles (Person JSON-LD) */}

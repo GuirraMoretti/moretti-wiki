@@ -15,6 +15,7 @@ export interface SiteProfile {
   extendedBio: LocalizedString;
   callout: LocalizedString;
   email: string;
+  calendarUrl?: string | null;
   headshotUrl: string | null;
   cvPdfUrl: string | null;
   linkedinUrl: string;
@@ -167,8 +168,15 @@ export interface NoteItem {
   title: LocalizedString;
   excerpt: LocalizedString;
   body: LocalizedString;
+  featured?: boolean;
+  imageUrl?: string | null;
+  thumbnailFrame?: ThumbnailFrame;
+  galleryImages?: string[];
+  relatedLinks?: RelatedLink[];
   published: boolean;
 }
+
+export type BlogPost = NoteItem;
 
 export const ENTRY_TYPES = [
   "milestone",

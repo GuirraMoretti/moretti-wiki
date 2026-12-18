@@ -96,8 +96,8 @@ describe("FeedManager", () => {
     await user.click(screen.getByRole("button", { name: "Certification" }));
     expect(screen.getByLabelText("Issuer")).toBeInTheDocument();
 
-    // Switch to Note -> shows URL Slug input
-    await user.click(screen.getByRole("button", { name: "Note" }));
+    // Switch to Blog (note) -> shows URL Slug input
+    await user.click(screen.getByRole("button", { name: "Blog" }));
     expect(
       screen.getByLabelText("URL Slug (auto-generated if blank)")
     ).toBeInTheDocument();

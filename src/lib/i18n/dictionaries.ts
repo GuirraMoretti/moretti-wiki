@@ -39,6 +39,8 @@ export interface Dictionary {
     recentResearch: string;
     featuredProjects: string;
     contactPrompt: string;
+    orConnector: string;
+    openForChat: string;
     viewPaper: string;
     viewRepo: string;
     readMore: string;
@@ -74,6 +76,36 @@ export interface Dictionary {
     languages: string;
     skills: string;
   };
+  blog: {
+    subtitle: string;
+    searchPlaceholder: string;
+    allTopics: string;
+    featured: string;
+    minRead: string;
+    backToBlog: string;
+    copyCode: string;
+    copied: string;
+    clearFilters: string;
+    noResults: string;
+    emptyState: string;
+    toggleTheme: string;
+    closeImage: string;
+    relatedLinks: string;
+    clickToZoom: string;
+    enjoyedReading: string;
+    thumbsUpLabel: string;
+    commentsHeading: string;
+    commentNameLabel: string;
+    commentNamePlaceholder: string;
+    commentBodyLabel: string;
+    commentBodyPlaceholder: string;
+    commentSubmit: string;
+    commentSubmitting: string;
+    commentPublished: string;
+    commentPending: string;
+    commentRateLimited: string;
+    commentError: string;
+  };
 }
 
 export type PartialDictionary = {
@@ -89,6 +121,7 @@ const EN_DICTIONARY: Dictionary = {
   nav: {
     home: "Home",
     about: "About",
+    blog: "Blog",
     projects: "Projects",
     research: "Research",
     news: "Updates",
@@ -123,6 +156,10 @@ const EN_DICTIONARY: Dictionary = {
       title: "About",
       description:
         "Full biography, career narrative, and background will be implemented in Story 3.",
+    },
+    blog: {
+      title: "Blog",
+      description: "Essays and field notes on AI, Product Ops, and research.",
     },
     projects: {
       title: "Projects",
@@ -163,6 +200,8 @@ const EN_DICTIONARY: Dictionary = {
     recentResearch: "Research & Publications",
     featuredProjects: "Selected Work",
     contactPrompt: "Feel free to reach out at",
+    orConnector: "or",
+    openForChat: "Open for a quick chat",
     viewPaper: "View publication",
     viewRepo: "View repository",
     readMore: "Read more",
@@ -198,6 +237,39 @@ const EN_DICTIONARY: Dictionary = {
     languages: "Languages",
     skills: "Core Competencies",
   },
+  blog: {
+    subtitle:
+      "Essays and field notes on applied AI workflows, Product Ops, and research.",
+    searchPlaceholder: "Search articles...",
+    allTopics: "All",
+    featured: "featured",
+    minRead: "min read",
+    backToBlog: "Back to blog",
+    copyCode: "Copy",
+    copied: "Copied",
+    clearFilters: "Clear filters",
+    noResults: "No articles matched your search or filter.",
+    emptyState: "No articles published yet.",
+    toggleTheme: "Toggle reading theme",
+    closeImage: "Close image preview",
+    relatedLinks: "Related Links",
+    clickToZoom: "Click image to zoom",
+    enjoyedReading: "Did you enjoy reading this?",
+    thumbsUpLabel: "Thumbs up",
+    commentsHeading: "Got any thoughts on reading? Share them below!",
+    commentNameLabel: "Your name",
+    commentNamePlaceholder: "Your name",
+    commentBodyLabel: "Comment",
+    commentBodyPlaceholder: "Share a thought, question, or counterexample...",
+    commentSubmit: "Post comment",
+    commentSubmitting: "Posting...",
+    commentPublished: "Thanks! Your comment is live.",
+    commentPending:
+      "Thanks! Your comment has been received and is awaiting moderation.",
+    commentRateLimited:
+      "You've posted several comments recently. Please wait a little before posting again.",
+    commentError: "Could not submit your comment. Please try again.",
+  },
 };
 
 const PT_DICTIONARY: PartialDictionary = {
@@ -209,6 +281,7 @@ const PT_DICTIONARY: PartialDictionary = {
   nav: {
     home: "Início",
     about: "Sobre",
+    blog: "Blog",
     projects: "Projetos",
     research: "Pesquisa",
     news: "Atualizações",
@@ -283,6 +356,8 @@ const PT_DICTIONARY: PartialDictionary = {
     recentResearch: "Pesquisa e Publicações",
     featuredProjects: "Trabalhos Selecionados",
     contactPrompt: "Fique à vontade para escrever para",
+    orConnector: "ou",
+    openForChat: "Aberto para um bate-papo",
     viewPaper: "Ver publicação",
     viewRepo: "Ver repositório",
     readMore: "Saiba mais",
@@ -318,6 +393,39 @@ const PT_DICTIONARY: PartialDictionary = {
     languages: "Idiomas",
     skills: "Competências Principais",
   },
+  blog: {
+    subtitle:
+      "Ensaios e notas práticas sobre workflows de IA aplicada, Product Ops e pesquisa.",
+    searchPlaceholder: "Buscar artigos...",
+    allTopics: "Todos",
+    featured: "destaque",
+    minRead: "min de leitura",
+    backToBlog: "Voltar ao blog",
+    copyCode: "Copiar",
+    copied: "Copiado",
+    clearFilters: "Limpar filtros",
+    noResults: "Nenhum artigo encontrado para essa busca ou filtro.",
+    emptyState: "Nenhum artigo publicado ainda.",
+    toggleTheme: "Alternar tema de leitura",
+    closeImage: "Fechar imagem",
+    relatedLinks: "Links Relacionados",
+    clickToZoom: "Clique para ampliar",
+    enjoyedReading: "Curtiu a leitura?",
+    thumbsUpLabel: "Curtir artigo",
+    commentsHeading: "Ficou com alguma reflexão sobre a leitura? Compartilhe abaixo!",
+    commentNameLabel: "Seu nome",
+    commentNamePlaceholder: "Seu nome",
+    commentBodyLabel: "Comentário",
+    commentBodyPlaceholder: "Compartilhe uma ideia, dúvida ou ponto de vista...",
+    commentSubmit: "Publicar comentário",
+    commentSubmitting: "Publicando...",
+    commentPublished: "Obrigado! Seu comentário foi publicado.",
+    commentPending:
+      "Obrigado! Seu comentário foi recebido e aguarda moderação.",
+    commentRateLimited:
+      "Você enviou vários comentários recentemente. Aguarde um pouco antes de comentar novamente.",
+    commentError: "Não foi possível enviar seu comentário. Tente novamente.",
+  },
 };
 
 const ES_DICTIONARY: PartialDictionary = {
@@ -329,6 +437,7 @@ const ES_DICTIONARY: PartialDictionary = {
   nav: {
     home: "Inicio",
     about: "Acerca de",
+    blog: "Blog",
     projects: "Proyectos",
     research: "Investigación",
     news: "Actualizaciones",
@@ -403,6 +512,8 @@ const ES_DICTIONARY: PartialDictionary = {
     recentResearch: "Investigación y Publicaciones",
     featuredProjects: "Trabajo Destacado",
     contactPrompt: "Puedes escribirme a",
+    orConnector: "o",
+    openForChat: "Abierto a una charla rápida",
     viewPaper: "Ver publicación",
     viewRepo: "Ver repositorio",
     readMore: "Leer más",
@@ -437,6 +548,39 @@ const ES_DICTIONARY: PartialDictionary = {
     certifications: "Certificaciones",
     languages: "Idiomas",
     skills: "Competencias Clave",
+  },
+  blog: {
+    subtitle:
+      "Ensayos y notas prácticas sobre flujos de IA aplicada, Product Ops e investigación.",
+    searchPlaceholder: "Buscar artículos...",
+    allTopics: "Todos",
+    featured: "destacado",
+    minRead: "min de lectura",
+    backToBlog: "Volver al blog",
+    copyCode: "Copiar",
+    copied: "Copiado",
+    clearFilters: "Limpiar filtros",
+    noResults: "Ningún artículo coincide con tu búsqueda o filtro.",
+    emptyState: "Aún no hay artículos publicados.",
+    toggleTheme: "Cambiar tema de lectura",
+    closeImage: "Cerrar imagen",
+    relatedLinks: "Enlaces Relacionados",
+    clickToZoom: "Haz clic para ampliar",
+    enjoyedReading: "¿Disfrutaste la lectura?",
+    thumbsUpLabel: "Me gusta",
+    commentsHeading: "¿Tienes alguna reflexión sobre la lectura? ¡Compártela abajo!",
+    commentNameLabel: "Tu nombre",
+    commentNamePlaceholder: "Tu nombre",
+    commentBodyLabel: "Comentario",
+    commentBodyPlaceholder: "Comparte una idea, pregunta o contraejemplo...",
+    commentSubmit: "Publicar comentario",
+    commentSubmitting: "Publicando...",
+    commentPublished: "¡Gracias! Tu comentario ya está publicado.",
+    commentPending:
+      "¡Gracias! Tu comentario fue recibido y está pendiente de moderación.",
+    commentRateLimited:
+      "Has enviado varios comentarios recientemente. Espera un poco antes de comentar de nuevo.",
+    commentError: "No se pudo enviar tu comentario. Inténtalo de nuevo.",
   },
 };
 
@@ -485,6 +629,7 @@ export function getDictionary(
     notFound: mergeSection(EN_DICTIONARY.notFound, localized.notFound),
     landing: mergeSection(EN_DICTIONARY.landing, localized.landing),
     pages: mergeSection(EN_DICTIONARY.pages, localized.pages),
+    blog: mergeSection(EN_DICTIONARY.blog, localized.blog),
   };
 }
 

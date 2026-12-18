@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isAuthorizedAdminUser } from "@/lib/supabase/auth";
+import { extractStorageObjectPath } from "@/lib/supabase/assets";
 import {
   getSafeImageExtension,
   parseLocalizedField,
@@ -104,6 +105,23 @@ async function resolveItemImageUpload(
   return { ok: true, imageUrl };
 }
 
+const MAX_REORDER_IDS = 200;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function removeStoragePathsBestEffort(
+  supabase: NonNullable<Awaited<ReturnType<typeof requireAdminSupabase>>>,
+  paths: string[]
+) {
+  const unique = Array.from(new Set(paths.filter(Boolean)));
+  if (unique.length === 0) return;
+  try {
+    await supabase.storage.from("site-assets").remove(unique);
+  } catch {
+    // Best-effort cleanup
+  }
+}
+
 export async function saveProfileAction(
   _prev: CrudActionResult,
   formData: FormData
@@ -117,11 +135,16 @@ export async function saveProfileAction(
   const affiliations = parseCommaList(formData, "affiliations");
   const knowsAbout = parseCommaList(formData, "knows_about");
   const email = String(formData.get("email") ?? "").trim();
-  const linkedinUrl = String(formData.get("linkedin_url") ?? "").trim();
-  const githubUrl = String(formData.get("github_url") ?? "").trim();
+  const calendarUrl = getOptionalUrl(formData, "calendar_url");
+  const linkedinUrl =
+    sanitizeSafeUrl(String(formData.get("linkedin_url") ?? "").trim()) ?? "";
+  const githubUrl =
+    sanitizeSafeUrl(String(formData.get("github_url") ?? "").trim()) ?? "";
   const scholarUrl = getOptionalUrl(formData, "scholar_url");
   const orcidUrl = getOptionalUrl(formData, "orcid_url");
-  const sameAsUrls = parseLineList(formData, "same_as_urls");
+  const sameAsUrls = parseLineList(formData, "same_as_urls")
+    .map((u) => sanitizeSafeUrl(u))
+    .filter((u): u is string => Boolean(u));
   const headline = parseLocalizedField(formData, "headline");
   const bio = parseLocalizedField(formData, "bio");
   const extendedBio = parseLocalizedField(formData, "extended_bio");
@@ -134,6 +157,12 @@ export async function saveProfileAction(
     };
   }
 
+  const { data: existingProfile } = await supabase
+    .from("site_profile")
+    .select("headshot_url, cv_pdf_url")
+    .eq("id", "main")
+    .maybeSingle();
+
   let headshotUrl =
     formData.get("remove_headshot") === "on"
       ? null
@@ -143,13 +172,15 @@ export async function saveProfileAction(
       ? null
       : getOptionalUrl(formData, "current_cv_pdf_url");
 
+  const newlyUploadedPaths: string[] = [];
+
   const headshotFile = formData.get("headshot_file");
   if (headshotFile instanceof File && headshotFile.size > 0) {
     const check = validateUploadFile(headshotFile, "image");
     if (!check.ok) return { ok: false, error: check.error };
 
     const ext = getSafeImageExtension(headshotFile.type);
-    const path = `profile/headshot-${Date.now()}.${ext}`;
+    const path = `profile/headshot-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
     const bytes = new Uint8Array(await headshotFile.arrayBuffer());
     const { error: uploadErr } = await supabase.storage
       .from("site-assets")
@@ -162,6 +193,7 @@ export async function saveProfileAction(
       return { ok: false, error: `Headshot upload failed: ${uploadErr.message}` };
     }
 
+    newlyUploadedPaths.push(path);
     const { data: publicUrl } = supabase.storage
       .from("site-assets")
       .getPublicUrl(path);
@@ -171,9 +203,12 @@ export async function saveProfileAction(
   const cvFile = formData.get("cv_pdf_file");
   if (cvFile instanceof File && cvFile.size > 0) {
     const check = validateUploadFile(cvFile, "pdf");
-    if (!check.ok) return { ok: false, error: check.error };
+    if (!check.ok) {
+      await removeStoragePathsBestEffort(supabase, newlyUploadedPaths);
+      return { ok: false, error: check.error };
+    }
 
-    const path = `profile/cv-${Date.now()}.pdf`;
+    const path = `profile/cv-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.pdf`;
     const bytes = new Uint8Array(await cvFile.arrayBuffer());
     const { error: uploadErr } = await supabase.storage
       .from("site-assets")
@@ -183,9 +218,11 @@ export async function saveProfileAction(
       });
 
     if (uploadErr) {
+      await removeStoragePathsBestEffort(supabase, newlyUploadedPaths);
       return { ok: false, error: `CV upload failed: ${uploadErr.message}` };
     }
 
+    newlyUploadedPaths.push(path);
     const { data: publicUrl } = supabase.storage
       .from("site-assets")
       .getPublicUrl(path);
@@ -200,6 +237,7 @@ export async function saveProfileAction(
     affiliations,
     knows_about: knowsAbout,
     email,
+    calendar_url: calendarUrl,
     linkedin_url: linkedinUrl,
     github_url: githubUrl,
     scholar_url: scholarUrl,
@@ -213,7 +251,26 @@ export async function saveProfileAction(
     cv_pdf_url: cvPdfUrl,
   });
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    await removeStoragePathsBestEffort(supabase, newlyUploadedPaths);
+    return { ok: false, error: error.message };
+  }
+
+  // Revoke replaced or removed profile media from public site-assets storage.
+  const obsoletePaths: string[] = [];
+  const nextHeadshotPath = extractStorageObjectPath(headshotUrl);
+  const prevHeadshotPath = extractStorageObjectPath(
+    existingProfile?.headshot_url
+  );
+  if (prevHeadshotPath && prevHeadshotPath !== nextHeadshotPath) {
+    obsoletePaths.push(prevHeadshotPath);
+  }
+  const nextCvPath = extractStorageObjectPath(cvPdfUrl);
+  const prevCvPath = extractStorageObjectPath(existingProfile?.cv_pdf_url);
+  if (prevCvPath && prevCvPath !== nextCvPath) {
+    obsoletePaths.push(prevCvPath);
+  }
+  await removeStoragePathsBestEffort(supabase, obsoletePaths);
 
   revalidateAll();
   return { ok: true, message: "Profile saved and published." };
@@ -233,18 +290,33 @@ export async function reorderItemsAction(
   const supabase = await requireAdminSupabase();
   if (!supabase) return { ok: false, error: "Unauthorized." };
 
+  if (
+    !Array.isArray(orderedIds) ||
+    orderedIds.length === 0 ||
+    orderedIds.length > MAX_REORDER_IDS ||
+    orderedIds.some((id) => typeof id !== "string" || !UUID_RE.test(id))
+  ) {
+    return { ok: false, error: "Invalid reorder request." };
+  }
+
   const results = await Promise.all(
     orderedIds.map((id, index) =>
       supabase
         .from(table)
         .update({ display_order: index + 1 })
         .eq("id", id)
+        .select("id")
     )
   );
 
   const failed = results.find((r) => r.error);
   if (failed?.error) {
     return { ok: false, error: failed.error.message };
+  }
+
+  const updatedCount = results.filter((r) => r.data && r.data.length > 0).length;
+  if (updatedCount === 0) {
+    return { ok: false, error: "No items were updated." };
   }
 
   revalidateAll();
@@ -263,12 +335,20 @@ export async function togglePublishedAction(
   const supabase = await requireAdminSupabase();
   if (!supabase) return { ok: false, error: "Unauthorized." };
 
-  const { error } = await supabase
+  if (!UUID_RE.test(id)) {
+    return { ok: false, error: "Invalid item ID." };
+  }
+
+  const { data, error } = await supabase
     .from(table)
     .update({ published: nextPublished })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
 
   if (error) return { ok: false, error: error.message };
+  if (!data || data.length === 0) {
+    return { ok: false, error: "Item not found or unauthorized." };
+  }
 
   revalidateAll();
   return { ok: true };

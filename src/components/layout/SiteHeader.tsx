@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Calendar,
   FileText,
   Github,
   GraduationCap,
@@ -46,7 +45,6 @@ interface SiteHeaderProps {
   dictionary: Dictionary;
   headline: string;
   email: string;
-  calendarUrl?: string;
   linkedinUrl: string;
   githubUrl: string;
   orcidUrl?: string;
@@ -58,7 +56,6 @@ export function SiteHeader({
   dictionary,
   headline,
   email,
-  calendarUrl,
   linkedinUrl,
   githubUrl,
   orcidUrl,
@@ -114,16 +111,6 @@ export function SiteHeader({
       Icon: FileText,
       external: false,
     },
-    ...(calendarUrl
-      ? [
-          {
-            label: dictionary.footer.scheduleChat,
-            href: calendarUrl,
-            Icon: Calendar,
-            external: true,
-          },
-        ]
-      : []),
     {
       label: dictionary.footer.email,
       href: `mailto:${email}`,

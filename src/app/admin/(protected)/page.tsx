@@ -64,8 +64,8 @@ async function getCollectionCounts(): Promise<{
       ...countBy((r) => r.type === "project"),
     },
     {
-      label: "Notes",
-      href: "/admin/feed?type=note",
+      label: "Blog Posts",
+      href: "/admin/blog",
       ...countBy((r) => r.type === "note"),
     },
     {

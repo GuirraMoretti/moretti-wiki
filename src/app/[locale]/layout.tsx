@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Source_Sans_3 } from "next/font/google";
+import {
+  Playfair_Display,
+  Source_Sans_3,
+  Source_Serif_4,
+} from "next/font/google";
 import { notFound, redirect } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import {
@@ -31,6 +35,21 @@ const sourceSans = Source_Sans_3({
   subsets: ["latin"],
   weight: ["300", "400", "600", "700", "900"],
   variable: "--font-source-sans",
+  display: "swap",
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-source-serif",
   display: "swap",
 });
 
@@ -121,7 +140,10 @@ export default async function LocaleLayout({
   const personJsonLd = buildPersonJsonLd(profile, locale, getSiteUrl());
 
   return (
-    <html lang={locale} className={sourceSans.variable}>
+    <html
+      lang={locale}
+      className={`${sourceSans.variable} ${playfairDisplay.variable} ${sourceSerif.variable}`}
+    >
       <head>
         <script
           type="application/ld+json"

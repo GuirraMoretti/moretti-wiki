@@ -8,24 +8,41 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("AdminLoginForm & AdminShell", () => {
-  it("renders email/password inputs and displays initial error banner", () => {
-    render(
+  it("renders passwordless GitHub OAuth button by default, omits email/password inputs and hardcoded email, and displays error banner", () => {
+    const { container } = render(
       <AdminLoginForm
         action={async () => ({ error: null })}
         isConfigured={true}
-        initialError="Invalid email or password."
+        initialError="This account is not authorized to access the admin panel."
       />
     );
 
-    expect(screen.getByLabelText("Email")).toBeInTheDocument();
-    expect(screen.getByLabelText("Password")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
+    expect(container.textContent).not.toContain("guilherme.morettti@gmail.com");
+    expect(
+      screen.getByRole("button", { name: "Continue with GitHub" })
+    ).toBeEnabled();
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Invalid email or password."
+      "This account is not authorized to access the admin panel."
     );
   });
 
-  it("shows configuration warning and disables submit when Supabase is unconfigured", () => {
+  it("supports Google OAuth provider label when configured", () => {
+    render(
+      <AdminLoginForm
+        action={async () => ({ error: null })}
+        provider="google"
+        isConfigured={true}
+      />
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Continue with Google" })
+    ).toBeEnabled();
+  });
+
+  it("shows configuration warning and disables OAuth submit when Supabase is unconfigured", () => {
     render(
       <AdminLoginForm
         action={async () => ({ error: null })}
@@ -36,7 +53,9 @@ describe("AdminLoginForm & AdminShell", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(
       /NEXT_PUBLIC_SUPABASE_URL/
     );
-    expect(screen.getByRole("button", { name: "Sign in" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Continue with GitHub" })
+    ).toBeDisabled();
   });
 
   it("renders AdminShell navigation, active highlight, admin email, and sign-out button", () => {

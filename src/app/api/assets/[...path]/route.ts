@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { validateAssetProxySegments } from "@/lib/supabase/assets";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export const revalidate = 60;
@@ -12,31 +13,45 @@ const SAFE_INLINE_CONTENT_TYPES = new Set([
   "application/pdf",
 ]);
 
+const NOT_FOUND_HEADERS = {
+  "Cache-Control": "public, s-maxage=60",
+};
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ path: string[] }> }
 ) {
   const env = getSupabaseEnv();
   if (!env) {
-    return new NextResponse("Storage not configured.", { status: 404 });
+    return new NextResponse("Storage not configured.", {
+      status: 404,
+      headers: NOT_FOUND_HEADERS,
+    });
   }
 
   const { path } = await context.params;
-  const safeSegments = (path ?? []).filter(
-    (seg) => seg && seg !== "." && seg !== ".." && !seg.includes("\\")
-  );
+  const safeSegments = validateAssetProxySegments(path);
 
-  if (safeSegments.length === 0) {
-    return new NextResponse("Asset not found.", { status: 404 });
+  if (!safeSegments) {
+    return new NextResponse("Asset not found.", {
+      status: 404,
+      headers: NOT_FOUND_HEADERS,
+    });
   }
 
   const objectPath = safeSegments.map(encodeURIComponent).join("/");
   const upstreamUrl = `${env.url.replace(/\/+$/, "")}/storage/v1/object/public/site-assets/${objectPath}`;
 
   try {
-    const upstream = await fetch(upstreamUrl, { next: { revalidate: 60 } });
+    const upstream = await fetch(upstreamUrl, {
+      next: { revalidate: 60 },
+      redirect: "error",
+    });
     if (!upstream.ok || !upstream.body) {
-      return new NextResponse("Asset not found.", { status: 404 });
+      return new NextResponse("Asset not found.", {
+        status: 404,
+        headers: NOT_FOUND_HEADERS,
+      });
     }
 
     const rawContentType = (

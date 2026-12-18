@@ -46,6 +46,7 @@ describe("Story 6 Admin CRUD components", () => {
           ...EMPTY_PROFILE,
           fullName: "Guilherme Lima Moretti",
           email: "guilherme.morettti@gmail.com",
+          calendarUrl: "https://calendar.app.google/2ze78X6m42MeNhSL9",
         }}
         action={async () => ({ ok: true, message: "Saved" })}
       />
@@ -55,6 +56,9 @@ describe("Story 6 Admin CRUD components", () => {
     expect(screen.getByLabelText("Upload CV PDF")).toBeInTheDocument();
     expect(screen.getByLabelText("Full Name *")).toHaveValue(
       "Guilherme Lima Moretti"
+    );
+    expect(screen.getByLabelText("Scheduling / Calendar URL")).toHaveValue(
+      "https://calendar.app.google/2ze78X6m42MeNhSL9"
     );
     expect(screen.queryByLabelText("X (Twitter) URL")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Instagram URL")).not.toBeInTheDocument();

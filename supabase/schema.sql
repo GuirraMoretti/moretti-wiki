@@ -51,6 +51,7 @@ create table if not exists public.site_profile (
   extended_bio jsonb not null,
   callout jsonb not null,
   email text not null,
+  calendar_url text,
   headshot_url text,
   cv_pdf_url text,
   linkedin_url text not null,
@@ -471,7 +472,252 @@ create policy "notes_admin_all"
   with check (public.is_admin());
 
 -- ============================================================================
--- 6. Storage Bucket (`site-assets`) & Policies
+-- 6. Blog Engagement Tables (`blog_reactions`, `blog_comments`) & RPCs
+-- ============================================================================
+
+create table if not exists public.blog_reactions (
+  id uuid primary key default gen_random_uuid(),
+  entry_slug text not null check (char_length(trim(entry_slug)) between 1 and 200),
+  voter_hash text not null check (char_length(trim(voter_hash)) between 16 and 128),
+  created_at timestamptz not null default now(),
+  unique (entry_slug, voter_hash)
+);
+
+create index if not exists idx_blog_reactions_slug
+  on public.blog_reactions (entry_slug);
+
+alter table public.blog_reactions enable row level security;
+
+drop policy if exists "blog_reactions_admin_all" on public.blog_reactions;
+create policy "blog_reactions_admin_all"
+  on public.blog_reactions
+  for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+create table if not exists public.blog_comments (
+  id uuid primary key default gen_random_uuid(),
+  entry_slug text not null check (char_length(trim(entry_slug)) between 1 and 200),
+  author_name text not null check (char_length(trim(author_name)) between 1 and 80),
+  body text not null check (char_length(trim(body)) between 2 and 2000),
+  status text not null default 'pending' check (status in ('approved', 'pending')),
+  ip_hash text not null check (char_length(trim(ip_hash)) between 16 and 128),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_blog_comments_slug_status_created
+  on public.blog_comments (entry_slug, status, created_at asc);
+
+create index if not exists idx_blog_comments_created_desc
+  on public.blog_comments (created_at desc);
+
+create index if not exists idx_blog_comments_ip_created
+  on public.blog_comments (ip_hash, created_at desc);
+
+alter table public.blog_comments enable row level security;
+
+drop policy if exists "blog_comments_public_select" on public.blog_comments;
+create policy "blog_comments_public_select"
+  on public.blog_comments
+  for select
+  using (status = 'approved');
+
+drop policy if exists "blog_comments_admin_all" on public.blog_comments;
+create policy "blog_comments_admin_all"
+  on public.blog_comments
+  for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+create or replace function public.get_blog_reactions_summary(
+  p_entry_slug text,
+  p_voter_hash text default null
+)
+returns table (
+  thumbs_up_count bigint,
+  liked boolean
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_slug text := trim(coalesce(p_entry_slug, ''));
+  v_voter text := nullif(trim(coalesce(p_voter_hash, '')), '');
+begin
+  if v_slug = '' then
+    return query select 0::bigint, false;
+    return;
+  end if;
+
+  return query
+  select
+    (select count(*)::bigint from public.blog_reactions br where br.entry_slug = v_slug) as thumbs_up_count,
+    (
+      v_voter is not null
+      and exists (
+        select 1
+        from public.blog_reactions br
+        where br.entry_slug = v_slug
+          and br.voter_hash = v_voter
+      )
+    ) as liked;
+end;
+$$;
+
+create or replace function public.toggle_blog_reaction(
+  p_entry_slug text,
+  p_voter_hash text
+)
+returns table (
+  thumbs_up_count bigint,
+  liked boolean
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_slug text := trim(coalesce(p_entry_slug, ''));
+  v_voter text := trim(coalesce(p_voter_hash, ''));
+  v_article_exists boolean := false;
+  v_liked boolean := false;
+begin
+  if v_slug = '' or char_length(v_slug) > 200 then
+    raise exception 'article_not_found' using errcode = 'P0002';
+  end if;
+
+  if char_length(v_voter) < 16 or char_length(v_voter) > 128 then
+    raise exception 'invalid_voter' using errcode = '22023';
+  end if;
+
+  select (
+    exists (
+      select 1 from public.entries e
+      where e.slug = v_slug and e.type = 'note' and e.published = true
+    )
+    or exists (
+      select 1 from public.notes n
+      where n.slug = v_slug and n.published = true
+    )
+  ) into v_article_exists;
+
+  if not v_article_exists then
+    raise exception 'article_not_found' using errcode = 'P0002';
+  end if;
+
+  delete from public.blog_reactions
+  where entry_slug = v_slug
+    and voter_hash = v_voter;
+
+  if found then
+    v_liked := false;
+  else
+    insert into public.blog_reactions (entry_slug, voter_hash)
+    values (v_slug, v_voter)
+    on conflict (entry_slug, voter_hash) do nothing;
+    v_liked := true;
+  end if;
+
+  return query
+  select
+    (select count(*)::bigint from public.blog_reactions br where br.entry_slug = v_slug) as thumbs_up_count,
+    v_liked as liked;
+end;
+$$;
+
+create or replace function public.submit_blog_comment(
+  p_entry_slug text,
+  p_author_name text,
+  p_body text,
+  p_ip_hash text
+)
+returns table (
+  id uuid,
+  entry_slug text,
+  author_name text,
+  body text,
+  status text,
+  created_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_slug text := trim(coalesce(p_entry_slug, ''));
+  v_name text := trim(coalesce(p_author_name, ''));
+  v_body text := trim(coalesce(p_body, ''));
+  v_ip text := trim(coalesce(p_ip_hash, ''));
+  v_article_exists boolean := false;
+  v_ip_recent bigint := 0;
+  v_global_recent bigint := 0;
+  v_status text := 'pending';
+begin
+  if v_slug = '' or char_length(v_slug) > 200 then
+    raise exception 'article_not_found' using errcode = 'P0002';
+  end if;
+
+  if char_length(v_name) < 1 or char_length(v_name) > 80 then
+    raise exception 'invalid_author_name' using errcode = '22023';
+  end if;
+
+  if char_length(v_body) < 2 or char_length(v_body) > 2000 then
+    raise exception 'invalid_comment_body' using errcode = '22023';
+  end if;
+
+  if char_length(v_ip) < 16 or char_length(v_ip) > 128 then
+    raise exception 'invalid_ip_hash' using errcode = '22023';
+  end if;
+
+  select (
+    exists (
+      select 1 from public.entries e
+      where e.slug = v_slug and e.type = 'note' and e.published = true
+    )
+    or exists (
+      select 1 from public.notes n
+      where n.slug = v_slug and n.published = true
+    )
+  ) into v_article_exists;
+
+  if not v_article_exists then
+    raise exception 'article_not_found' using errcode = 'P0002';
+  end if;
+
+  -- Serialize rate-limit accounting to prevent concurrent bursts bypassing the 3/hour cap.
+  perform pg_advisory_xact_lock(hashtext('blog_comments_rate_limit'));
+
+  select count(*) into v_ip_recent
+  from public.blog_comments bc
+  where bc.ip_hash = v_ip
+    and bc.created_at >= now() - interval '1 hour';
+
+  if v_ip_recent >= 5 then
+    raise exception 'rate_limited' using errcode = 'P0001';
+  end if;
+
+  select count(*) into v_global_recent
+  from public.blog_comments bc
+  where bc.created_at >= now() - interval '1 hour';
+
+  v_status := case when v_global_recent < 3 then 'approved' else 'pending' end;
+
+  return query
+  insert into public.blog_comments (entry_slug, author_name, body, status, ip_hash)
+  values (v_slug, v_name, v_body, v_status, v_ip)
+  returning
+    blog_comments.id,
+    blog_comments.entry_slug,
+    blog_comments.author_name,
+    blog_comments.body,
+    blog_comments.status,
+    blog_comments.created_at;
+end;
+$$;
+
+-- ============================================================================
+-- 7. Storage Bucket (`site-assets`) & Policies
 -- ============================================================================
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -517,7 +763,7 @@ create policy "site_assets_admin_delete"
   using (bucket_id = 'site-assets' and public.is_admin());
 
 -- ============================================================================
--- 7. Explicit Role Privileges (RLS remains the row-level enforcement boundary)
+-- 8. Explicit Role Privileges (RLS remains the row-level enforcement boundary)
 -- ============================================================================
 
 grant usage on schema public to anon, authenticated;
@@ -525,7 +771,17 @@ grant usage on schema public to anon, authenticated;
 grant select on all tables in schema public to anon;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 
+-- Tighten public engagement tables: never expose voter_hash or ip_hash to anon,
+-- and force all anonymous writes through SECURITY DEFINER RPC functions.
+revoke all on public.blog_reactions from anon;
+revoke all on public.blog_comments from anon;
+grant select (id, entry_slug, author_name, body, status, created_at)
+  on public.blog_comments to anon;
+
 grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.get_blog_reactions_summary(text, text) to anon, authenticated;
+grant execute on function public.toggle_blog_reaction(text, text) to anon, authenticated;
+grant execute on function public.submit_blog_comment(text, text, text, text) to anon, authenticated;
 
 alter default privileges in schema public
   grant select on tables to anon;

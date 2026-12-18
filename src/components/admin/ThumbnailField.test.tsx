@@ -101,4 +101,29 @@ describe("ThumbnailField (Story 15 — Edit/Crop existing thumbnail as primary a
     await user.click(screen.getByRole("button", { name: "Save Framing" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("removes an existing photo via a Remove photo button (no checkbox) with one-click Undo", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <ThumbnailField currentImageUrl="https://example.supabase.co/storage/v1/object/public/site-assets/entries/cover.jpg" />
+    );
+
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Remove photo/i }));
+
+    expect(screen.queryByAltText("Image preview")).not.toBeInTheDocument();
+    expect(
+      container.querySelector('input[name="remove_image"]')
+    ).toHaveValue("on");
+    expect(
+      screen.getByText(/Current photo will be removed when you save/i)
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Undo/i }));
+    expect(screen.getByAltText("Image preview")).toBeInTheDocument();
+    expect(
+      container.querySelector('input[name="remove_image"]')
+    ).not.toBeInTheDocument();
+  });
 });

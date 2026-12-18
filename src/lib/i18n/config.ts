@@ -22,6 +22,7 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 export type NavKey =
   | "home"
   | "about"
+  | "blog"
   | "projects"
   | "research"
   | "news"
@@ -33,10 +34,11 @@ export interface NavItem {
   segment: string;
 }
 
-/** Primary nav items. Re-add projects/notes here once published entries exist. */
+/** Primary nav items. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { key: "home", segment: "" },
   { key: "about", segment: "/about" },
+  { key: "blog", segment: "/blog" },
   { key: "research", segment: "/research" },
   { key: "news", segment: "/news" },
   { key: "cv", segment: "/cv" },

@@ -8,7 +8,11 @@ import {
   SEED_PROJECTS,
   SEED_PUBLICATIONS,
 } from "@/lib/content/seed";
-import { EMPTY_PROFILE, type SiteProfile } from "@/lib/content/types";
+import {
+  DEFAULT_CALENDAR_URL,
+  EMPTY_PROFILE,
+  type SiteProfile,
+} from "@/lib/content/types";
 
 const TEST_PROFILE: SiteProfile = {
   ...EMPTY_PROFILE,
@@ -25,7 +29,7 @@ import { ResearchList } from "./ResearchList";
 import { ProjectsList } from "./ProjectsList";
 
 describe("Landing page components", () => {
-  it("renders intro bio, callout, email link, and photo placeholder when headshotUrl is null", () => {
+  it("renders intro bio, callout, email link, 'or' connector, quick-chat badge, and photo placeholder when headshotUrl is null", () => {
     const dict = getDictionary("en");
     render(
       <LandingIntro locale="en" profile={TEST_PROFILE} dictionary={dict} />
@@ -40,6 +44,79 @@ describe("Landing page components", () => {
     expect(
       screen.getByRole("link", { name: "guilherme.morettti@gmail.com" })
     ).toHaveAttribute("href", "mailto:guilherme.morettti@gmail.com");
+    expect(screen.getByText("or")).toBeInTheDocument();
+    const chatLink = screen.getByRole("link", {
+      name: "Open for a quick chat",
+    });
+    expect(chatLink).toHaveAttribute("href", DEFAULT_CALENDAR_URL);
+    expect(chatLink).toHaveAttribute("target", "_blank");
+    expect(chatLink).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("localizes the quick-chat badge and connector in PT and ES and respects editable calendarUrl", () => {
+    const { rerender } = render(
+      <LandingIntro
+        locale="pt"
+        profile={{
+          ...TEST_PROFILE,
+          calendarUrl: "https://cal.com/guimoretti",
+        }}
+        dictionary={getDictionary("pt")}
+      />
+    );
+
+    expect(screen.getByText("ou")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Aberto para um bate-papo" })
+    ).toHaveAttribute("href", "https://cal.com/guimoretti");
+
+    rerender(
+      <LandingIntro
+        locale="es"
+        profile={{
+          ...TEST_PROFILE,
+          calendarUrl: "https://cal.com/guimoretti",
+        }}
+        dictionary={getDictionary("es")}
+      />
+    );
+
+    expect(screen.getByText("o")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Abierto a una charla rápida" })
+    ).toHaveAttribute("href", "https://cal.com/guimoretti");
+  });
+
+  it("handles empty calendarUrl or email cleanly without dangling 'or' connector", () => {
+    const dict = getDictionary("en");
+    const { rerender } = render(
+      <LandingIntro
+        locale="en"
+        profile={{ ...TEST_PROFILE, calendarUrl: null }}
+        dictionary={dict}
+      />
+    );
+
+    expect(
+      screen.getByRole("link", { name: "guilherme.morettti@gmail.com" })
+    ).toBeInTheDocument();
+    expect(screen.queryByText("or")).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: "Open for a quick chat" })
+    ).toBeNull();
+
+    rerender(
+      <LandingIntro
+        locale="en"
+        profile={{ ...TEST_PROFILE, email: "", calendarUrl: DEFAULT_CALENDAR_URL }}
+        dictionary={dict}
+      />
+    );
+
+    expect(screen.queryByText("or")).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Open for a quick chat" })
+    ).toHaveAttribute("href", DEFAULT_CALENDAR_URL);
   });
 
   it("renders inline **bold** segments safely as <strong> in LandingIntro", () => {

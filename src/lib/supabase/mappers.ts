@@ -17,7 +17,7 @@ import type {
   ThumbnailFrame,
   UnifiedEntry,
 } from "@/lib/content/types";
-import { ENTRY_TYPES } from "@/lib/content/types";
+import { DEFAULT_CALENDAR_URL, ENTRY_TYPES } from "@/lib/content/types";
 import { normalizeThumbnailFrame } from "@/lib/content/thumbnail-frame";
 
 function toLocalizedString(value: unknown): LocalizedString {
@@ -71,6 +71,10 @@ export function mapProfileRow(row: Record<string, unknown>): SiteProfile {
     extendedBio: toLocalizedString(row.extended_bio),
     callout: toLocalizedString(row.callout),
     email: String(row.email ?? ""),
+    calendarUrl:
+      "calendar_url" in row
+        ? (toOptionalString(row.calendar_url) ?? null)
+        : DEFAULT_CALENDAR_URL,
     headshotUrl: toOptionalString(row.headshot_url) ?? null,
     cvPdfUrl: toOptionalString(row.cv_pdf_url) ?? null,
     linkedinUrl: String(row.linkedin_url ?? ""),
@@ -453,10 +457,15 @@ export function entryToNote(entry: UnifiedEntry): NoteItem {
     id: entry.id,
     slug: entry.slug ?? entry.id,
     date: entry.date,
-    topic: entry.metadata.topic ?? { en: "Note" },
+    topic: entry.metadata.topic ?? { en: "Blog" },
     title: entry.title,
     excerpt: entry.summary,
     body: entry.metadata.body ?? entry.summary,
+    featured: entry.featured,
+    imageUrl: entry.imageUrl,
+    thumbnailFrame: entry.metadata.thumbnailFrame,
+    galleryImages: entry.metadata.galleryImages,
+    relatedLinks: entry.metadata.relatedLinks,
     published: entry.published,
   };
 }

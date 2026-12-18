@@ -11,6 +11,7 @@ import {
 } from "@/lib/content/types";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
+import { SiteShellChrome } from "./SiteShellChrome";
 
 interface SiteShellProps {
   locale: Locale;
@@ -26,44 +27,39 @@ export function SiteShell({
   const dictionary = getDictionary(locale);
   const headline =
     resolveLocalizedText(profile.headline, locale) || dictionary.site.headline;
+  const calendarUrl =
+    profile.calendarUrl === undefined
+      ? DEFAULT_CALENDAR_URL
+      : (profile.calendarUrl ?? undefined);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--color-bg)] text-[var(--color-text)]">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[var(--color-primary)] focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
-      >
-        {dictionary.a11y.skipToContent}
-      </a>
-
-      <SiteHeader
-        locale={locale}
-        dictionary={dictionary}
-        headline={headline}
-        email={profile.email}
-        calendarUrl={DEFAULT_CALENDAR_URL}
-        linkedinUrl={profile.linkedinUrl}
-        githubUrl={profile.githubUrl}
-        orcidUrl={profile.orcidUrl}
-        scholarUrl={profile.scholarUrl}
-      />
-
-      <main
-        id="main-content"
-        className="mx-auto w-full max-w-[1200px] flex-1 px-6 py-12 sm:px-12 md:py-16"
-      >
-        {children}
-      </main>
-
-      <SiteFooter
-        dictionary={dictionary}
-        email={profile.email}
-        calendarUrl={DEFAULT_CALENDAR_URL}
-        linkedinUrl={profile.linkedinUrl}
-        githubUrl={profile.githubUrl}
-        orcidUrl={profile.orcidUrl}
-        scholarUrl={profile.scholarUrl}
-      />
-    </div>
+    <SiteShellChrome
+      skipToContentLabel={dictionary.a11y.skipToContent}
+      header={
+        <SiteHeader
+          locale={locale}
+          dictionary={dictionary}
+          headline={headline}
+          email={profile.email}
+          linkedinUrl={profile.linkedinUrl}
+          githubUrl={profile.githubUrl}
+          orcidUrl={profile.orcidUrl}
+          scholarUrl={profile.scholarUrl}
+        />
+      }
+      footer={
+        <SiteFooter
+          dictionary={dictionary}
+          email={profile.email}
+          calendarUrl={calendarUrl}
+          linkedinUrl={profile.linkedinUrl}
+          githubUrl={profile.githubUrl}
+          orcidUrl={profile.orcidUrl}
+          scholarUrl={profile.scholarUrl}
+        />
+      }
+    >
+      {children}
+    </SiteShellChrome>
   );
 }

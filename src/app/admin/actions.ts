@@ -1,6 +1,13 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getSiteUrl } from "@/lib/seo";
+import {
+  buildOAuthCallbackUrl,
+  getAdminOAuthProvider,
+  resolveRequestOrigin,
+} from "@/lib/supabase/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -8,10 +15,13 @@ export interface LoginActionState {
   error: string | null;
 }
 
-export async function signInAdmin(
+export async function signInWithOAuthAdmin(
   _prevState: LoginActionState,
-  formData: FormData
+  _formData: FormData
 ): Promise<LoginActionState> {
+  void _prevState;
+  void _formData;
+
   if (!isSupabaseConfigured()) {
     return {
       error:
@@ -19,26 +29,25 @@ export async function signInAdmin(
     };
   }
 
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-  const password = String(formData.get("password") ?? "");
-
-  if (!email || !password) {
-    return { error: "Please enter both email and password." };
-  }
+  const provider = getAdminOAuthProvider();
+  const origin = resolveRequestOrigin(await headers(), getSiteUrl());
+  const redirectTo = buildOAuthCallbackUrl(origin);
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: {
+      redirectTo,
+    },
   });
 
-  if (error) {
-    return { error: "Invalid email or password." };
+  if (error || !data?.url) {
+    return {
+      error: "Unable to start sign-in. Please verify OAuth provider configuration.",
+    };
   }
 
-  redirect("/admin");
+  redirect(data.url);
 }
 
 export async function signOutAdmin() {
