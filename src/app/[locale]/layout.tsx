@@ -24,6 +24,7 @@ import {
   buildMetaDescription,
   buildPersonJsonLd,
   getSiteUrl,
+  SITE_ICON_PATH,
   serializeJsonLd,
 } from "@/lib/seo";
 import { SiteShell } from "@/components/layout/SiteShell";
@@ -87,12 +88,6 @@ export async function generateMetadata({
   const publicHeadshot = profile.headshotUrl
     ? `${siteUrl}/api/headshot`
     : undefined;
-  const fallbackIcon =
-    "data:image/svg+xml," +
-    encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0f766e"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="26" font-weight="700">GM</text></svg>'
-    );
-  const siteIconUrl = profile.headshotUrl ? "/api/headshot" : fallbackIcon;
 
   return {
     metadataBase: new URL(siteUrl),
@@ -102,9 +97,9 @@ export async function generateMetadata({
     },
     ...(description ? { description } : {}),
     icons: {
-      icon: [{ url: siteIconUrl }],
-      shortcut: [siteIconUrl],
-      apple: [{ url: siteIconUrl }],
+      icon: [{ url: SITE_ICON_PATH }],
+      shortcut: [SITE_ICON_PATH],
+      apple: [{ url: SITE_ICON_PATH }],
     },
     alternates: buildLocaleAlternates("", locale, siteUrl),
     openGraph: {

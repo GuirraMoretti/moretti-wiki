@@ -37,7 +37,8 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/favicon.ico",
-        destination: "/api/headshot",
+        // Keep in sync with SITE_ICON_PATH in src/lib/seo.ts.
+        destination: "/api/assets/signature/photo.jpg",
       },
     ];
   },

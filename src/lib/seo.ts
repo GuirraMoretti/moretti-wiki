@@ -65,6 +65,9 @@ export function buildMetaDescription(
   return `${cut.replace(/[,;:\-—–\s]+$/, "")}…`;
 }
 
+/** Site icon (tab/favicon): the studio photo also used in the email signature. */
+export const SITE_ICON_PATH = "/api/assets/signature/photo.jpg";
+
 export function getSiteUrl(
   env: Record<string, string | undefined> = process.env
 ): string {

@@ -5,6 +5,7 @@ import {
   Source_Sans_3,
   Source_Serif_4,
 } from "next/font/google";
+import { SITE_ICON_PATH } from "@/lib/seo";
 import "../globals.css";
 
 const sourceSans = Source_Sans_3({
@@ -35,9 +36,9 @@ export const metadata: Metadata = {
     template: "%s | Admin",
   },
   icons: {
-    icon: [{ url: "/api/headshot" }],
-    shortcut: ["/api/headshot"],
-    apple: [{ url: "/api/headshot" }],
+    icon: [{ url: SITE_ICON_PATH }],
+    shortcut: [SITE_ICON_PATH],
+    apple: [{ url: SITE_ICON_PATH }],
   },
   robots: {
     index: false,

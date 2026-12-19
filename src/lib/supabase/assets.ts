@@ -7,6 +7,7 @@ export const ALLOWED_ASSET_FOLDERS = new Set([
   "news",
   "publications",
   "projects",
+  "signature",
 ]);
 
 const SAFE_SEGMENT_RE = /^[a-zA-Z0-9._-]+$/;

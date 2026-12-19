@@ -40,6 +40,10 @@ describe("validateAssetProxySegments", () => {
       "profile",
       "cv-123.pdf",
     ]);
+    expect(validateAssetProxySegments(["signature", "photo.jpg"])).toEqual([
+      "signature",
+      "photo.jpg",
+    ]);
   });
 
   it("rejects dot segments, backslashes, unknown top-level folders, and malformed characters fail-closed", () => {

@@ -11,6 +11,7 @@ const ADMIN_NAV_ITEMS = [
   { label: "Blog", href: "/admin/blog" },
   { label: "Feed", href: "/admin/feed" },
   { label: "Comments", href: "/admin/comments" },
+  { label: "Signature", href: "/admin/signature" },
 ] as const;
 
 interface AdminShellProps {
