@@ -37,3 +37,20 @@ As a visitor and site owner, I want an inviting, discreet, context-rich "Schedul
 - **Both `profile.email` and `calendarUrl` Empty:** The bottom action row (and its top divider) are omitted cleanly; only `profile.callout` renders.
 - **External Link Security:** The quick-chat anchor always includes `target="_blank"` and `rel="noopener noreferrer"`.
 - **Lint & Test Hygiene:** Unused `Calendar` icon import and unused `calendarUrl` prop handling in `SiteHeader` are cleaned up cleanly so `tsc --noEmit`, `eslint`, `vitest`, and `next build` pass with zero warnings/errors.
+
+---
+
+## Patch 19.1 — `/agenda` Calendar Shortcut
+
+### Story
+As the site owner, I want a short, shareable `/agenda` URL that sends people straight to the scheduling calendar link I configured in `/admin/profile`.
+
+### Normal Cases
+- `GET /agenda` responds `307 Temporary Redirect` with `Location` set to `site_profile.calendar_url` (the admin "Scheduling / Calendar URL").
+- Updating `calendar_url` in `/admin/profile` changes the `/agenda` target after revalidation (≤ 60s), with no code change.
+- `/agenda` is a static route and takes precedence over the `[locale]` dynamic segment.
+
+### Edge Cases
+- **No fallback:** When `calendar_url` is unset, `null` or blank, `/agenda` does **not** redirect to `DEFAULT_CALENDAR_URL`; it responds `404 "Calendar link not configured."`.
+- **Open-redirect safety:** A stored value that is malformed or not `https:` (e.g. `http://…`, `javascript:…`) responds `404` instead of redirecting.
+- **Supabase unavailable:** `getSiteProfile()` returns `EMPTY_PROFILE` (no `calendarUrl`), so `/agenda` responds `404`.

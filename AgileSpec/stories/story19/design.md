@@ -38,3 +38,17 @@ After iterating through interactive HTML prototypes (`story19-prototypes.html` a
   - Verify localized PT (`"ou"`, `"Aberto para um bate-papo"`) and ES (`"o"`, `"Abierto a una charla rápida"`) copy.
   - Verify edge cases: empty `calendarUrl` omits `"or"` and the badge; empty `email` omits `"or"` and `mailto:`; both empty omits the action row cleanly.
 - Verification gate: `npm test && npm run typecheck && npm run lint && npm run build`.
+
+## 3. Patch 19.1 — `/agenda` Calendar Shortcut
+
+### A. Resolver (`src/lib/content/calendar.ts`)
+- `resolveCalendarRedirectUrl(profile)` returns the trimmed `profile.calendarUrl` only if it parses as an absolute `https:` URL; otherwise `null`. No `DEFAULT_CALENDAR_URL` fallback — the admin link is the single source of truth.
+
+### B. Route Handler (`src/app/agenda/route.ts`)
+- `GET` loads `getSiteProfile()` (`revalidate = 60`, matching `/resume.pdf`) and returns `NextResponse.redirect(target, 307)`, or `404 "Calendar link not configured."` when the resolver returns `null`.
+
+### C. Tests (`src/lib/content/calendar.test.ts`)
+- Configured https URL is returned as-is.
+- Unset / `null` / blank → `null`.
+- Non-https / `javascript:` / malformed → `null`.
+- Verification gate: `npm test && npm run typecheck && npm run lint`, plus `curl -I /agenda` on `next dev` → `307` to the admin calendar link.
