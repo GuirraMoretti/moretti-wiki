@@ -157,6 +157,7 @@ export function buildEntryPayload(
       const body = parseLocalizedField(formData, "meta_body");
       metadata.topic = topic.en ? topic : { en: "Note" };
       metadata.body = body.en ? body : summary.en ? summary : title;
+      if (formData.get("ai_assisted") === "on") metadata.ai_assisted = true;
       break;
     }
     case "honor": {

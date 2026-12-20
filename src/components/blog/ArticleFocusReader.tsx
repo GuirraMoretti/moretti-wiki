@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ChevronLeft, Moon, Sun } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, Moon, Sparkles, Sun } from "lucide-react";
 import { buildLocalizedHref, type Locale } from "@/lib/i18n/config";
 import {
   resolveLocalizedText,
@@ -177,6 +177,19 @@ export function ArticleFocusReader({
           closeImageLabel={dictionary.blog.closeImage}
           clickToZoomLabel={dictionary.blog.clickToZoom}
         />
+
+        {post.aiAssisted && (
+          <aside
+            className={`mt-12 flex items-start gap-2.5 border-t pt-6 font-sans text-sm leading-relaxed ${
+              dark
+                ? "border-[#2c2c2c] text-[#8a8a8a]"
+                : "border-[#dddddd] text-[#666666]"
+            }`}
+          >
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <p className="m-0">{dictionary.blog.aiAssistedNote}</p>
+          </aside>
+        )}
 
         {/* Optional Related Links */}
         {validRelatedLinks.length > 0 && (

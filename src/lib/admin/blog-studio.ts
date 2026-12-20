@@ -38,6 +38,7 @@ export interface BlogDraftSnapshot {
   date: string;
   featured: boolean;
   showInNews: boolean;
+  aiAssisted?: boolean;
   savedAt: number;
 }
 
@@ -53,6 +54,7 @@ export interface BuildBlogDraftInput {
   date: string;
   featured: boolean;
   showInNews: boolean;
+  aiAssisted?: boolean;
   imageUrl: string | null;
   thumbnailFrame?: ThumbnailFrame;
   galleryImages?: string[];
@@ -270,6 +272,7 @@ export function readLocalDraft(postId: string | null): BlogDraftSnapshot | null 
       date: typeof parsed.date === "string" ? parsed.date : currentUtcYearMonth(),
       featured: Boolean(parsed.featured),
       showInNews: Boolean(parsed.showInNews),
+      ...(parsed.aiAssisted === true ? { aiAssisted: true } : {}),
       savedAt: parsed.savedAt,
     };
   } catch {
@@ -390,6 +393,10 @@ export function buildBlogDraftPayload(
 
   if (input.thumbnailFrame && input.imageUrl) {
     metadata.thumbnail_frame = normalizeThumbnailFrame(input.thumbnailFrame);
+  }
+
+  if (input.aiAssisted) {
+    metadata.ai_assisted = true;
   }
 
   return {

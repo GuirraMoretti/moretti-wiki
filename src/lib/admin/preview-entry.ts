@@ -96,6 +96,7 @@ export function buildPreviewEntry(
       const body = parseLocalizedField(formData, "meta_body");
       metadata.topic = hasAnyLocale(topic) ? topic : { en: "Note" };
       metadata.body = hasAnyLocale(body) ? body : summary;
+      if (formData.get("ai_assisted") === "on") metadata.aiAssisted = true;
       break;
     }
     case "honor": {

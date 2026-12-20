@@ -52,6 +52,7 @@ import {
 } from "@/lib/blog/reading-time";
 import { EditorialMarkdown } from "@/components/blog/EditorialMarkdown";
 import { ThumbnailField } from "@/components/admin/ThumbnailField";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 interface BlogStudioEditorProps {
   initialPost: UnifiedEntry | null;
@@ -75,6 +76,9 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
   const [featured, setFeatured] = useState(initialPost?.featured ?? false);
   const [showInNews, setShowInNews] = useState(
     initialPost?.showInNews ?? false
+  );
+  const [aiAssisted, setAiAssisted] = useState(
+    initialPost?.metadata.aiAssisted ?? false
   );
   const [published, setPublished] = useState(initialPost?.published ?? false);
   const [coverImageUrl, setCoverImageUrl] = useState<string | null>(
@@ -139,6 +143,7 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
         date,
         featured,
         showInNews,
+        aiAssisted,
         savedAt: Date.now(),
       });
     }, 600);
@@ -154,6 +159,7 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
     date,
     featured,
     showInNews,
+    aiAssisted,
   ]);
 
   // Warn before closing tab with unsaved changes.
@@ -199,6 +205,8 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
         else fd.delete("featured");
         if (showInNews) fd.set("show_in_news", "on");
         else fd.delete("show_in_news");
+        if (aiAssisted) fd.set("ai_assisted", "on");
+        else fd.delete("ai_assisted");
 
         fd.delete("gallery_url");
         for (const url of trackedGalleryUrls) {
@@ -257,6 +265,7 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
       date,
       featured,
       showInNews,
+      aiAssisted,
       trackedGalleryUrls,
       router,
     ]
@@ -381,6 +390,7 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
     setDate(recoveryBackup.date);
     setFeatured(recoveryBackup.featured);
     setShowInNews(recoveryBackup.showInNews);
+    setAiAssisted(Boolean(recoveryBackup.aiAssisted));
     setRecoveryBackup(null);
     setDirty(true);
     setStatusMessage("Restored unsaved local draft.");
@@ -883,6 +893,12 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
                 </p>
               )}
             </div>
+
+            {aiAssisted && (
+              <p className="mt-12 border-t border-[#dddddd] pt-6 font-sans text-sm leading-relaxed text-[#666666]">
+                {getDictionary("en").blog.aiAssistedNote}
+              </p>
+            )}
           </article>
         </section>
 
@@ -1007,6 +1023,24 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
                     }}
                   />
                   <span>Also show in Recent News</span>
+                </label>
+
+                <label className="flex cursor-pointer items-start gap-2.5 font-medium">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={aiAssisted}
+                    onChange={(e) => {
+                      setAiAssisted(e.target.checked);
+                      markDirty();
+                    }}
+                  />
+                  <span>
+                    Written with AI assistance
+                    <span className="block text-xs font-normal text-[var(--color-muted)]">
+                      Shows a disclosure note at the end of the article.
+                    </span>
+                  </span>
                 </label>
               </div>
 

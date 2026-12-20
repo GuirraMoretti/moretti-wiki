@@ -91,6 +91,7 @@ export interface Dictionary {
     toggleTheme: string;
     closeImage: string;
     relatedLinks: string;
+    aiAssistedNote: string;
     clickToZoom: string;
     enjoyedReading: string;
     thumbsUpLabel: string;
@@ -253,6 +254,8 @@ const EN_DICTIONARY: Dictionary = {
     toggleTheme: "Toggle reading theme",
     closeImage: "Close image preview",
     relatedLinks: "Related Links",
+    aiAssistedNote:
+      "This article was written with AI assistance. The ideas, research and final edit are the author's own.",
     clickToZoom: "Click image to zoom",
     enjoyedReading: "Did you enjoy reading this?",
     thumbsUpLabel: "Thumbs up",
@@ -409,6 +412,8 @@ const PT_DICTIONARY: PartialDictionary = {
     toggleTheme: "Alternar tema de leitura",
     closeImage: "Fechar imagem",
     relatedLinks: "Links Relacionados",
+    aiAssistedNote:
+      "Este artigo foi escrito com assistência de IA. As ideias, a pesquisa e a edição final são do autor.",
     clickToZoom: "Clique para ampliar",
     enjoyedReading: "Curtiu a leitura?",
     thumbsUpLabel: "Curtir artigo",
@@ -565,6 +570,8 @@ const ES_DICTIONARY: PartialDictionary = {
     toggleTheme: "Cambiar tema de lectura",
     closeImage: "Cerrar imagen",
     relatedLinks: "Enlaces Relacionados",
+    aiAssistedNote:
+      "Este artículo se escribió con asistencia de IA. Las ideas, la investigación y la edición final son del autor.",
     clickToZoom: "Haz clic para ampliar",
     enjoyedReading: "¿Disfrutaste la lectura?",
     thumbsUpLabel: "Me gusta",

@@ -207,6 +207,7 @@ export async function saveBlogPostAction(
     date: String(formData.get("date") ?? ""),
     featured: formData.get("featured") === "on",
     showInNews: formData.get("show_in_news") === "on",
+    aiAssisted: formData.get("ai_assisted") === "on",
     imageUrl: currentImageUrl,
     thumbnailFrame,
     galleryImages: mergedGallery,

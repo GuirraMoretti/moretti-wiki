@@ -299,6 +299,8 @@ function mapEntryMetadata(raw: unknown): EntryMetadata {
   );
   if (thumbnailFrame) result.thumbnailFrame = thumbnailFrame;
 
+  if ((meta.ai_assisted ?? meta.aiAssisted) === true) result.aiAssisted = true;
+
   return result;
 }
 
@@ -467,6 +469,7 @@ export function entryToNote(entry: UnifiedEntry): NoteItem {
     thumbnailFrame: entry.metadata.thumbnailFrame,
     galleryImages: entry.metadata.galleryImages,
     relatedLinks: entry.metadata.relatedLinks,
+    aiAssisted: entry.metadata.aiAssisted,
     published: entry.published,
   };
 }

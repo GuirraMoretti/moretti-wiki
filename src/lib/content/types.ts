@@ -175,6 +175,7 @@ export interface NoteItem {
   thumbnailFrame?: ThumbnailFrame;
   galleryImages?: string[];
   relatedLinks?: RelatedLink[];
+  aiAssisted?: boolean;
   published: boolean;
 }
 
@@ -204,6 +205,7 @@ export interface EntryMetadata {
   galleryImages?: string[];
   relatedLinks?: RelatedLink[];
   thumbnailFrame?: ThumbnailFrame;
+  aiAssisted?: boolean;
 }
 
 export interface UnifiedEntry {

@@ -602,6 +602,14 @@ export function FeedManager({
 
           {selectedType === "note" && (
             <div className="space-y-4 border-t border-[var(--color-border)] pt-4">
+              <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[var(--color-heading)]">
+                <input
+                  type="checkbox"
+                  name="ai_assisted"
+                  defaultChecked={editingEntry?.metadata.aiAssisted ?? false}
+                />
+                <span>Written with AI assistance</span>
+              </label>
               <label className="block space-y-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">
                 <span>URL Slug (auto-generated if blank)</span>
                 <input
