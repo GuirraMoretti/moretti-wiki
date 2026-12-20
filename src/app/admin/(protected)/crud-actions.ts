@@ -148,6 +148,7 @@ export async function saveProfileAction(
   const headline = parseLocalizedField(formData, "headline");
   const bio = parseLocalizedField(formData, "bio");
   const extendedBio = parseLocalizedField(formData, "extended_bio");
+  const researchIntro = parseLocalizedField(formData, "research_intro");
   const callout = parseLocalizedField(formData, "callout");
 
   if (!fullName || !email || !headline.en || !bio.en) {
@@ -246,6 +247,7 @@ export async function saveProfileAction(
     headline,
     bio,
     extended_bio: extendedBio,
+    research_intro: researchIntro,
     callout,
     headshot_url: headshotUrl,
     cv_pdf_url: cvPdfUrl,

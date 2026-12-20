@@ -335,6 +335,14 @@ export function ProfileEditorForm({ profile, action }: ProfileEditorFormProps) {
           rows={6}
         />
 
+        <LocalizedField
+          name="research_intro"
+          label="Research Page Intro (shown above publications; supports **bold**, [links](https://...), - bullets)"
+          defaultValue={profile.researchIntro ?? { en: "" }}
+          multiline
+          rows={6}
+        />
+
         <div className="pt-2">
           <button
             type="submit"

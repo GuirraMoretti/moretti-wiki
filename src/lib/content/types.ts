@@ -13,6 +13,7 @@ export interface SiteProfile {
   headline: LocalizedString;
   bio: LocalizedString;
   extendedBio: LocalizedString;
+  researchIntro?: LocalizedString;
   callout: LocalizedString;
   email: string;
   calendarUrl?: string | null;
@@ -33,6 +34,7 @@ export const EMPTY_PROFILE: SiteProfile = {
   headline: { en: "" },
   bio: { en: "" },
   extendedBio: { en: "" },
+  researchIntro: { en: "" },
   callout: { en: "" },
   email: "",
   headshotUrl: null,

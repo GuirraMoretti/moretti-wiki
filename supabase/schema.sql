@@ -49,6 +49,7 @@ create table if not exists public.site_profile (
   headline jsonb not null,
   bio jsonb not null,
   extended_bio jsonb not null,
+  research_intro jsonb not null default '{"en":""}'::jsonb,
   callout jsonb not null,
   email text not null,
   calendar_url text,

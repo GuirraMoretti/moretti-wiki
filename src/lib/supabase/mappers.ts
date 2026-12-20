@@ -69,6 +69,7 @@ export function mapProfileRow(row: Record<string, unknown>): SiteProfile {
     headline: toLocalizedString(row.headline),
     bio: toLocalizedString(row.bio),
     extendedBio: toLocalizedString(row.extended_bio),
+    researchIntro: toLocalizedString(row.research_intro),
     callout: toLocalizedString(row.callout),
     email: String(row.email ?? ""),
     calendarUrl:
