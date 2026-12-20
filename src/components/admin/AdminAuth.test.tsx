@@ -74,7 +74,7 @@ describe("AdminLoginForm & AdminShell", () => {
     ).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "View Site" })).toHaveAttribute(
       "href",
-      "/en"
+      "/"
     );
     expect(
       screen.getByRole("button", { name: "Sign out" })

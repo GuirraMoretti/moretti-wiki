@@ -47,7 +47,7 @@ const CLASSIC = `<table cellpadding="0" cellspacing="0" border="0" style="font-f
 <div style="font-size:17px;font-weight:bold;color:#2b3a4a;">Guilherme Lima Moretti</div>
 <div>Research interests: Software Product Management · Product Operations</div>
 <div>B.S. in Information Systems · Federal University of Ceará (UFC)</div>
-<div style="padding-top:6px;"><a href="https://www.guimoretti.tech/en/research" style="color:#2b3a4a;text-decoration:none;font-weight:bold;">guimoretti.tech/en/research</a></div>
+<div style="padding-top:6px;"><a href="https://www.guimoretti.tech/research" style="color:#2b3a4a;text-decoration:none;font-weight:bold;">guimoretti.tech/research</a></div>
 <div><a href="https://orcid.org/0009-0008-5660-810X" style="color:#555555;text-decoration:none;"><img src="${ORCID_ICON}" width="14" height="14" alt="ORCID" style="width:14px;height:14px;vertical-align:-3px;border:0;"> ORCID 0009-0008-5660-810X</a></div>
 </td>
 </tr>
@@ -59,7 +59,7 @@ const COMPACT = `<table cellpadding="0" cellspacing="0" border="0" style="font-f
 <td style="vertical-align:middle;">
 <div style="font-size:15px;font-weight:bold;color:#222222;">Guilherme Lima Moretti</div>
 <div>Research: Software Product Management · Product Operations</div>
-<div><a href="https://www.guimoretti.tech/en/research" style="color:#2b3a4a;text-decoration:none;font-weight:bold;">guimoretti.tech/en/research</a> <span style="color:#2b3a4a;">&nbsp;|&nbsp;</span> <a href="https://orcid.org/0009-0008-5660-810X" style="color:#555555;text-decoration:none;"><img src="${ORCID_ICON}" width="13" height="13" alt="ORCID" style="width:13px;height:13px;vertical-align:-3px;border:0;"> ORCID 0009-0008-5660-810X</a></div>
+<div><a href="https://www.guimoretti.tech/research" style="color:#2b3a4a;text-decoration:none;font-weight:bold;">guimoretti.tech/research</a> <span style="color:#2b3a4a;">&nbsp;|&nbsp;</span> <a href="https://orcid.org/0009-0008-5660-810X" style="color:#555555;text-decoration:none;"><img src="${ORCID_ICON}" width="13" height="13" alt="ORCID" style="width:13px;height:13px;vertical-align:-3px;border:0;"> ORCID 0009-0008-5660-810X</a></div>
 </td>
 </tr>
 </table>`;
@@ -113,7 +113,7 @@ describe("buildSignaturePlainText", () => {
         "Guilherme Lima Moretti",
         "Research interests: Software Product Management · Product Operations",
         "B.S. in Information Systems · Federal University of Ceará (UFC)",
-        "https://www.guimoretti.tech/en/research",
+        "https://www.guimoretti.tech/research",
         "ORCID: https://orcid.org/0009-0008-5660-810X",
       ].join("\n")
     );
@@ -121,7 +121,7 @@ describe("buildSignaturePlainText", () => {
       [
         "Guilherme Lima Moretti",
         "Research: Software Product Management · Product Operations",
-        "https://www.guimoretti.tech/en/research | ORCID: https://orcid.org/0009-0008-5660-810X",
+        "https://www.guimoretti.tech/research | ORCID: https://orcid.org/0009-0008-5660-810X",
       ].join("\n")
     );
   });
@@ -226,7 +226,7 @@ describe("editable content", () => {
     expect(classic).not.toContain("orcid");
     const compact = buildSignature({ layout: "compact", data });
     expect(compact).not.toContain("&nbsp;|&nbsp;");
-    expect(compact).toContain("guimoretti.tech/en/research</a></div>");
+    expect(compact).toContain("guimoretti.tech/research</a></div>");
     expect(buildSignaturePlainText({ layout: "compact", data })).toBe(
       [
         DEFAULT_SIGNATURE_DATA.name,

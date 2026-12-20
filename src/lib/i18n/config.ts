@@ -52,8 +52,15 @@ export function isActiveLocale(value: string): value is Locale {
   return (ACTIVE_LOCALES as readonly string[]).includes(value);
 }
 
-export function buildLocalizedHref(locale: Locale, segment: string): string {
-  return segment ? `/${locale}${segment}` : `/${locale}`;
+/**
+ * Public URLs have no locale prefix (the site is English-only): pages live at
+ * `/`, `/research`, ... and are rewritten internally to the `[locale]` routes
+ * in next.config.ts. `locale` is kept in the signature for the callers.
+ */
+export function buildLocalizedHref(_locale: Locale, segment: string): string {
+  void _locale;
+  if (!segment) return "/";
+  return segment.startsWith("/") ? segment : `/${segment}`;
 }
 
 export function localizePath(pathname: string, targetLocale: Locale): string {

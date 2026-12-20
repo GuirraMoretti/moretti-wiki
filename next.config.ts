@@ -33,14 +33,44 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  async rewrites() {
+  async redirects() {
+    // The site is English-only with no locale prefix: old /en, /pt and /es
+    // links (sitemaps, signatures, shared posts) move permanently to the
+    // unprefixed path, keeping the rest of the path and the query string.
     return [
+      { source: "/:lang(en|pt|es)", destination: "/", permanent: true },
       {
-        source: "/favicon.ico",
-        // Keep in sync with SITE_ICON_PATH in src/lib/seo.ts.
-        destination: "/api/assets/signature/photo.jpg",
+        source: "/:lang(en|pt|es)/:path*",
+        destination: "/:path*",
+        permanent: true,
       },
     ];
+  },
+  async rewrites() {
+    return {
+      // Serve the unprefixed public URLs from the existing [locale] routes.
+      // Explicit list, so /admin, /api, /agenda, /resume.pdf, /sitemap.xml
+      // and /robots.txt are never rewritten.
+      beforeFiles: [
+        { source: "/", destination: "/en" },
+        {
+          source: "/:section(about|blog|cv|news|notes|projects|research)",
+          destination: "/en/:section",
+        },
+        {
+          source: "/:section(blog|notes)/:slug",
+          destination: "/en/:section/:slug",
+        },
+      ],
+      afterFiles: [
+        {
+          source: "/favicon.ico",
+          // Keep in sync with SITE_ICON_PATH in src/lib/seo.ts.
+          destination: "/api/assets/signature/photo.jpg",
+        },
+      ],
+      fallback: [],
+    };
   },
   experimental: {
     serverActions: {

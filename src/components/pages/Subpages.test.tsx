@@ -94,7 +94,7 @@ describe("Story 3 subpage components & clickable card model", () => {
     expect(externalLink).toHaveAttribute("rel", "noopener noreferrer");
 
     const internalLink = links.find(
-      (l) => l.getAttribute("href") === "/pt/research"
+      (l) => l.getAttribute("href") === "/research"
     );
     expect(internalLink).toBeDefined();
   });

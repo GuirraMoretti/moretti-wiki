@@ -671,7 +671,7 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
           <div className="flex items-center gap-3">
             {published && slug && (
               <a
-                href={`/en/blog/${slug}`}
+                href={`/blog/${slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-semibold underline"

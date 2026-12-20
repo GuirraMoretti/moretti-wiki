@@ -16,9 +16,9 @@ describe("i18n config helpers", () => {
   });
 
   it("builds localized hrefs cleanly", () => {
-    expect(buildLocalizedHref("en", "")).toBe("/en");
-    expect(buildLocalizedHref("pt", "/projects")).toBe("/pt/projects");
-    expect(buildLocalizedHref("es", "/cv")).toBe("/es/cv");
+    expect(buildLocalizedHref("en", "")).toBe("/");
+    expect(buildLocalizedHref("en", "/projects")).toBe("/projects");
+    expect(buildLocalizedHref("en", "blog/my-post")).toBe("/blog/my-post");
   });
 
   it("switches locale while preserving current path", () => {

@@ -73,7 +73,7 @@ describe("BlogBoard", () => {
 
     expect(
       screen.getByRole("link", { name: /Multi-Agent RAG in Practice/i })
-    ).toHaveAttribute("href", "/en/blog/multi-agent-rag");
+    ).toHaveAttribute("href", "/blog/multi-agent-rag");
     expect(screen.getByText("featured")).toBeInTheDocument();
     expect(
       screen.getByRole("img", { name: "Multi-Agent RAG in Practice" })
@@ -126,7 +126,7 @@ describe("ArticleFocusReader & EditorialMarkdown", () => {
     // Top bar Back to blog + Light/Dark toggle
     expect(
       screen.getByRole("link", { name: /Back to blog/i })
-    ).toHaveAttribute("href", "/en/blog");
+    ).toHaveAttribute("href", "/blog");
 
     const themeBtn = screen.getByRole("button", {
       name: "Toggle reading theme",

@@ -155,7 +155,7 @@ export function CommentsManager({
                       {comment.status}
                     </span>
                     <Link
-                      href={`/en/blog/${comment.entrySlug}`}
+                      href={`/blog/${comment.entrySlug}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-mono text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:underline"

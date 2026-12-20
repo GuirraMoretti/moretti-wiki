@@ -61,12 +61,11 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
     ).toBe("http://localhost:3000");
   });
 
-  it("builds canonical and hreflang alternates for active locales and x-default", () => {
+  it("builds an unprefixed canonical URL without hreflang alternates", () => {
     const alt = buildLocaleAlternates("/projects", "en", "https://moretti.wiki");
-    expect(alt.canonical).toBe("https://moretti.wiki/en/projects");
-    expect(alt.languages).toEqual({
-      en: "https://moretti.wiki/en/projects",
-      "x-default": "https://moretti.wiki/en/projects",
+    expect(alt).toEqual({ canonical: "https://moretti.wiki/projects" });
+    expect(buildLocaleAlternates("", "en", "https://moretti.wiki")).toEqual({
+      canonical: "https://moretti.wiki/",
     });
   });
 
@@ -173,7 +172,7 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
     );
     expect(jsonLd["@context"]).toBe("https://schema.org");
     expect(jsonLd["@type"]).toBe("ProfilePage");
-    expect(jsonLd["@id"]).toBe("https://moretti.wiki/en#profilepage");
+    expect(jsonLd["@id"]).toBe("https://moretti.wiki/#profilepage");
     expect(jsonLd.mainEntity).toEqual({
       "@id": "https://moretti.wiki/#person",
     });
@@ -199,12 +198,13 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
     const entries = await sitemap();
     const urls = entries.map((e) => e.url);
 
-    expect(urls.some((u) => u.endsWith("/en"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/en/about"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/en/blog"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/en/research"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/en/projects"))).toBe(false);
-    expect(urls.some((u) => u.endsWith("/en/notes"))).toBe(false);
+    expect(urls.some((u) => u.endsWith("/"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/about"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/blog"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/research"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/projects"))).toBe(false);
+    expect(urls.some((u) => u.endsWith("/notes"))).toBe(false);
+    expect(urls.some((u) => /\/(en|pt|es)(\/|$)/.test(new URL(u).pathname))).toBe(false);
     expect(urls.some((u) => u.includes("/pt"))).toBe(false);
     expect(urls.some((u) => u.includes("/es"))).toBe(false);
     expect(urls.some((u) => u.includes("/admin"))).toBe(false);
@@ -229,7 +229,7 @@ describe("SEO, JSON-LD, sitemap & robots", () => {
     );
 
     expect(blogJsonLd["@type"]).toBe("BlogPosting");
-    expect(blogJsonLd.url).toBe("https://moretti.wiki/en/blog/multi-agent-rag");
+    expect(blogJsonLd.url).toBe("https://moretti.wiki/blog/multi-agent-rag");
     expect(blogJsonLd.image).toBe(
       "https://moretti.wiki/api/assets/entries/cover.jpg"
     );

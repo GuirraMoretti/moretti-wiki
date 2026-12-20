@@ -40,7 +40,7 @@ describe("Landing page components", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /More about me/i })
-    ).toHaveAttribute("href", "/en/about");
+    ).toHaveAttribute("href", "/about");
     expect(
       screen.getByRole("link", { name: "guilherme.morettti@gmail.com" })
     ).toHaveAttribute("href", "mailto:guilherme.morettti@gmail.com");

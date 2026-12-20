@@ -112,7 +112,7 @@ export function AdminLoginForm({
 
       <div className="mt-6 border-t border-[var(--color-border)] pt-4 text-center">
         <Link
-          href="/en"
+          href="/"
           className="text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:underline"
         >
           ← Back to public website

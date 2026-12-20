@@ -280,7 +280,7 @@ export function BlogStudioIndex({ initialPosts }: BlogStudioIndexProps) {
 
                     {post.published && post.slug && (
                       <Link
-                        href={`/en/blog/${post.slug}`}
+                        href={`/blog/${post.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[38px] items-center gap-1 border border-[var(--color-border)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--color-text)] hover:border-slate-400 hover:text-[var(--color-primary)]"

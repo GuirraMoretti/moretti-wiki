@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-const BLOG_ARTICLE_PATH_RE = /^\/(en|pt|es)\/blog\/[^/]+\/?$/;
+const BLOG_ARTICLE_PATH_RE = /^\/blog\/[^/]+\/?$/;
 
 export function isBlogArticleFocusPath(pathname: string | null): boolean {
   if (!pathname) return false;

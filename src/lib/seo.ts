@@ -1,4 +1,4 @@
-import { ACTIVE_LOCALES, DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
 import { resolveLocalizedText } from "@/lib/i18n/dictionaries";
 import type { BlogPost, SiteProfile } from "@/lib/content/types";
 import { toPublicAssetUrl } from "@/lib/supabase/assets";
@@ -96,15 +96,10 @@ export function buildLocaleAlternates(
       : `/${segment}`
     : "";
 
-  const languages: Record<string, string> = {};
-  for (const locale of ACTIVE_LOCALES) {
-    languages[locale] = `${siteUrl}/${locale}${cleanSegment}`;
-  }
-  languages["x-default"] = `${siteUrl}/${DEFAULT_LOCALE}${cleanSegment}`;
-
+  void activeLocale;
+  // English-only site with no locale prefix: canonical only, no hreflang.
   return {
-    canonical: `${siteUrl}/${activeLocale}${cleanSegment}`,
-    languages,
+    canonical: `${siteUrl}${cleanSegment || "/"}`,
   };
 }
 
@@ -214,8 +209,8 @@ export function buildProfileJsonLd(
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    "@id": `${normalizedSiteUrl}/${locale}#profilepage`,
-    url: `${normalizedSiteUrl}/${locale}`,
+    "@id": `${normalizedSiteUrl}/#profilepage`,
+    url: `${normalizedSiteUrl}/`,
     name: headline
       ? `${profile.fullName.trim()} — ${headline}`
       : profile.fullName.trim(),
@@ -236,7 +231,7 @@ export function buildBlogPostingJsonLd(
   const title = resolveLocalizedText(post.title, locale).trim();
   const excerpt = stripMarkdown(resolveLocalizedText(post.excerpt, locale));
   const topic = resolveLocalizedText(post.topic, locale).trim();
-  const articleUrl = `${normalizedSiteUrl}/${locale}/blog/${encodeURIComponent(post.slug)}`;
+  const articleUrl = `${normalizedSiteUrl}/blog/${encodeURIComponent(post.slug)}`;
   const publicCover = toPublicAssetUrl(post.imageUrl);
   const absoluteCover = publicCover
     ? publicCover.startsWith("http")

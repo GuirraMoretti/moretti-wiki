@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { EMPTY_PROFILE } from "@/lib/content/types";
 import { SiteShell } from "./SiteShell";
 
-let mockPathname = "/en/research";
+let mockPathname = "/research";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
 
 describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
   beforeEach(() => {
-    mockPathname = "/en/research";
+    mockPathname = "/research";
   });
 
   it("renders site name, headline, 6 active nav items (including Blog), and active route highlight in EN", () => {
@@ -46,7 +46,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
   });
 
   it("localizes navigation labels for PT and ES", () => {
-    mockPathname = "/pt/research";
+    mockPathname = "/research";
     const { rerender } = render(
       <SiteShell locale="pt">
         <div>PT Page</div>
@@ -60,7 +60,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
       within(ptNav).getByRole("link", { name: "Pesquisa" })
     ).toHaveAttribute("aria-current", "page");
 
-    mockPathname = "/es/news";
+    mockPathname = "/news";
     rerender(
       <SiteShell locale="es">
         <div>ES Page</div>
@@ -76,7 +76,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
   });
 
   it("hides language switcher when only a single locale is active", () => {
-    mockPathname = "/en/projects";
+    mockPathname = "/projects";
     render(
       <SiteShell locale="en">
         <div>Projects</div>
@@ -217,7 +217,7 @@ describe("SiteShell, SiteHeader, LanguageSwitcher & SiteFooter", () => {
   });
 
   it("suppresses SiteHeader and SiteFooter in Focus Mode on blog article pages", () => {
-    mockPathname = "/en/blog/multi-agent-rag";
+    mockPathname = "/blog/multi-agent-rag";
     render(
       <SiteShell locale="en">
         <div>Focused Article</div>

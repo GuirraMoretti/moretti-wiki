@@ -1,11 +1,12 @@
 # Story 23 — Design
 
-## 1. Keep the `/en` Prefix
-- The `[locale]` route segment stays, constrained to `en`. Dropping the prefix (`/research` instead of `/en/research`) would change every indexed URL, the email signature link, and the sitemap, for no visible gain. It can be a later story.
+## 1. No Locale Prefix (shipped as Patch 23.0)
+- `next.config.ts` `beforeFiles` rewrites serve an explicit list of public paths (`/`, `/about`, `/blog`, `/blog/:slug`, ...) from the existing `src/app/[locale]/*` routes; `buildLocalizedHref` returns unprefixed paths; `src/app/(root)` was removed.
+- Remaining for this story: optionally move `src/app/[locale]/*` to a plain route group and drop the `locale` param, once PT/ES are gone.
 - No new npm packages; no schema changes (no `tables.md`).
 
 ## 2. Redirects (`next.config.ts`)
-- Add `redirects()` with two `permanent: true` rules: `/:lang(pt|es)` → `/en` and `/:lang(pt|es)/:path*` → `/en/:path*` (query is kept by Next.js).
+- Shipped: `redirects()` with `/:lang(en|pt|es)` → `/` and `/:lang(en|pt|es)/:path*` → `/:path*` (`permanent: true`; query kept).
 - Remove the `isActiveLocale` redirect from `src/app/[locale]/layout.tsx`; `isValidLocale` (now `en` only) plus `notFound()` handles everything else.
 
 ## 3. i18n Module
@@ -30,5 +31,5 @@
 ## 7. Testing Strategy
 - Update `i18n.test.ts`, `seo.test.ts`, `mappers.test.ts`, `form-helpers.test.ts`, `SiteShell.test.tsx`, `LandingPage.test.tsx`, and admin tests that assert PT/ES tabs or values.
 - New tests: `LocalizedField` renders one input with no tablist; `EntryLivePreview` has no locale switcher; `buildCanonical` has no `languages`; mappers ignore `pt`/`es`.
-- Redirects are checked in the built app: `/pt/research` and `/es/blog/<slug>?x=1` return `308` to the `/en` path; `/fr/about` returns `404`.
+- Redirects are checked in the built app: `/en/research`, `/pt/about` and `/es/blog/<slug>?x=1` return `308` to the unprefixed path; `/fr/about` returns `404`.
 - Gate: `npm test && npm run typecheck && npm run lint && npm run build`, plus `grep` showing no `"pt"`/`"es"` locale references outside tests.

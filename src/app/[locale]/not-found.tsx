@@ -14,7 +14,7 @@ export default function LocaleNotFound() {
         {dictionary.notFound.description}
       </p>
       <Link
-        href={`/${DEFAULT_LOCALE}`}
+        href="/"
         className="mt-6 inline-block rounded-md bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)] transition-colors"
       >
         {dictionary.notFound.backHome}

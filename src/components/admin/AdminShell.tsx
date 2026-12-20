@@ -60,7 +60,7 @@ export function AdminShell({
               {email}
             </span>
             <Link
-              href="/en"
+              href="/"
               className="inline-flex items-center gap-1 font-medium text-[var(--color-text)] hover:text-[var(--color-primary)]"
             >
               <span>View Site</span>

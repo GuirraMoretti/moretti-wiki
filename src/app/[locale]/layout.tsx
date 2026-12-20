@@ -9,7 +9,6 @@ import { notFound, redirect } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import {
   ACTIVE_LOCALES,
-  DEFAULT_LOCALE,
   isActiveLocale,
   isValidLocale,
   type Locale,
@@ -104,7 +103,7 @@ export async function generateMetadata({
     alternates: buildLocaleAlternates("", locale, siteUrl),
     openGraph: {
       type: "website",
-      url: `${siteUrl}/${locale}`,
+      url: `${siteUrl}/`,
       siteName: displayName,
       title,
       ...(description ? { description } : {}),
@@ -128,7 +127,7 @@ export default async function LocaleLayout({
   }
 
   if (!isActiveLocale(locale)) {
-    redirect(`/${DEFAULT_LOCALE}`);
+    redirect("/");
   }
 
   const profile = await getSiteProfile();
