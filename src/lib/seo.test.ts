@@ -46,15 +46,19 @@ const TEST_PROFILE: SiteProfile = {
 describe("SEO, JSON-LD, sitemap & robots", () => {
   it("resolves site URL with explicit -> VERCEL_URL -> localhost fallback and normalizes missing protocol", () => {
     expect(
-      getSiteUrl({ NEXT_PUBLIC_SITE_URL: "https://moretti.wiki/" })
+      getSiteUrl({ SITE_URL: "https://moretti.wiki/" })
     ).toBe("https://moretti.wiki");
     expect(
-      getSiteUrl({ NEXT_PUBLIC_SITE_URL: "moretti-wiki.vercel.app" })
+      getSiteUrl({ SITE_URL: "moretti-wiki.vercel.app" })
     ).toBe("https://moretti-wiki.vercel.app");
     expect(getSiteUrl({ VERCEL_URL: "moretti-wiki.vercel.app" })).toBe(
       "https://moretti-wiki.vercel.app"
     );
     expect(getSiteUrl({})).toBe("http://localhost:3000");
+    // The old public variable is no longer read.
+    expect(
+      getSiteUrl({ NEXT_PUBLIC_SITE_URL: "https://old.example.org" })
+    ).toBe("http://localhost:3000");
   });
 
   it("builds canonical and hreflang alternates for active locales and x-default", () => {

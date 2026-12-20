@@ -68,12 +68,15 @@ export function buildMetaDescription(
 /** Site icon (tab/favicon): the studio photo also used in the email signature. */
 export const SITE_ICON_PATH = "/api/assets/signature/photo.jpg";
 
+/**
+ * Canonical site URL. Server-only: read from `SITE_URL` (no NEXT_PUBLIC_
+ * prefix, so it is never inlined into browser bundles). Only call this from
+ * server code (Server Components, route handlers, server actions).
+ */
 export function getSiteUrl(
   env: Record<string, string | undefined> = process.env
 ): string {
-  const explicit = env.NEXT_PUBLIC_SITE_URL
-    ? normalizeUrl(env.NEXT_PUBLIC_SITE_URL)
-    : null;
+  const explicit = env.SITE_URL ? normalizeUrl(env.SITE_URL) : null;
   if (explicit) return explicit;
 
   const vercelUrl = env.VERCEL_URL ? normalizeUrl(env.VERCEL_URL) : null;
