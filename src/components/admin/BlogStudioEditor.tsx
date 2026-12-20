@@ -851,7 +851,7 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
                 <img
                   src={previewCoverSrc}
                   alt={title.trim() || "Article cover"}
-                  className="max-h-[340px] w-full object-cover"
+                  className="block h-auto w-full"
                 />
               </div>
             )}

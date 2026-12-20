@@ -121,12 +121,12 @@ export function ArticleFocusReader({
       {/* Cover image sits above the title and subtitle */}
       {coverSrc && (
         <div className="mx-auto mt-6 max-w-[928px] px-4 sm:mt-8 sm:px-6">
-          <div className="aspect-[4/3] w-full overflow-hidden rounded-xl sm:aspect-[16/9] sm:rounded-2xl">
+          <div className="w-full overflow-hidden rounded-xl sm:rounded-2xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={coverSrc}
               alt={title}
-              className="block h-full w-full object-cover object-center"
+              className="block h-auto w-full"
             />
           </div>
         </div>
