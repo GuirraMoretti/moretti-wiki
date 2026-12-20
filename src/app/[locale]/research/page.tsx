@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { sectionMetadata } from "@/lib/page-metadata";
 import { isValidLocale } from "@/lib/i18n/config";
 import {
   getDictionary,
@@ -8,6 +9,12 @@ import { getPublications, getSiteProfile } from "@/lib/content/repository";
 import { PageTitle } from "@/components/pages/PageTitle";
 import { ResearchList } from "@/components/landing/ResearchList";
 import { AboutBioContent } from "@/components/pages/AboutBioContent";
+
+export const generateMetadata = sectionMetadata(
+  "research",
+  "/research",
+  "researchSubtitle"
+);
 
 export default async function ResearchPage({
   params,

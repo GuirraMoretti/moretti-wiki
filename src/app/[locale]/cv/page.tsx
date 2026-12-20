@@ -1,8 +1,15 @@
 import { notFound } from "next/navigation";
+import { sectionMetadata } from "@/lib/page-metadata";
 import { ArrowUpRight, FileText } from "lucide-react";
 import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getSiteProfile } from "@/lib/content/repository";
+
+export const generateMetadata = sectionMetadata(
+  "cv",
+  "/cv",
+  "cvSubtitle"
+);
 
 export default async function CvPage({
   params,
