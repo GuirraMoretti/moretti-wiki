@@ -58,6 +58,7 @@ export function ArticleFocusReader({
 
   const title = resolveLocalizedText(post.title, locale);
   const body = resolveLocalizedText(post.body, locale);
+  const excerpt = resolveLocalizedText(post.excerpt, locale).trim();
   const readMins = estimateReadingTimeMinutes(body);
   const formattedDate = formatBlogDate(post.date, locale);
   const authorName = profile.fullName.trim() || dictionary.site.fullName;
@@ -117,66 +118,54 @@ export function ArticleFocusReader({
         </button>
       </div>
 
-      {/* Hero Header: wide 928px cover banner OR classic 720px serif header */}
-      {coverSrc ? (
-        <header className="mx-auto mt-6 mb-8 max-w-[928px] px-4 sm:mt-8 sm:mb-10 sm:px-6">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl sm:aspect-[16/9] sm:rounded-2xl">
+      {/* Cover image sits above the title and subtitle */}
+      {coverSrc && (
+        <div className="mx-auto mt-6 max-w-[928px] px-4 sm:mt-8 sm:px-6">
+          <div className="aspect-[4/3] w-full overflow-hidden rounded-xl sm:aspect-[16/9] sm:rounded-2xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={coverSrc}
               alt={title}
               className="block h-full w-full object-cover object-center"
             />
-            <div
-              className="absolute inset-x-0 bottom-0 flex flex-col justify-end px-5 pb-5 pt-16 sm:px-9 sm:pb-9 sm:pt-28"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(10,14,24,0.86), rgba(10,14,24,0.42) 60%, rgba(10,14,24,0))",
-              }}
-            >
-              <h1
-                style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-                className="m-0 text-[26px] font-bold leading-[1.12] tracking-[-0.02em] text-white sm:text-[44px]"
-              >
-                {title}
-              </h1>
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-sans text-[12px] uppercase tracking-[0.04em] text-white/85 sm:text-[14px]">
-                <time>{formattedDate}</time>
-                <span>{authorName}</span>
-                <span>
-                  {readMins} {dictionary.blog.minRead}
-                </span>
-              </div>
-            </div>
           </div>
-        </header>
-      ) : (
-        <header
-          className={`mx-auto mt-10 max-w-[720px] border-b px-5 pb-7 sm:mt-16 sm:px-6 sm:pb-8 ${
-            dark ? "border-[#333333]" : "border-[#1a1a1a]"
+        </div>
+      )}
+
+      <header
+        className={`mx-auto max-w-[720px] border-b px-5 pb-7 sm:px-6 sm:pb-8 ${
+          coverSrc ? "mt-8 sm:mt-10" : "mt-10 sm:mt-16"
+        } ${dark ? "border-[#333333]" : "border-[#1a1a1a]"}`}
+      >
+        <h1
+          style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+          className={`m-0 text-[32px] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[50px] ${
+            dark ? "text-[#f0f0f0]" : "text-[#1a1a1a]"
           }`}
         >
-          <h1
-            style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-            className={`m-0 text-[32px] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[50px] ${
-              dark ? "text-[#f0f0f0]" : "text-[#1a1a1a]"
+          {title}
+        </h1>
+        {excerpt && (
+          <p
+            className={`mt-3 text-[18px] leading-relaxed sm:text-[21px] ${
+              dark ? "text-[#a0a0a0]" : "text-[#52525b]"
             }`}
           >
-            {title}
-          </h1>
-          <div
-            className={`mt-4 flex flex-wrap gap-x-6 gap-y-1 font-sans text-[13px] uppercase tracking-[0.04em] ${
-              dark ? "text-[#777777]" : "text-[#666666]"
-            }`}
-          >
-            <time>{formattedDate}</time>
-            <span>{authorName}</span>
-            <span>
-              {readMins} {dictionary.blog.minRead}
-            </span>
-          </div>
-        </header>
-      )}
+            {excerpt}
+          </p>
+        )}
+        <div
+          className={`mt-4 flex flex-wrap gap-x-6 gap-y-1 font-sans text-[13px] uppercase tracking-[0.04em] ${
+            dark ? "text-[#777777]" : "text-[#666666]"
+          }`}
+        >
+          <time>{formattedDate}</time>
+          <span>{authorName}</span>
+          <span>
+            {readMins} {dictionary.blog.minRead}
+          </span>
+        </div>
+      </header>
 
       {/* Centered 720px Single-Column Essay Body */}
       <article className="mx-auto min-w-0 max-w-[720px] px-5 pt-6 pb-24 text-[17.5px] leading-[1.75] sm:px-6 sm:pt-10 sm:pb-32 sm:text-[19px]">

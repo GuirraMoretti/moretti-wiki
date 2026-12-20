@@ -835,6 +835,16 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
           className={`${previewVisibilityClass} flex-col items-center bg-[#fafaf8] px-4 py-6 pb-20 sm:px-8 sm:py-9`}
         >
           <article className="w-full min-w-0 max-w-[680px] text-[#1a1a1a]">
+            {previewCoverSrc && (
+              <div className="mb-6 overflow-hidden rounded-xl border border-[#e4e4e7]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={previewCoverSrc}
+                  alt={title.trim() || "Article cover"}
+                  className="max-h-[340px] w-full object-cover"
+                />
+              </div>
+            )}
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0f766e]">
               {topic.trim() || "Writing"}
             </p>
@@ -857,17 +867,6 @@ export function BlogStudioEditor({ initialPost }: BlogStudioEditorProps) {
             <div className="mt-4 border-b border-[#e4e4e7] pb-4 font-mono text-xs text-[#71717a]">
               {formatBlogDate(date, "en")} · {readMins} min read · {words} words
             </div>
-
-            {previewCoverSrc && (
-              <div className="mt-6 overflow-hidden border border-[#e4e4e7]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={previewCoverSrc}
-                  alt={title.trim() || "Article cover"}
-                  className="max-h-[340px] w-full object-cover"
-                />
-              </div>
-            )}
 
             <div
               style={{
